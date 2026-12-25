@@ -23,6 +23,8 @@ public class BaseCharacter : MonoBehaviour
     public static BaseCharacter PlayerInstance { get; protected set; }
     public CharacterType CurrentType { get; private set; }
     public float currentHealth;
+    public float currentMana;
+    public BattleInventory BattleInventory { get; private set; }
 
     private CharacterAnimator characterAnimator;
     private PlayerMovementController playerMovement;
@@ -55,7 +57,10 @@ public class BaseCharacter : MonoBehaviour
     {
         currentRole = characterData.initialNPCRole;
         currentHealth = characterData.maxHealth;
+        currentMana = characterData.maxMana;
+        BattleInventory = new BattleInventory(characterData.startingItems);
         SetCharacterType(characterData.characterType); // Decide si se configura como Player o NPC
+        GetComponent<EnemyCombatTrigger>()?.RefreshEncounterRange();
     }
 
     // Cambia el comportamiento del personaje entre Player (input manual) y NPC (IA por NavMeshAgent)
@@ -103,19 +108,7 @@ public class BaseCharacter : MonoBehaviour
         // Lógica específica para cuando el personaje sabe que está en combate
         if (characterState == CharacterState.Battle)
         {
-            // Mientras el BattleManager está posicionando personajes, se permite seguir animando el movimiento del agent
-            bool isPositioning = BattleManager.Instance != null && BattleManager.Instance.state == BattleState.Start;
-
-            if (isPositioning)
-            {
-                characterAnimator.UpdateAnimations(agent.velocity);
-                return;
-            }
-
-            // En combate por turnos (estático), detenemos movimiento e input manual
-            characterAnimator.UpdateAnimations(Vector2.zero);
-            if (agent.isActiveAndEnabled && agent.isOnNavMesh) agent.isStopped = true;
-            rb.linearVelocity = Vector2.zero;
+            // BattleManager controla movimiento y animación durante el encuentro.
             return;
         }
 
@@ -131,9 +124,12 @@ public class BaseCharacter : MonoBehaviour
     public void SetNPCRole(NPCRole newRole)
     {
         currentRole = newRole;
+        GetComponent<EnemyCombatTrigger>()?.RefreshEncounterRange();
         Debug.Log($"{characterData.characterName} ahora es {newRole}");
     }
 
     // Passthrough para que otros sistemas (ej. BattleManager) animen sin conocer CharacterAnimator directamente
     public void UpdateAnimations(Vector2 velocity = default) => characterAnimator.UpdateAnimations(velocity);
+
+    public void FaceBattleTarget(Vector2 direction) => characterAnimator.FaceBattleDirection(direction);
 }

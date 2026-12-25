@@ -57,6 +57,30 @@ public class PlayerMovementController : MonoBehaviour
     // True mientras el jugador está en Roll, ClimbMounting, Climbing o Grabbing.
     public bool IsBusy => mode != MovementMode.Normal;
 
+    public void StopForBattle()
+    {
+        if (IsClimbing) EndClimb();
+        if (IsGrabbing) EndGrab();
+        if (mode == MovementMode.Rolling)
+        {
+            mode = MovementMode.Normal;
+            anim.ResetTrigger("Roll");
+        }
+        rb.linearVelocity = Vector2.zero;
+        characterAnimator.UpdateAnimations(Vector2.zero);
+    }
+
+    public void MoveForBattle(Vector2 direction)
+    {
+        CharacterData data = baseCharacter.characterData;
+        if (direction.sqrMagnitude > 0.001f &&
+            HasObstacleAhead(direction.normalized, Mathf.Min(data.detectionDistance, direction.magnitude), data.obstacleLayer, data.raycastOffset))
+            direction = Vector2.zero;
+        float speedToTarget = direction.magnitude / Mathf.Max(Time.fixedDeltaTime, 0.001f);
+        rb.linearVelocity = direction.normalized * Mathf.Min(data.walkSpeed, speedToTarget);
+        characterAnimator.UpdateAnimations(direction.normalized * 0.5f);
+    }
+
     // Bloquea el control sin desactivar el componente (BaseCharacter lo reactivaría en SetCharacterType).
     // Se usa para interacciones y, más adelante, para diálogos.
     public void SetInputLocked(bool locked)

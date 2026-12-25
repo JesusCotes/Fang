@@ -10,6 +10,7 @@ public class AreaExit : MonoBehaviour
     private float waitToLoadTime = 1f;
 
     private void OnTriggerEnter2D(Collider2D other) {
+       if (GameManager.Instance != null && GameManager.Instance.currentState == GameState.Battle) return;
        if (other.gameObject == BaseCharacter.PlayerInstance.gameObject) {
             SceneManagement.Instance.SetTrancitionName(sceneTransitionName);
             UIFade.Instance.FadeToBlack();

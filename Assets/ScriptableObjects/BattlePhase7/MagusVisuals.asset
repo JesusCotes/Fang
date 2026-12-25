@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e2a095866c06f34794939cc859d2415, type: 3}
+  m_Name: MagusVisuals
+  m_EditorClassIdentifier: Assembly-CSharp::BattleVisualProfile
+  attack:
+    front: {fileID: 7400000, guid: d6fc837533b1d434a9701f13a0858818, type: 2}
+    back: {fileID: 7400000, guid: 1ede8f70bc5074e4f9ef1d69b45f37be, type: 2}
+    left: {fileID: 7400000, guid: 3c7eda9e4059f8c43aaf84831e24e0f4, type: 2}
+    right: {fileID: 7400000, guid: af2dd51f26b9c364a9d94bce5d3c6abd, type: 2}
+  cast:
+    front: {fileID: 7400000, guid: 34d6fb709833bc24386723f577ed4994, type: 2}
+    back: {fileID: 7400000, guid: 41c2369af18c7434789cdd497bcab052, type: 2}
+    left: {fileID: 7400000, guid: ddbdd43d3381419479d3f21eec8f3e24, type: 2}
+    right: {fileID: 7400000, guid: f477b5f50ace37c4e8b3066c03bc5f7d, type: 2}
+  hurt:
+    front: {fileID: 0}
+    back: {fileID: 0}
+    left: {fileID: 0}
+    right: {fileID: 0}
+  heal:
+    front: {fileID: 0}
+    back: {fileID: 0}
+    left: {fileID: 0}
+    right: {fileID: 0}
+  defeat:
+    front: {fileID: 0}
+    back: {fileID: 0}
+    left: {fileID: 0}
+    right: {fileID: 0}

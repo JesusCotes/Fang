@@ -19,6 +19,10 @@ MonoBehaviour:
   attackPower: 1
   defense: 1
   speed: 3
+  maxMana: 10
+  abilities: []
+  startingItems: []
+  battleVisuals: {fileID: 11400000, guid: 13b47677e6ba6e5479598434060d73eb, type: 2}
   walkSpeed: 3
   runSpeed: 5
   characterRadius: 0.1

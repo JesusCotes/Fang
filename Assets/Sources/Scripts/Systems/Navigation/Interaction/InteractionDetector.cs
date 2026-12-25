@@ -57,6 +57,14 @@ public class InteractionDetector : MonoBehaviour
     {
         if (character == null || character.CurrentType != CharacterType.Player) return;
 
+        if (character.characterState == CharacterState.Battle)
+        {
+            if (current != null) ClearTarget();
+            if (lockTimer > 0f && movement != null) movement.SetInputLocked(false);
+            lockTimer = 0f;
+            return;
+        }
+
         TickLock();
 
         // Durante Roll/Climb/Grab no se busca objetivo ni se muestra prompt:

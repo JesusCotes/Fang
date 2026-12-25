@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 // Asegúrate de que CharacterEnums.cs esté en tu proyecto o define los enums aquí.
 // public enum CharacterType { Player, NPC }
@@ -17,6 +18,12 @@ public class CharacterData : ScriptableObject
     public float attackPower;
     public float defense;
     public float speed; // Velocidad base para cálculos de turno, etc.
+
+    [Header("Combat resources")]
+    [Min(0)] public float maxMana = 10f;
+    public List<BattleAbility> abilities = new List<BattleAbility>();
+    public List<BattleItemStack> startingItems = new List<BattleItemStack>();
+    public BattleVisualProfile battleVisuals;
 
     [Header("Movement Settings")]
     public float walkSpeed = 0.75f;

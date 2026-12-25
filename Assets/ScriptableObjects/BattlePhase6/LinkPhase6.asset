@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c0e4092fbdd914418840c8cfe3d33d0, type: 3}
+  m_Name: LinkPhase6
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterData
+  characterName: Link
+  characterType: 0
+  initialNPCRole: 2
+  maxHealth: 10
+  attackPower: 1
+  defense: 1
+  speed: 3
+  maxMana: 12
+  abilities:
+  - {fileID: 11400000, guid: 3242dd00ac2beb24a9629468917676f6, type: 2}
+  - {fileID: 11400000, guid: 5613e83265c36d14fbd1b66a582c78de, type: 2}
+  - {fileID: 11400000, guid: f23f6e8193b52fa4cacd7f817664f256, type: 2}
+  - {fileID: 11400000, guid: 9d9db14e06de19c4a8b50ecadcb71036, type: 2}
+  startingItems:
+  - item: {fileID: 11400000, guid: 204efb9299e1d264ebee3d72d2b08d59, type: 2}
+    count: 2
+  - item: {fileID: 11400000, guid: b250565115eb4e74aa21916cc2da0b6e, type: 2}
+    count: 1
+  battleVisuals: {fileID: 11400000, guid: b3ef956aa01a6e64f968b928020465bb, type: 2}
+  walkSpeed: 9
+  runSpeed: 7
+  characterRadius: 0.25
+  detectionDistance: 0.7
+  raycastOffset: {x: 0, y: 0.72}
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 192
+  minWaitTime: 0
+  maxWaitTime: 0
+  minPatrolDistance: 5
+  patrolRadius: 20
+  battlePrefab: {fileID: 0}

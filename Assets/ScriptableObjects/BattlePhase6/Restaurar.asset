@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 439453cc7222d8343bfdf619b3d8e9d3, type: 3}
+  m_Name: Restaurar
+  m_EditorClassIdentifier: Assembly-CSharp::BattleAbility
+  displayName: Restaurar
+  manaCost: 3
+  effect: 1
+  target: 2
+  power: 5
+  durationTurns: 3

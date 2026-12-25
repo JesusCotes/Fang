@@ -43,7 +43,8 @@ public class GameManager : Singleton<GameManager>
     // Método puente para iniciar el combate desde el EnemyAI
     public void EnterBattle(BaseCharacter enemy) // Ahora acepta BaseCharacter
     {
-        if (currentState == GameState.Battle) return;
+        if (currentState != GameState.Exploration || BattleManager.Instance == null ||
+            !BattleManager.Instance.CanStartBattle(enemy)) return;
         
         ChangeState(GameState.Battle);
         

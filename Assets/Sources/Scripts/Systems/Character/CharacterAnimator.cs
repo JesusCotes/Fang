@@ -78,6 +78,22 @@ public class CharacterAnimator : MonoBehaviour
         WriteBlendTreeParameters();
     }
 
+    public void FaceBattleDirection(Vector2 direction)
+    {
+        if (direction.sqrMagnitude <= 0.001f) return;
+        UpdateAnimations(Vector2.zero);
+        SetFacingDirection(direction);
+        if (anim == null || supportsDirectionalBlendTrees || anim.layerCount == 0) return;
+
+        string side = facingDirection == Vector2.left ? "Left" : facingDirection == Vector2.right ? "Right" :
+            facingDirection == Vector2.up ? "Back" : "Front";
+        foreach (string prefix in new[] { "Idle_", "Link_Idle_" })
+        {
+            int state = Animator.StringToHash("Base Layer." + prefix + side);
+            if (anim.HasState(0, state)) { anim.Play(state, 0, 0f); break; }
+        }
+    }
+
     public void SetActionFacingDirection(Vector2 direction)
     {
         if (direction.sqrMagnitude <= 0.001f) return;
