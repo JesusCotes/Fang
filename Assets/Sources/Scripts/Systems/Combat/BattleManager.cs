@@ -15,6 +15,9 @@ public class BattleManager : Singleton<BattleManager>
     public float characterRadius = 0.3f;
     [SerializeField] private float battleSpacing = 3f;
     [SerializeField] private string positioningResult;
+    [Header("Interfaz de combate")]
+    [SerializeField] private bool showEnemyCombatantUI;
+    public bool ShowEnemyCombatantUI => showEnemyCombatantUI;
     [Header("Active Time Battle")]
     [SerializeField, Min(.1f)] private float atbFillSeconds = 4f;
     [SerializeField, Min(1f)] private float atbReferenceSpeed = 3f;
@@ -103,6 +106,7 @@ public class BattleManager : Singleton<BattleManager>
                 companions.Add(character, member);
                 playerParty.Add(character);
                 character.GetComponent<PartyFollower>()?.StopFollowing();
+                character.UpdateAnimations(Vector2.zero);
                 character.characterState = CharacterState.Battle;
                 SaveVitals(character);
             }
@@ -122,6 +126,7 @@ public class BattleManager : Singleton<BattleManager>
                 member.agent.ResetPath();
                 member.agent.isStopped = true;
             }
+            member.UpdateAnimations(Vector2.zero);
             member.characterState = CharacterState.Battle;
         }
         player.characterState = CharacterState.Battle;
@@ -189,6 +194,7 @@ public class BattleManager : Singleton<BattleManager>
                 }
                 Vector2 direction = corner < corners.Length ? (Vector2)corners[corner] - player.rb.position : Vector2.zero;
                 movement.MoveForBattle(direction);
+                enemy.UpdateAnimations(enemy.agent.velocity);
                 Vector2 playerPosition = player.rb.position;
                 Vector2 enemyPosition = enemy.transform.position;
                 if (Vector2.Distance(playerPosition, lastPlayerPosition) + Vector2.Distance(enemyPosition, lastEnemyPosition) < 0.001f)
@@ -208,6 +214,7 @@ public class BattleManager : Singleton<BattleManager>
 
         if (player == null || enemy == null) { routine = null; RestoreExploration(false); yield break; }
         if (movement != null) movement.StopForBattle();
+        enemy.UpdateAnimations(Vector2.zero);
         StopEnemyAgent();
         if (enemy.agent != null) enemy.agent.speed = enemySpeeds[enemy];
         FaceEachOther();
@@ -237,6 +244,7 @@ public class BattleManager : Singleton<BattleManager>
             float elapsed = 0;
             while (accepted && ally != null && agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh && elapsed < 4f)
             {
+                ally.UpdateAnimations(agent.velocity);
                 if (!agent.pathPending && (Vector2.Distance(ally.transform.position, destination) < .25f ||
                     (elapsed > .3f && (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete)))) break;
                 elapsed += Time.fixedDeltaTime;
@@ -247,6 +255,7 @@ public class BattleManager : Singleton<BattleManager>
                 agent.ResetPath();
                 agent.isStopped = true;
             }
+            if (ally != null) ally.UpdateAnimations(Vector2.zero);
             if (ally != null && enemy != null)
                 ally.FaceBattleTarget((Vector2)(enemy.transform.position - ally.transform.position));
         }
@@ -271,6 +280,7 @@ public class BattleManager : Singleton<BattleManager>
             float elapsed = 0;
             while (accepted && member != null && agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh && elapsed < 4f)
             {
+                member.UpdateAnimations(agent.velocity);
                 if (!agent.pathPending && (Vector2.Distance(member.transform.position, destination) < .25f ||
                     (elapsed > .3f && (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete)))) break;
                 elapsed += Time.fixedDeltaTime;
@@ -282,6 +292,7 @@ public class BattleManager : Singleton<BattleManager>
                 agent.isStopped = true;
                 if (member != null && enemySpeeds.TryGetValue(member, out float speed)) agent.speed = speed;
             }
+            if (member != null) member.UpdateAnimations(Vector2.zero);
             if (member != null && player != null)
                 member.FaceBattleTarget((Vector2)(player.transform.position - member.transform.position));
         }
@@ -567,6 +578,13 @@ public class BattleManager : Singleton<BattleManager>
             (selectedAbility != null && (selectedAbility.target == BattleTargetMode.AllEnemies || selectedAbility.target == BattleTargetMode.AllAllies))) return;
         targetIndex = (targetIndex + delta % targets.Count + targets.Count) % targets.Count;
         ShowTarget();
+    }
+    public bool IsTargetHighlighted(BaseCharacter character)
+    {
+        if (character == null || state != BattleState.PlayerTurn || !selectingTarget || targets.Count == 0) return false;
+        bool all = selectedAbility != null && (selectedAbility.target == BattleTargetMode.AllEnemies ||
+            selectedAbility.target == BattleTargetMode.AllAllies);
+        return all ? targets.Contains(character) : targetIndex >= 0 && targetIndex < targets.Count && targets[targetIndex] == character;
     }
     public bool CanCycle => selectingTarget && targets.Count > 1 &&
         (selectedAbility == null || (selectedAbility.target != BattleTargetMode.AllEnemies && selectedAbility.target != BattleTargetMode.AllAllies));

@@ -84,6 +84,9 @@ public class BaseCharacter : MonoBehaviour
         }
     }
 
+    protected virtual void OnEnable() => CharacterBodyCollisions.Register(this);
+
+    protected virtual void OnDisable() => CharacterBodyCollisions.Unregister(this);
     protected virtual void OnDestroy()
     {
         if (PlayerInstance == this) PlayerInstance = null;

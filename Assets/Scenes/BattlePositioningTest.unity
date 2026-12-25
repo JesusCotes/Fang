@@ -8289,6 +8289,7 @@ MonoBehaviour:
   characterRadius: 5
   battleSpacing: 5
   positioningResult: 
+  showEnemyCombatantUI: 1
   atbFillSeconds: 4
   atbReferenceSpeed: 3
   waitWhileSelecting: 0

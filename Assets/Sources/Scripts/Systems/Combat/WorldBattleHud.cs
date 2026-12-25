@@ -23,6 +23,8 @@ public class WorldBattleHud : MonoBehaviour
     private sealed class ActorCard
     {
         public BattleParticipant Actor;
+        public bool IsFriendly;
+        public BattleTargetHighlight Highlight;
         public BaseCharacter Character;
         public SpriteRenderer Sprite;
         public RectTransform Root, HealthFill, TimeFill;
@@ -62,7 +64,10 @@ public class WorldBattleHud : MonoBehaviour
     public void BuildTimeGauges(IReadOnlyList<BattleParticipant> participants)
     {
         foreach (var card in actorCards)
+        {
+            card.Highlight?.Dispose();
             if (card.Root != null) Destroy(card.Root.gameObject);
+        }
         actorCards.Clear();
         if (participants == null) return;
         foreach (var actor in participants)
@@ -82,7 +87,7 @@ public class WorldBattleHud : MonoBehaviour
             var time = SmallTrack(root, -52, 6, new Color(.26f, .72f, .84f), out var timeImage);
             var effects = Label(root, "", new Vector2(.5f, 1), new Vector2(.5f, 1),
                 new Vector2(0, -60), new Vector2(166, 15), 11);
-            actorCards.Add(new ActorCard { Actor = actor, Character = character,
+            actorCards.Add(new ActorCard { Actor = actor, IsFriendly = ally, Character = character,
                 Sprite = character.GetComponentInChildren<SpriteRenderer>(), Root = root, Background = background,
                 HealthFill = hp, TimeFill = time, TimeImage = timeImage, Name = name, Vitals = vitals, Effects = effects });
         }
@@ -250,11 +255,22 @@ public class WorldBattleHud : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        foreach (var card in actorCards) card.Highlight?.Dispose();
+    }
+
     private readonly List<Rect> occupiedCards = new List<Rect>();
     private readonly Vector3[] corners = new Vector3[4];
 
     private void LateUpdate()
     {
+        foreach (var card in actorCards)
+        {
+            bool show = manager != null && manager.IsTargetHighlighted(card.Character);
+            if (show && card.Highlight == null) card.Highlight = new BattleTargetHighlight(manager.transform);
+            card.Highlight?.Update(card.Sprite, card.Character, show);
+        }
         var camera = Camera.main;
         if (camera == null || actorCards.Count == 0) return;
         var canvasRect = (RectTransform)transform;
@@ -264,7 +280,7 @@ public class WorldBattleHud : MonoBehaviour
         if (parryPanel != null && parryPanel.gameObject.activeSelf) ReservePanel(canvasRect, parryPanel);
         foreach (var card in actorCards)
         {
-            if (card.Character == null || !card.Character.gameObject.activeInHierarchy)
+            if ((!card.IsFriendly && !manager.ShowEnemyCombatantUI) || card.Character == null || !card.Character.gameObject.activeInHierarchy)
             {
                 card.Root.gameObject.SetActive(false);
                 continue;
