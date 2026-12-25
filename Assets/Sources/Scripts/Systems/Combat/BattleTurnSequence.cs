@@ -25,6 +25,16 @@ public sealed class BattleParticipant
 
     public bool HasStatus(BattleEffect effect) => statuses.Exists(s => s.Effect == effect && s.Remaining > 0);
 
+    public float TimeToStatusEvent
+    {
+        get
+        {
+            float next = float.PositiveInfinity;
+            foreach (var status in statuses) next = Mathf.Min(next, status.TimeToEvent);
+            return next;
+        }
+    }
+
     public BattleParticipant(CharacterData data, float? startingHealth = null, float? startingMana = null)
     {
         Data = data;
@@ -187,13 +197,22 @@ public sealed class BattleTurnSequence
         return true;
     }
 
-    public bool AdvanceTime(float delta)
+    public bool AdvanceTime(float delta, BattleTimeGauge gauge = null)
     {
         if (!timed || State != BattleState.Charging || delta <= 0) return false;
         statusTicks.Clear();
-        foreach (var actor in order) actor.AdvanceStatuses(delta, statusTicks);
-        bool ended = CheckEnd();
-        return ended || statusTicks.Count > 0;
+        // Procesar los pulsos en orden temporal incluso si un fotograma abarca varios.
+        float remaining = delta;
+        while (remaining > 0)
+        {
+            float step = remaining;
+            foreach (var actor in order) step = Mathf.Min(step, Mathf.Max(.0001f, actor.TimeToStatusEvent));
+            gauge?.Tick(step);
+            foreach (var actor in order) actor.AdvanceStatuses(step, statusTicks);
+            remaining = Mathf.Max(0, remaining - step);
+            if (CheckEnd()) return true;
+        }
+        return statusTicks.Count > 0;
     }
 
     private void SetTurn() => State = CurrentActor == Player ? BattleState.PlayerTurn : BattleState.EnemyTurn;

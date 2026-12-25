@@ -45,6 +45,8 @@ public class BattleManager : Singleton<BattleManager>
     private BattleItem selectedItem;
     private WorldBattleHud.Page menuPage = WorldBattleHud.Page.Actions;
     public BattleTimeGauge TimeGauge => timeGauge;
+    public BaseCharacter CharacterFor(BattleParticipant participant) =>
+        participant != null && actors.TryGetValue(participant, out var character) ? character : null;
 
     private void OnEnable() => SceneManager.sceneUnloaded += OnSceneUnloaded;
     private void OnDisable()
@@ -59,6 +61,7 @@ public class BattleManager : Singleton<BattleManager>
         var p = BaseCharacter.PlayerInstance;
         return player == null && p != null && worldEnemy != null && p != worldEnemy &&
             p.characterData != null && worldEnemy.characterData != null &&
+            p.characterState == CharacterState.Exploration && worldEnemy.characterState == CharacterState.Exploration &&
             p.currentHealth > 0 && worldEnemy.currentHealth > 0;
     }
 
@@ -78,10 +81,13 @@ public class BattleManager : Singleton<BattleManager>
         if (group != null)
             foreach (var member in group.Members())
                 if (member != null && member != enemy && member != player && member.isActiveAndEnabled &&
+                    member.GetComponentInParent<BattleEncounterGroup>() == group &&
                     member.gameObject.scene == enemy.gameObject.scene && member.characterData != null &&
                     member.currentRole == NPCRole.Enemy && member.currentHealth > 0 &&
                     member.characterState == CharacterState.Exploration)
                     enemyParty.Add(member);
+        if (group != null)
+            group.RecruitNearby(enemy, enemyParty, obstacleLayer | player.characterData.obstacleLayer | enemy.characterData.obstacleLayer);
         SaveVitals(player);
         entryItems = player.BattleInventory?.Snapshot();
         movement?.StopForBattle();
@@ -116,8 +122,21 @@ public class BattleManager : Singleton<BattleManager>
         positioningResult = "Sin ruta válida";
         bool agentMoving = enemy.agent != null && enemy.agent.isActiveAndEnabled && enemy.agent.isOnNavMesh;
         LayerMask obstacles = obstacleLayer | player.characterData.obstacleLayer | enemy.characterData.obstacleLayer;
-        if (movement != null && agentMoving && WorldBattlePositioning.TryPlan(player, enemy,
-                battleSpacing, obstacles, out NavMeshPath path, out Vector3 destination))
+        NavMeshPath path = null;
+        Vector3 destination = enemy.transform.position;
+        var group = enemy.GetComponentInParent<BattleEncounterGroup>();
+        var playerSlot = group != null ? group.playerPosition : null;
+        var enemySlot = group != null ? group.PositionFor(enemy) : null;
+        bool planned = false;
+        if (movement != null && agentMoving && (playerSlot != null || enemySlot != null))
+        {
+            planned = WorldBattlePositioning.TryPlanAt(player, enemy,
+                playerSlot != null ? playerSlot.position : player.transform.position,
+                enemySlot != null ? enemySlot.position : enemy.transform.position, obstacles, out path, out destination);
+        }
+        if (!planned && movement != null && agentMoving)
+            planned = WorldBattlePositioning.TryPlan(player, enemy, battleSpacing, obstacles, out path, out destination);
+        if (planned)
         {
             enemy.agent.speed = enemy.characterData.walkSpeed;
             enemy.agent.isStopped = false;
@@ -131,7 +150,12 @@ public class BattleManager : Singleton<BattleManager>
             float stalled = 0f;
             while (accepted && elapsed < 5f)
             {
-                if (player == null || enemy == null) yield break;
+                if (player == null || enemy == null || enemy.agent == null || !enemy.agent.isActiveAndEnabled || !enemy.agent.isOnNavMesh)
+                {
+                    routine = null;
+                    RestoreExploration(false);
+                    yield break;
+                }
                 if (elapsed > 0.1f && !enemy.agent.pathPending && enemy.agent.hasPath &&
                     enemy.agent.pathStatus != NavMeshPathStatus.PathComplete)
                 {
@@ -163,13 +187,51 @@ public class BattleManager : Singleton<BattleManager>
             }
         }
 
-        if (player == null || enemy == null) yield break;
-        movement?.StopForBattle();
+        if (player == null || enemy == null) { routine = null; RestoreExploration(false); yield break; }
+        if (movement != null) movement.StopForBattle();
         StopEnemyAgent();
         if (enemy.agent != null) enemy.agent.speed = enemySpeeds[enemy];
         FaceEachOther();
+        if (enemyParty.Count > 1) yield return PositionAdditionalEnemies(obstacles);
+        if (player == null || enemy == null || hud == null) { routine = null; RestoreExploration(false); yield break; }
+        enemyParty.RemoveAll(member => member == null);
         routine = null;
         StartTurns();
+    }
+
+    private IEnumerator PositionAdditionalEnemies(LayerMask obstacles)
+    {
+        var participants = new List<BaseCharacter>(enemyParty) { player };
+        for (int i = 1; i < enemyParty.Count; i++)
+        {
+            var member = enemyParty[i];
+            if (member == null || member.agent == null || !member.agent.isActiveAndEnabled || !member.agent.isOnNavMesh) continue;
+            var group = member.GetComponentInParent<BattleEncounterGroup>();
+            var slot = group != null ? group.PositionFor(member) : null;
+            Vector3 destination = member.transform.position;
+            bool planned = slot != null && WorldBattlePositioning.TryReservedPosition(member, player, participants, slot.position, obstacles, out destination);
+            if (!planned && !WorldBattlePositioning.TryPlanAdditional(member, player, participants, battleSpacing, obstacles, out destination)) continue;
+            var agent = member.agent;
+            agent.speed = member.characterData.walkSpeed;
+            agent.isStopped = false;
+            bool accepted = agent.SetDestination(destination);
+            float elapsed = 0;
+            while (accepted && member != null && agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh && elapsed < 4f)
+            {
+                if (!agent.pathPending && (Vector2.Distance(member.transform.position, destination) < .25f ||
+                    (elapsed > .3f && (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete)))) break;
+                elapsed += Time.fixedDeltaTime;
+                yield return new WaitForFixedUpdate();
+            }
+            if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
+            {
+                agent.ResetPath();
+                agent.isStopped = true;
+                if (member != null && enemySpeeds.TryGetValue(member, out float speed)) agent.speed = speed;
+            }
+            if (member != null && player != null)
+                member.FaceBattleTarget((Vector2)(player.transform.position - member.transform.position));
+        }
     }
 
 
@@ -550,24 +612,38 @@ public class BattleManager : Singleton<BattleManager>
         if (routine != null) StopCoroutine(routine);
         routine = null;
         if (motion != null) { motion.StopPresentation(); motion.ClearEffects(); }
-        movement?.StopForBattle();
+        if (movement != null) movement.StopForBattle();
         if (player != null) player.characterState = CharacterState.Exploration;
         foreach (var member in enemyParty)
         {
             if (member == null) continue;
             if (victory && member.currentHealth <= 0)
             {
+                member.characterState = CharacterState.Exploration;
                 member.GetComponent<EnemyCombatTrigger>()?.MarkDefeated();
                 member.gameObject.SetActive(false);
                 continue;
             }
             member.characterState = CharacterState.Exploration;
+            // Si el encuentro se interrumpe, recuperamos los participantes que seguían en él.
+            if (!victory && entryVitals.TryGetValue(member, out var saved))
+            {
+                member.currentHealth = saved.x;
+                member.currentMana = saved.y;
+                if (!member.gameObject.activeSelf) member.gameObject.SetActive(true);
+            }
             if (member.agent != null && member.agent.isActiveAndEnabled && member.agent.isOnNavMesh)
             {
-                member.agent.speed = enemySpeeds[member];
+                if (enemySpeeds.TryGetValue(member, out float speed)) member.agent.speed = speed;
                 member.agent.isStopped = false;
             }
-            member.GetComponent<NPCMovementAI>()?.StartAI();
+            if (member.gameObject.activeInHierarchy) member.GetComponent<NPCMovementAI>()?.StartAI();
+        }
+        if (!victory && player != null && entryVitals.TryGetValue(player, out var playerVitals))
+        {
+            player.currentHealth = playerVitals.x;
+            player.currentMana = playerVitals.y;
+            if (entryItems != null) player.BattleInventory?.Restore(entryItems);
         }
         if (hud != null) { hud.gameObject.SetActive(false); Destroy(hud.gameObject); }
         hud = null;
@@ -575,6 +651,9 @@ public class BattleManager : Singleton<BattleManager>
         enemyParty.Clear();
         actors.Clear();
         targets.Clear();
+        entryVitals.Clear();
+        enemySpeeds.Clear();
+        entryItems = null;
         timeGauge.Clear();
         player = enemy = null;
         movement = null;
@@ -604,6 +683,12 @@ public class BattleManager : Singleton<BattleManager>
     }
     private void Update()
     {
+        // Un NPC o el jugador pueden desaparecer al descargar una escena durante el combate.
+        if (hud != null && (player == null || enemy == null))
+        {
+            RestoreExploration(false);
+            return;
+        }
         if (parryActive && Input.GetKeyDown(KeyCode.Space)) TryParry();
         if (state == BattleState.Charging || state == BattleState.PlayerTurn)
         {
@@ -612,12 +697,11 @@ public class BattleManager : Singleton<BattleManager>
             bool waiting = waitWhileSelecting && state == BattleState.PlayerTurn && menuPage != WorldBattleHud.Page.Actions;
             if (!waiting && Time.deltaTime > 0)
             {
-                if (sequence.AdvanceTime(Time.deltaTime))
+                if (sequence.AdvanceTime(Time.deltaTime, timeGauge))
                 {
                     PresentTurn();
                     if (state == BattleState.Won || state == BattleState.Lost) return;
                 }
-                timeGauge.Tick(Time.deltaTime);
             }
             if (state == BattleState.Charging && timeGauge.IsReady(sequence.Player)) PresentTurn();
             var next = timeGauge.NextEnemy(sequence.Player);

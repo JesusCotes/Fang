@@ -25,6 +25,7 @@ public class PositioningTestStations : MonoBehaviour
         var player = BaseCharacter.PlayerInstance;
         if (player == null || index >= enemyStarts.Length) return;
         station = index;
+        enemy.characterState = CharacterState.Exploration;
         enemy.gameObject.SetActive(true);
         enemy.InitCharacter();
         player.currentHealth = player.characterData.maxHealth;

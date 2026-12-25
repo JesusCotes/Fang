@@ -7,6 +7,7 @@ public sealed class BattleTimeGauge
     private readonly List<BattleParticipant> participants = new List<BattleParticipant>();
     private readonly List<BattleParticipant> ready = new List<BattleParticipant>();
     private readonly Dictionary<BattleParticipant, float> charge = new Dictionary<BattleParticipant, float>();
+    private readonly List<(BattleParticipant actor, float time, int order)> crossings = new List<(BattleParticipant, float, int)>();
     private float fillSeconds, referenceSpeed;
 
     public IReadOnlyList<BattleParticipant> Participants => participants;
@@ -32,14 +33,19 @@ public sealed class BattleTimeGauge
     public void Tick(float delta)
     {
         if (delta <= 0) return;
-        foreach (var actor in participants)
+        crossings.Clear();
+        for (int i = 0; i < participants.Count; i++)
         {
+            var actor = participants[i];
             if (actor.IsDefeated || actor.IsStunned) continue;
-            float value = Mathf.Min(1, charge[actor] + delta / fillSeconds *
-                Mathf.Max(1, actor.Data.speed) / referenceSpeed * actor.ChargeMultiplier);
+            float rate = Mathf.Max(1, actor.Data.speed) / referenceSpeed * actor.ChargeMultiplier / fillSeconds;
+            float previous = charge[actor];
+            float value = Mathf.Min(1, previous + delta * rate);
             charge[actor] = value;
-            if (value >= 1 && !ready.Contains(actor)) ready.Add(actor);
+            if (value >= 1 && !ready.Contains(actor)) crossings.Add((actor, (1 - previous) / rate, i));
         }
+        crossings.Sort((a, b) => { int time = a.time.CompareTo(b.time); return time != 0 ? time : a.order.CompareTo(b.order); });
+        foreach (var crossing in crossings) ready.Add(crossing.actor);
         ready.RemoveAll(actor => actor.IsDefeated);
     }
 

@@ -85,7 +85,7 @@ public class BattleLabTurns : MonoBehaviour
             bool waiting = waitWhileSelecting && selectingTarget;
             if (!waiting && Time.deltaTime > 0)
             {
-                if (sequence.AdvanceTime(Time.deltaTime))
+                if (sequence.AdvanceTime(Time.deltaTime, gauge))
                 {
                     view.ShowParticipants(sequence.Player, sequence.Enemy);
                     sequence.ClearStatusTicks();
@@ -95,7 +95,6 @@ public class BattleLabTurns : MonoBehaviour
                         return;
                     }
                 }
-                gauge.Tick(Time.deltaTime);
             }
             if (!wasReady && gauge.IsReady(sequence.Player)) PresentReady();
             var enemy = gauge.NextEnemy(sequence.Player);

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
+using System.Collections.Generic;
 
 // Busca posiciones cercanas sobre el NavMesh y comprueba el espacio físico 2D.
 public static class WorldBattlePositioning
@@ -76,6 +77,86 @@ public static class WorldBattlePositioning
         Bounds bounds = sprite != null ? sprite.bounds : new Bounds(actor.transform.position, Vector3.one);
         bounds.center += position - actor.transform.position;
         return bounds;
+    }
+
+    public static bool TryPlanAt(BaseCharacter player, BaseCharacter enemy, Vector3 playerPosition,
+        Vector3 enemyPosition, LayerMask obstacles, out NavMeshPath playerPath, out Vector3 enemyTarget)
+    {
+        playerPath = null;
+        enemyTarget = enemy.transform.position;
+        if (enemy.agent == null || !enemy.agent.isActiveAndEnabled || !enemy.agent.isOnNavMesh ||
+            !NavMesh.SamplePosition(playerPosition, out var a, .4f, NavMesh.AllAreas) ||
+            !NavMesh.SamplePosition(enemyPosition, out var b, .4f, NavMesh.AllAreas) ||
+            Vector2.Distance(a.position, playerPosition) > .4f || Vector2.Distance(b.position, enemyPosition) > .4f ||
+            Blocked(a.position, player.characterData.characterRadius, obstacles, player, enemy) ||
+            Blocked(b.position, enemy.characterData.characterRadius, obstacles, player, enemy) ||
+            VisualOverlap(VisualBoundsAt(player, a.position), VisualBoundsAt(enemy, b.position), .12f)) return false;
+        var path = new NavMeshPath();
+        var other = new NavMeshPath();
+        if (!NavMesh.CalculatePath(player.transform.position, a.position, NavMesh.AllAreas, path) ||
+            path.status != NavMeshPathStatus.PathComplete || !enemy.agent.CalculatePath(b.position, other) ||
+            other.status != NavMeshPathStatus.PathComplete || !ValidEnds(path.corners, player.transform.position, a.position) ||
+            !ValidEnds(other.corners, enemy.transform.position, b.position) ||
+            !ClearRoute(path.corners, player, enemy, obstacles) || !ClearRoute(other.corners, enemy, player, obstacles)) return false;
+        playerPath = path;
+        enemyTarget = b.position;
+        return true;
+    }
+
+    public static bool TryReservedPosition(BaseCharacter actor, BaseCharacter player,
+        IReadOnlyList<BaseCharacter> participants, Vector3 requested, LayerMask obstacles, out Vector3 destination)
+    {
+        destination = actor.transform.position;
+        if (actor.agent == null || !actor.agent.isActiveAndEnabled || !actor.agent.isOnNavMesh ||
+            !NavMesh.SamplePosition(requested, out var hit, .4f, NavMesh.AllAreas) ||
+            Vector2.Distance(requested, hit.position) > .4f ||
+            Blocked(hit.position, actor.characterData.characterRadius, obstacles, actor, player)) return false;
+        Bounds visual = VisualBoundsAt(actor, hit.position);
+        foreach (var other in participants)
+            if (other != null && other != actor && other.gameObject.activeInHierarchy &&
+                VisualOverlap(visual, VisualBoundsAt(other, other.transform.position), .12f)) return false;
+        var path = new NavMeshPath();
+        if (!actor.agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete ||
+            !ValidEnds(path.corners, actor.transform.position, hit.position) ||
+            !ClearRoute(path.corners, actor, player, obstacles)) return false;
+        destination = hit.position;
+        return true;
+    }
+
+    // Busca una posición adicional libre alrededor del jugador para encuentros grupales.
+    public static bool TryPlanAdditional(BaseCharacter actor, BaseCharacter player,
+        IReadOnlyList<BaseCharacter> participants, float spacing, LayerMask obstacles, out Vector3 destination)
+    {
+        destination = actor.transform.position;
+        if (actor.agent == null || !actor.agent.isActiveAndEnabled || !actor.agent.isOnNavMesh) return false;
+        float best = float.PositiveInfinity;
+        bool found = false;
+        foreach (float radius in new[] { spacing * .4f, spacing * .65f, spacing, spacing * 1.5f, spacing * 2f })
+        for (int angle = 0; angle < 360; angle += 30)
+        {
+            Vector3 point = player.transform.position + Quaternion.Euler(0, 0, angle) * Vector3.right * radius;
+            if (!NavMesh.SamplePosition(point, out var hit, .4f, NavMesh.AllAreas) ||
+                Vector2.Distance(point, hit.position) > .4f ||
+                Blocked(hit.position, actor.characterData.characterRadius, obstacles, actor, player)) continue;
+            Bounds visual = VisualBoundsAt(actor, hit.position);
+            bool overlap = false;
+            foreach (var other in participants)
+                if (other != null && other != actor && other.gameObject.activeInHierarchy &&
+                    VisualOverlap(visual, VisualBoundsAt(other, other.transform.position), .12f)) { overlap = true; break; }
+            if (overlap) continue;
+            var path = new NavMeshPath();
+            if (!actor.agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete ||
+                !ValidEnds(path.corners, actor.transform.position, hit.position) ||
+                !ClearRoute(path.corners, actor, player, obstacles)) continue;
+            float length = Length(path.corners);
+            if (length > Mathf.Max(2, Vector2.Distance(actor.transform.position, hit.position) * 2 + 1)) continue;
+            float cost = length + Mathf.Abs(radius - spacing * 1.5f);
+            if (cost >= best) continue;
+            best = cost;
+            destination = hit.position;
+            found = true;
+        }
+        return found;
     }
 
     private static bool VisualOverlap(Bounds a, Bounds b, float margin)

@@ -9,6 +9,8 @@ public sealed class BattleStatus
     public float SpeedMultiplier { get; private set; }
     private float interval;
     private float untilPulse;
+    public float TimeToEvent => Effect == BattleEffect.Poison || Effect == BattleEffect.Regeneration
+        ? Mathf.Min(Remaining, untilPulse) : Remaining;
 
     public BattleStatus(BattleEffect effect, float power, float seconds, float tickInterval, float multiplier)
     {

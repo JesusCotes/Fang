@@ -10,26 +10,24 @@ public class WorldBattleHud : MonoBehaviour
 
     private BattleManager manager;
     private Font font;
-    private Text status, playerName, enemyName, playerStatus, enemyStatus;
-    private RectTransform playerFill, enemyFill, targetMarker, controls;
+    private Text status;
+    private RectTransform controls;
     private BaseCharacter targetCharacter;
-    private BaseCharacter displayedPlayer, displayedEnemy;
-    private float nextStatusRefresh;
     private Page currentPage;
     private int listPage;
-    private readonly List<TimeRow> timeRows = new List<TimeRow>();
-    private RectTransform timePanel;
+    private readonly List<ActorCard> actorCards = new List<ActorCard>();
     private RectTransform parryPanel;
     private Text parryLabel;
     private int parryCue;
 
-    private sealed class TimeRow
+    private sealed class ActorCard
     {
         public BattleParticipant Actor;
-        public RectTransform Fill;
-        public Image Image;
-        public Text Label;
-        public int LastState = -1;
+        public BaseCharacter Character;
+        public SpriteRenderer Sprite;
+        public RectTransform Root, HealthFill, TimeFill;
+        public Image Background, TimeImage;
+        public Text Name, Vitals, Effects;
     }
 
     public static WorldBattleHud Create(BattleManager owner)
@@ -52,22 +50,8 @@ public class WorldBattleHud : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1280, 720);
 
-        var p = Panel(transform, "Player", new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -20), new Vector2(340, 100));
-        var e = Panel(transform, "Enemy", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -20), new Vector2(340, 100));
-        playerName = Label(p, "", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -6), new Vector2(326, 30), 19);
-        enemyName = Label(e, "", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -6), new Vector2(326, 30), 19);
-        playerFill = Bar(p, new Color(.24f, .74f, .58f));
-        enemyFill = Bar(e, new Color(.85f, .38f, .3f));
-        playerStatus = Label(p, "", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -64), new Vector2(326, 28), 14);
-        enemyStatus = Label(e, "", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -64), new Vector2(326, 28), 14);
         controls = Panel(transform, "Controls", new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 24), new Vector2(680, 214));
         status = Label(controls, "", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -8), new Vector2(656, 36), 20);
-        targetMarker = Panel(transform, "Target marker", new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(130, 30));
-        targetMarker.GetComponent<Image>().color = new Color(.94f, .75f, .38f);
-        targetMarker.GetComponent<Image>().raycastTarget = false;
-        var markerText = Label(targetMarker, "OBJETIVO", new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(126, 28), 15);
-        markerText.color = new Color(.08f, .14f, .17f);
-        targetMarker.gameObject.SetActive(false);
         if (EventSystem.current == null)
         {
             var events = new GameObject("Battle EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
@@ -77,62 +61,77 @@ public class WorldBattleHud : MonoBehaviour
 
     public void BuildTimeGauges(IReadOnlyList<BattleParticipant> participants)
     {
-        if (timePanel != null) Destroy(timePanel.gameObject);
-        timeRows.Clear();
-        if (participants == null || participants.Count == 0) return;
-        float rowHeight = Mathf.Clamp(300f / participants.Count, 16, 26);
-        timePanel = Panel(transform, "ATB", new Vector2(.5f, 1), new Vector2(.5f, 1),
-            new Vector2(0, -20), new Vector2(310, 32 + rowHeight * participants.Count));
-        timePanel.GetComponent<Image>().raycastTarget = false;
-        Label(timePanel, "ATB", new Vector2(.5f, 1), new Vector2(.5f, 1),
-            new Vector2(0, -2), new Vector2(300, 26), 16);
-        for (int i = 0; i < participants.Count; i++)
+        foreach (var card in actorCards)
+            if (card.Root != null) Destroy(card.Root.gameObject);
+        actorCards.Clear();
+        if (participants == null) return;
+        foreach (var actor in participants)
         {
-            var actor = participants[i];
-            float y = -30 - i * rowHeight;
-            var label = Label(timePanel, actor.Data.characterName, new Vector2(0, 1), new Vector2(0, 1),
-                new Vector2(4, y), new Vector2(145, rowHeight), 14);
-            var track = Panel(timePanel, "Time track", new Vector2(0, 1), new Vector2(0, 1),
-                new Vector2(153, y - 4), new Vector2(150, Mathf.Max(8, rowHeight - 8)));
-            track.GetComponent<Image>().color = new Color(.12f, .18f, .2f);
-            track.GetComponent<Image>().raycastTarget = false;
-            var fill = Panel(track, "Time fill", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
-            fill.anchorMin = Vector2.zero;
-            fill.anchorMax = Vector2.one;
-            fill.offsetMin = new Vector2(2, 2);
-            fill.offsetMax = new Vector2(-2, -2);
-            var image = fill.GetComponent<Image>();
-            image.raycastTarget = false;
-            timeRows.Add(new TimeRow { Actor = actor, Fill = fill, Image = image, Label = label });
+            var character = manager.CharacterFor(actor);
+            if (character == null) continue;
+            bool ally = character == BaseCharacter.PlayerInstance;
+            var root = Panel(transform, "Combatant " + actor.Data.characterName,
+                new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(174, 76));
+            var background = root.GetComponent<Image>();
+            background.raycastTarget = false;
+            var name = Label(root, actor.Data.characterName, new Vector2(.5f, 1), new Vector2(.5f, 1),
+                new Vector2(0, -2), new Vector2(166, 22), 16);
+            var hp = SmallTrack(root, -25, 9, ally ? new Color(.24f, .74f, .58f) : new Color(.85f, .38f, .3f), out _);
+            var vitals = Label(root, "", new Vector2(.5f, 1), new Vector2(.5f, 1),
+                new Vector2(0, -35), new Vector2(166, 16), 12);
+            var time = SmallTrack(root, -52, 6, new Color(.26f, .72f, .84f), out var timeImage);
+            var effects = Label(root, "", new Vector2(.5f, 1), new Vector2(.5f, 1),
+                new Vector2(0, -60), new Vector2(166, 15), 11);
+            actorCards.Add(new ActorCard { Actor = actor, Character = character,
+                Sprite = character.GetComponentInChildren<SpriteRenderer>(), Root = root, Background = background,
+                HealthFill = hp, TimeFill = time, TimeImage = timeImage, Name = name, Vitals = vitals, Effects = effects });
         }
         RefreshTimeGauges();
+    }
+
+    private static RectTransform SmallTrack(Transform parent, float y, float height, Color color, out Image image)
+    {
+        var track = Panel(parent, "Track", new Vector2(.5f, 1), new Vector2(.5f, 1),
+            new Vector2(0, y), new Vector2(154, height));
+        track.GetComponent<Image>().color = new Color(.12f, .18f, .2f);
+        track.GetComponent<Image>().raycastTarget = false;
+        var fill = Panel(track, "Fill", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+        fill.anchorMin = Vector2.zero;
+        fill.anchorMax = Vector2.one;
+        fill.offsetMin = Vector2.zero;
+        fill.offsetMax = Vector2.zero;
+        image = fill.GetComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        return fill;
     }
 
     public void RefreshTimeGauges()
     {
         if (manager == null) return;
-        if (Time.unscaledTime >= nextStatusRefresh)
+        foreach (var card in actorCards)
         {
-            nextStatusRefresh = Time.unscaledTime + .2f;
-            RefreshStatuses();
+            var actor = card.Actor;
+            bool ready = manager.TimeGauge.IsReady(actor);
+            SetFill(card.HealthFill, actor.CurrentHealth, actor.Data.maxHealth);
+            card.TimeFill.anchorMax = new Vector2(actor.IsDefeated ? 0 : manager.TimeGauge.Progress(actor), 1);
+            card.TimeImage.color = actor.IsStunned ? new Color(.65f, .55f, .3f) :
+                ready ? new Color(.95f, .77f, .35f) : new Color(.26f, .72f, .84f);
+            bool selected = currentPage == Page.Target && card.Character == targetCharacter;
+            card.Name.text = (selected ? "▶ " : "") + actor.Data.characterName;
+            card.Vitals.text = $"{actor.CurrentHealth:0}/{actor.Data.maxHealth:0} HP · {actor.CurrentMana:0} MP";
+            var effects = new List<string>();
+            if (actor.IsDefeated) effects.Add("Derrotado");
+            else
+            {
+                if (ready) effects.Add("Listo");
+                if (actor.IsGuarding) effects.Add("Guardia");
+                foreach (var effect in actor.Statuses) effects.Add(BattleStatusRules.Name(effect.Effect));
+            }
+            card.Effects.text = string.Join(" · ", effects);
+            card.Background.color = selected
+                ? new Color(.37f, .27f, .10f, .98f) : new Color(.07f, .12f, .15f, .96f);
         }
-        foreach (var row in timeRows)
-        {
-            float progress = manager.TimeGauge.Progress(row.Actor);
-            int state = row.Actor.IsDefeated ? 2 : row.Actor.IsStunned ? 3 : manager.TimeGauge.IsReady(row.Actor) ? 1 : 0;
-            row.Fill.anchorMax = new Vector2(state == 2 ? 0 : progress, 1);
-            if (row.LastState == state) continue;
-            row.LastState = state;
-            row.Label.text = row.Actor.Data.characterName + (state == 1 ? " · Listo" : state == 2 ? " · —" : state == 3 ? " · Aturdido" : "");
-            row.Image.color = state == 3 ? new Color(.65f, .55f, .3f) :
-                state == 1 ? new Color(.95f, .77f, .35f) : new Color(.26f, .72f, .84f);
-        }
-    }
-
-    private void RefreshStatuses()
-    {
-        if (playerStatus != null) playerStatus.text = manager.StatusSummary(displayedPlayer);
-        if (enemyStatus != null) enemyStatus.text = manager.StatusSummary(displayedEnemy);
     }
 
     // 0 oculto, 1 aviso, 2 ventana activa, 3 intento adelantado.
@@ -168,21 +167,8 @@ public class WorldBattleHud : MonoBehaviour
             page == Page.Abilities || page == Page.Items ? 214 :
             page == Page.Waiting || page == Page.Positioning ? 54 : 110);
         status.text = message;
-        if (player != null && player.characterData != null)
-        {
-            playerName.text = $"{player.characterData.characterName}  {player.currentHealth:0.##}/{player.characterData.maxHealth:0.##} HP  ·  {player.currentMana:0.##} MP" + (guarding ? " · Guardia" : "");
-            SetFill(playerFill, player.currentHealth, player.characterData.maxHealth);
-        }
-        if (enemy != null && enemy.characterData != null)
-        {
-            enemyName.text = $"{enemy.characterData.characterName}  {enemy.currentHealth:0.##}/{enemy.characterData.maxHealth:0.##} HP";
-            SetFill(enemyFill, enemy.currentHealth, enemy.characterData.maxHealth);
-        }
         targetCharacter = enemy;
-        displayedPlayer = player;
-        displayedEnemy = enemy;
-        RefreshStatuses();
-        targetMarker.gameObject.SetActive(page == Page.Target);
+        RefreshTimeGauges();
         ClearButtons();
         switch (page)
         {
@@ -263,15 +249,77 @@ public class WorldBattleHud : MonoBehaviour
         }
     }
 
+    private readonly List<Rect> occupiedCards = new List<Rect>();
+    private readonly Vector3[] corners = new Vector3[4];
+
     private void LateUpdate()
     {
-        if (currentPage != Page.Target || targetCharacter == null || Camera.main == null) return;
-        var sprite = targetCharacter.GetComponentInChildren<SpriteRenderer>();
-        Vector3 point = sprite != null ? new Vector3(sprite.bounds.center.x, sprite.bounds.max.y + .25f, 0f)
-            : targetCharacter.transform.position + Vector3.up * 2f;
-        Vector3 screen = Camera.main.WorldToScreenPoint(point);
-        if (RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, screen, null, out Vector2 local))
-            targetMarker.anchoredPosition = local;
+        var camera = Camera.main;
+        if (camera == null || actorCards.Count == 0) return;
+        var canvasRect = (RectTransform)transform;
+        Rect screen = canvasRect.rect;
+        occupiedCards.Clear();
+        ReservePanel(canvasRect, controls);
+        if (parryPanel != null && parryPanel.gameObject.activeSelf) ReservePanel(canvasRect, parryPanel);
+        foreach (var card in actorCards)
+        {
+            if (card.Character == null || !card.Character.gameObject.activeInHierarchy)
+            {
+                card.Root.gameObject.SetActive(false);
+                continue;
+            }
+            Vector3 world = card.Sprite != null
+                ? new Vector3(card.Sprite.bounds.center.x, card.Sprite.bounds.max.y, card.Sprite.bounds.center.z)
+                : card.Character.transform.position + Vector3.up * 2;
+            Vector3 projected = camera.WorldToScreenPoint(world);
+            if (projected.z <= 0 || projected.x < 0 || projected.x > Screen.width ||
+                projected.y < 0 || projected.y > Screen.height ||
+                !RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, projected, null, out Vector2 anchor))
+            {
+                card.Root.gameObject.SetActive(false);
+                continue;
+            }
+            card.Root.gameObject.SetActive(true);
+            Vector2 size = card.Root.sizeDelta;
+            Vector2 preferred = anchor + new Vector2(0, size.y * .5f + 5);
+            Vector2 position = FindCardPosition(preferred, size, screen);
+            card.Root.anchoredPosition = position;
+            occupiedCards.Add(new Rect(position - size * .5f, size));
+        }
+    }
+
+    private void ReservePanel(RectTransform canvasRect, RectTransform panel)
+    {
+        if (panel == null || !panel.gameObject.activeInHierarchy) return;
+        panel.GetWorldCorners(corners);
+        Vector3 min = canvasRect.InverseTransformPoint(corners[0]);
+        Vector3 max = canvasRect.InverseTransformPoint(corners[2]);
+        occupiedCards.Add(Rect.MinMaxRect(min.x, min.y, max.x, max.y));
+    }
+
+    private Vector2 FindCardPosition(Vector2 preferred, Vector2 size, Rect screen)
+    {
+        Vector2 best = preferred;
+        float bestCost = float.PositiveInfinity;
+        // Primero prueba encima del personaje y después los espacios vecinos.
+        for (int row = 0; row < 6; row++)
+        for (int column = -2; column <= 2; column++)
+        {
+            Vector2 point = preferred + new Vector2(column * (size.x + 4), row * (size.y + 4));
+            point.x = Mathf.Clamp(point.x, screen.xMin + size.x * .5f + 3, screen.xMax - size.x * .5f - 3);
+            point.y = Mathf.Clamp(point.y, screen.yMin + size.y * .5f + 3, screen.yMax - size.y * .5f - 3);
+            var rect = new Rect(point - size * .5f, size);
+            float overlap = 0;
+            foreach (var used in occupiedCards)
+            {
+                float width = Mathf.Max(0, Mathf.Min(rect.xMax + 3, used.xMax) - Mathf.Max(rect.xMin - 3, used.xMin));
+                float height = Mathf.Max(0, Mathf.Min(rect.yMax + 3, used.yMax) - Mathf.Max(rect.yMin - 3, used.yMin));
+                overlap += width * height;
+            }
+            float cost = overlap * 1000 + (point - preferred).sqrMagnitude;
+            if (cost < bestCost) { bestCost = cost; best = point; }
+        }
+        return best;
     }
 
 
