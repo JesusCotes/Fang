@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c0e4092fbdd914418840c8cfe3d33d0, type: 3}
+  m_Name: MagusAllyData
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterData
+  characterName: Magus
+  characterType: 1
+  initialNPCRole: 0
+  maxHealth: 10
+  attackPower: 1
+  defense: 1
+  speed: 1
+  maxMana: 6
+  abilities:
+  - {fileID: 11400000, guid: 9d9db14e06de19c4a8b50ecadcb71036, type: 2}
+  - {fileID: 11400000, guid: 40c80b50dda624a479a384dbe797863a, type: 2}
+  - {fileID: 11400000, guid: c1d46ea48f4d1874ba648f3e11d87fe5, type: 2}
+  startingItems: []
+  battleVisuals: {fileID: 11400000, guid: 13b47677e6ba6e5479598434060d73eb, type: 2}
+  walkSpeed: 3
+  runSpeed: 5
+  characterRadius: 0.1
+  detectionDistance: 0
+  raycastOffset: {x: 0, y: 0}
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 192
+  basicAttackChance: 0.35
+  minWaitTime: 1
+  maxWaitTime: 4
+  minPatrolDistance: 5
+  patrolRadius: 20
+  battlePrefab: {fileID: 0}

@@ -29,6 +29,7 @@ public class BaseCharacter : MonoBehaviour
     private CharacterAnimator characterAnimator;
     private PlayerMovementController playerMovement;
     private NPCMovementAI npcMovementAI;
+    private bool initializedForBattle;
 
     protected virtual void Awake()
     {
@@ -49,6 +50,7 @@ public class BaseCharacter : MonoBehaviour
 
     protected virtual void Start()
     {
+        if (initializedForBattle) return;
         if (characterData != null && characterData.characterType == CharacterType.Player &&
             PlayerInstance != null && PlayerInstance != this)
         {
@@ -56,6 +58,30 @@ public class BaseCharacter : MonoBehaviour
             return;
         }
         if (characterData != null) InitCharacter();
+    }
+
+    // Inicializa una sola vez al compañero que acompañará al jugador.
+    public void InitializePartyCompanion(float health, float mana)
+    {
+        initializedForBattle = true;
+        characterState = CharacterState.Battle;
+        InitCharacter();
+        currentHealth = Mathf.Clamp(health, 0, characterData.maxHealth);
+        currentMana = Mathf.Clamp(mana, 0, characterData.maxMana);
+        if (npcMovementAI != null) npcMovementAI.StopAI();
+        characterState = CharacterState.Exploration;
+    }
+
+    // Compatibilidad con compañeros creados directamente para un combate.
+    public void InitializeBattleCompanion(float health, float mana)
+    {
+        InitializePartyCompanion(health, mana);
+        characterState = CharacterState.Battle;
+        if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
+        {
+            agent.ResetPath();
+            agent.isStopped = true;
+        }
     }
 
     protected virtual void OnDestroy()

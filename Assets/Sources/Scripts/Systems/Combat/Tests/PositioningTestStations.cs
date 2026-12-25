@@ -41,6 +41,7 @@ public class PositioningTestStations : MonoBehaviour
         CameraController.Instance?.SetPlayerCameraFollow();
         var camera = FindAnyObjectByType<Unity.Cinemachine.CinemachineCamera>();
         if (camera != null) camera.OnTargetObjectWarped(player.transform, player.transform.position - previousPosition);
+        PartyWorld.Current?.HandleLeaderWarp();
     }
 
     private void OnGUI()

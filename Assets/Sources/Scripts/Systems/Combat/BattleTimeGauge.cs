@@ -23,6 +23,16 @@ public sealed class BattleTimeGauge
         if (enemies != null) foreach (var enemy in enemies) Add(enemy);
     }
 
+    public void Initialize(IReadOnlyList<BattleParticipant> allies, IReadOnlyList<BattleParticipant> enemies,
+        float seconds, float speed)
+    {
+        Clear();
+        fillSeconds = Mathf.Max(.1f, seconds);
+        referenceSpeed = Mathf.Max(1, speed);
+        if (allies != null) foreach (var ally in allies) Add(ally);
+        if (enemies != null) foreach (var enemy in enemies) Add(enemy);
+    }
+
     private void Add(BattleParticipant actor)
     {
         if (actor == null || charge.ContainsKey(actor)) return;
@@ -59,6 +69,13 @@ public sealed class BattleTimeGauge
     {
         foreach (var actor in ready)
             if (actor != player && !actor.IsDefeated && !actor.IsStunned) return actor;
+        return null;
+    }
+
+    public BattleParticipant NextReady(System.Predicate<BattleParticipant> matches)
+    {
+        foreach (var actor in ready)
+            if (!actor.IsDefeated && !actor.IsStunned && matches(actor)) return actor;
         return null;
     }
 

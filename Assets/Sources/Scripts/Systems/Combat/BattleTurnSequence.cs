@@ -118,6 +118,9 @@ public sealed class BattleTurnSequence
         public float Amount;
     }
     public BattleParticipant Player { get; private set; }
+    public IReadOnlyList<BattleParticipant> Allies => allies;
+    public bool IsAlly(BattleParticipant actor) => actor != null && allies.Contains(actor);
+    private readonly List<BattleParticipant> allies = new List<BattleParticipant>();
     public BattleParticipant Enemy => enemies.Find(e => !e.IsDefeated) ?? (enemies.Count > 0 ? enemies[0] : null);
     public IReadOnlyList<BattleParticipant> Enemies => enemies;
     public IReadOnlyList<BattleParticipant> Targets => targets;
@@ -149,6 +152,7 @@ public sealed class BattleTurnSequence
     public bool StartBattle(BattleParticipant player, IList<BattleParticipant> opponents)
     {
         Player = null;
+        allies.Clear();
         enemies.Clear();
         order.Clear();
         targets.Clear();
@@ -164,6 +168,7 @@ public sealed class BattleTurnSequence
                 enemies.Add(opponent);
         if (enemies.Count == 0) return false;
         Player = player;
+        allies.Add(player);
         order.Add(player);
         // Inserción estable para que el jugador gane los empates.
         foreach (var opponent in enemies)
@@ -181,6 +186,20 @@ public sealed class BattleTurnSequence
         if (!StartBattle(player, opponents)) return false;
         timed = true;
         State = BattleState.Charging;
+        return true;
+    }
+
+    public bool StartTimedBattle(BattleParticipant player, IList<BattleParticipant> companions,
+        IList<BattleParticipant> opponents)
+    {
+        if (!StartTimedBattle(player, opponents)) return false;
+        if (companions != null)
+            foreach (var ally in companions)
+            {
+                if (ally == null || ally.Data == null || ally.IsDefeated || allies.Contains(ally) || enemies.Contains(ally)) continue;
+                allies.Add(ally);
+                order.Add(ally);
+            }
         return true;
     }
 
@@ -215,7 +234,7 @@ public sealed class BattleTurnSequence
         return statusTicks.Count > 0;
     }
 
-    private void SetTurn() => State = CurrentActor == Player ? BattleState.PlayerTurn : BattleState.EnemyTurn;
+    private void SetTurn() => State = IsAlly(CurrentActor) ? BattleState.PlayerTurn : BattleState.EnemyTurn;
 
     public bool BeginAttack(BattleState side) => BeginCommand(side, null, null, null);
 
@@ -226,17 +245,23 @@ public sealed class BattleTurnSequence
         var actor = CurrentActor;
         var mode = ability != null ? ability.target : item != null ? BattleTargetMode.Self : BattleTargetMode.Enemy;
         targets.Clear();
+        bool friendly = IsAlly(actor);
         if (mode == BattleTargetMode.Self) targets.Add(actor);
+        else if (mode == BattleTargetMode.Ally)
+        {
+            if (target != null && !target.IsDefeated && (friendly ? allies.Contains(target) : enemies.Contains(target))) targets.Add(target);
+        }
+        else if (mode == BattleTargetMode.AllAllies)
+            targets.AddRange((friendly ? allies : enemies).FindAll(a => !a.IsDefeated));
         else if (mode == BattleTargetMode.AllEnemies)
         {
-            if (actor == Player) targets.AddRange(enemies.FindAll(e => !e.IsDefeated));
-            else if (!Player.IsDefeated) targets.Add(Player);
+            targets.AddRange((friendly ? enemies : allies).FindAll(e => !e.IsDefeated));
         }
         else
         {
-            if (target == null) target = actor == Player ? Enemy : Player;
+            if (target == null) target = (friendly ? enemies : allies).Find(a => !a.IsDefeated);
             if (target != null && !target.IsDefeated &&
-                (actor == Player ? enemies.Contains(target) : target == Player)) targets.Add(target);
+                (friendly ? enemies.Contains(target) : allies.Contains(target))) targets.Add(target);
         }
         if (targets.Count == 0 || (ability != null && !actor.SpendMana(ability.manaCost))) return false;
         effect = ability != null ? ability.effect : item != null ? item.effect : BattleEffect.Damage;
@@ -260,11 +285,12 @@ public sealed class BattleTurnSequence
     {
         counterDamage = 0;
         if (State != BattleState.Busy || impactApplied || effect != BattleEffect.Damage ||
-            CurrentActor == null || CurrentActor == Player || !targets.Contains(Player)) return false;
+            CurrentActor == null || IsAlly(CurrentActor) || targets.Count != 1 || !IsAlly(targets[0])) return false;
         impactApplied = true;
-        Player.RestoreMana(1f);
+        var defender = targets[0];
+        defender.RestoreMana(1f);
         counterDamage = CurrentActor.TakeDamage(Mathf.Max(1f,
-            Player.Data.attackPower * Mathf.Max(0, counterMultiplier) - CurrentActor.Data.defense));
+            defender.Data.attackPower * Mathf.Max(0, counterMultiplier) - CurrentActor.Data.defense));
         return true;
     }
 
@@ -300,7 +326,7 @@ public sealed class BattleTurnSequence
     public bool Defend()
     {
         if (State != BattleState.PlayerTurn) return false;
-        Player.Guard();
+        CurrentActor.Guard();
         if (timed) FinishTimedTurn();
         else Advance();
         return true;
@@ -322,7 +348,7 @@ public sealed class BattleTurnSequence
 
     private bool CheckEnd()
     {
-        if (Player.IsDefeated) { State = BattleState.Lost; return true; }
+        if (allies.TrueForAll(a => a.IsDefeated)) { State = BattleState.Lost; return true; }
         if (enemies.TrueForAll(e => e.IsDefeated)) { State = BattleState.Won; return true; }
         return false;
     }

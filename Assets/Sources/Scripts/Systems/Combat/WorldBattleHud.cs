@@ -69,7 +69,7 @@ public class WorldBattleHud : MonoBehaviour
         {
             var character = manager.CharacterFor(actor);
             if (character == null) continue;
-            bool ally = character == BaseCharacter.PlayerInstance;
+            bool ally = manager.IsFriendly(character);
             var root = Panel(transform, "Combatant " + actor.Data.characterName,
                 new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(174, 76));
             var background = root.GetComponent<Image>();
@@ -118,7 +118,8 @@ public class WorldBattleHud : MonoBehaviour
             card.TimeImage.color = actor.IsStunned ? new Color(.65f, .55f, .3f) :
                 ready ? new Color(.95f, .77f, .35f) : new Color(.26f, .72f, .84f);
             bool selected = currentPage == Page.Target && card.Character == targetCharacter;
-            card.Name.text = (selected ? "▶ " : "") + actor.Data.characterName;
+            bool acting = manager.state == BattleState.PlayerTurn && manager.CommandingCharacter == card.Character;
+            card.Name.text = (selected || acting ? "▶ " : "") + actor.Data.characterName;
             card.Vitals.text = $"{actor.CurrentHealth:0}/{actor.Data.maxHealth:0} HP · {actor.CurrentMana:0} MP";
             var effects = new List<string>();
             if (actor.IsDefeated) effects.Add("Derrotado");
@@ -129,8 +130,8 @@ public class WorldBattleHud : MonoBehaviour
                 foreach (var effect in actor.Statuses) effects.Add(BattleStatusRules.Name(effect.Effect));
             }
             card.Effects.text = string.Join(" · ", effects);
-            card.Background.color = selected
-                ? new Color(.37f, .27f, .10f, .98f) : new Color(.07f, .12f, .15f, .96f);
+            card.Background.color = selected ? new Color(.37f, .27f, .10f, .98f) :
+                acting ? new Color(.10f, .30f, .25f, .98f) : new Color(.07f, .12f, .15f, .96f);
         }
     }
 

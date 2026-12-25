@@ -15,7 +15,7 @@ MonoBehaviour:
   characterName: Magus
   characterType: 1
   initialNPCRole: 1
-  maxHealth: 30
+  maxHealth: 10
   attackPower: 1
   defense: 1
   speed: 1

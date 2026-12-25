@@ -5,6 +5,49 @@ using System.Collections.Generic;
 // Busca posiciones cercanas sobre el NavMesh y comprueba el espacio físico 2D.
 public static class WorldBattlePositioning
 {
+    // Busca un punto de aparición conectado al área del jugador para un compañero.
+    public static bool TryCompanionSpawn(BaseCharacter player, BaseCharacter prefab, IReadOnlyList<BaseCharacter> occupied,
+        float spacing, LayerMask obstacles, out Vector3 position)
+    {
+        position = player.transform.position;
+        Bounds shape = VisualBoundsAt(player, player.transform.position);
+        var sprite = prefab.GetComponentInChildren<SpriteRenderer>();
+        if (sprite != null && sprite.sprite != null)
+        {
+            Bounds local = sprite.sprite.bounds;
+            Vector3 center = sprite.transform.TransformPoint(local.center);
+            Vector3 scale = sprite.transform.lossyScale;
+            Vector3 size = Vector3.Scale(local.size, new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
+            shape = new Bounds(center - prefab.transform.position + player.transform.position, size);
+        }
+        float radius = Mathf.Max(PartyNavigation.BodyRadius(prefab), .25f);
+        Vector2 bodyOffset = PartyNavigation.BodyOffset(prefab);
+        for (int ring = 1; ring <= 4; ring++)
+        for (int angle = 0; angle < 360; angle += 30)
+        {
+            Vector3 point = player.transform.position +
+                Quaternion.Euler(0, 0, 180 + angle) * Vector3.right * Mathf.Max(1.5f, spacing) * ring;
+            if (!NavMesh.SamplePosition(point, out var hit, .4f, NavMesh.AllAreas) ||
+                Vector2.Distance(point, hit.position) > .4f ||
+                Blocked((Vector2)hit.position + bodyOffset, radius, obstacles, player, player)) continue;
+            Bounds visual = shape;
+            visual.center += hit.position - player.transform.position;
+            bool overlap = false;
+            foreach (var other in occupied)
+                if (other != null && other.gameObject.activeInHierarchy &&
+                    VisualOverlap(visual, VisualBoundsAt(other, other.transform.position), .18f))
+                { overlap = true; break; }
+            if (overlap) continue;
+            var path = new NavMeshPath();
+            if (!NavMesh.CalculatePath(player.transform.position, hit.position, NavMesh.AllAreas, path) ||
+                path.status != NavMeshPathStatus.PathComplete ||
+                !ValidEnds(path.corners, player.transform.position, hit.position) ||
+                !ClearRoute(path.corners, player, player, obstacles)) continue;
+            position = hit.position;
+            return true;
+        }
+        return false;
+    }
     private static readonly float[] Angles = { 0f, 30f, -30f, 60f, -60f, 90f };
     private static readonly Vector2[] CenterOffsets = { Vector2.zero, Vector2.left, Vector2.right,
         Vector2.up, Vector2.down, new Vector2(-1.5f, 1), new Vector2(1.5f, 1),
@@ -215,7 +258,8 @@ public static class WorldBattlePositioning
             if (delta.sqrMagnitude < 0.0001f) continue;
             foreach (RaycastHit2D hit in Physics2D.CircleCastAll((Vector2)corners[i - 1] + offset, radius,
                          delta.normalized, delta.magnitude, mask))
-                if (!hit.collider.isTrigger && !hit.transform.IsChildOf(actor.transform) && !hit.transform.IsChildOf(other.transform))
+                if (!hit.collider.isTrigger && !hit.transform.IsChildOf(actor.transform) && !hit.transform.IsChildOf(other.transform) &&
+                    !PartyNavigation.LeavingOverlap(hit, (Vector2)corners[i - 1] + offset, delta.normalized))
                     return false;
         }
         return true;

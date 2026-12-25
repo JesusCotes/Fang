@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public enum BattleEffect { Damage, Heal, Mana, Poison, Regeneration, Stun, Slow, Haste }
-public enum BattleTargetMode { Enemy, AllEnemies, Self }
+public enum BattleTargetMode { Enemy, AllEnemies, Self, Ally, AllAllies }
 
 [CreateAssetMenu(fileName = "NewAbility", menuName = "RPG/Combat/Ability")]
 public class BattleAbility : ScriptableObject

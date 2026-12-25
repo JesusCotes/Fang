@@ -33,6 +33,9 @@ public class BattleManager : Singleton<BattleManager>
     private readonly Dictionary<BaseCharacter, Vector2> entryVitals = new Dictionary<BaseCharacter, Vector2>();
     private readonly Dictionary<BattleParticipant, BaseCharacter> actors = new Dictionary<BattleParticipant, BaseCharacter>();
     private readonly List<BaseCharacter> targets = new List<BaseCharacter>();
+    private readonly Dictionary<BaseCharacter, PartyRoster.Member> companions = new Dictionary<BaseCharacter, PartyRoster.Member>();
+    private BattleParticipant commandActor;
+    private BaseCharacter CommandCharacter => commandActor != null && actors.TryGetValue(commandActor, out var c) ? c : player;
     private Dictionary<BattleItem, int> entryItems;
     private BaseCharacter player, enemy;
     private PlayerMovementController movement;
@@ -73,6 +76,8 @@ public class BattleManager : Singleton<BattleManager>
         movement = player.GetComponent<PlayerMovementController>();
         playerParty.Clear();
         enemyParty.Clear();
+        companions.Clear();
+        commandActor = null;
         enemySpeeds.Clear();
         entryVitals.Clear();
         playerParty.Add(player);
@@ -88,6 +93,20 @@ public class BattleManager : Singleton<BattleManager>
                     enemyParty.Add(member);
         if (group != null)
             group.RecruitNearby(enemy, enemyParty, obstacleLayer | player.characterData.obstacleLayer | enemy.characterData.obstacleLayer);
+        if (PartyRoster.Members.Count > 0)
+        {
+            var world = PartyWorld.Ensure();
+            world.EnsureMembers(enemyParty, obstacleLayer | enemy.characterData.obstacleLayer);
+            foreach (var member in PartyRoster.Members)
+            {
+                if (!world.TryGetCharacter(member, out var character) || character.currentHealth <= 0) continue;
+                companions.Add(character, member);
+                playerParty.Add(character);
+                character.GetComponent<PartyFollower>()?.StopFollowing();
+                character.characterState = CharacterState.Battle;
+                SaveVitals(character);
+            }
+        }
         SaveVitals(player);
         entryItems = player.BattleInventory?.Snapshot();
         movement?.StopForBattle();
@@ -195,8 +214,42 @@ public class BattleManager : Singleton<BattleManager>
         if (enemyParty.Count > 1) yield return PositionAdditionalEnemies(obstacles);
         if (player == null || enemy == null || hud == null) { routine = null; RestoreExploration(false); yield break; }
         enemyParty.RemoveAll(member => member == null);
+        if (playerParty.Count > 1) yield return PositionAllies(obstacles);
+        if (player == null || enemy == null || hud == null) { routine = null; RestoreExploration(false); yield break; }
+        CameraController.Instance?.SetBattleCamera(playerParty, enemyParty);
         routine = null;
         StartTurns();
+    }
+
+    private IEnumerator PositionAllies(LayerMask obstacles)
+    {
+        var occupied = new List<BaseCharacter>(enemyParty);
+        occupied.AddRange(playerParty);
+        for (int i = 1; i < playerParty.Count; i++)
+        {
+            var ally = playerParty[i];
+            if (ally == null || ally.agent == null || !ally.agent.isActiveAndEnabled || !ally.agent.isOnNavMesh ||
+                !WorldBattlePositioning.TryPlanAdditional(ally, player, occupied, battleSpacing, obstacles, out var destination)) continue;
+            var agent = ally.agent;
+            agent.speed = ally.characterData.walkSpeed;
+            agent.isStopped = false;
+            bool accepted = agent.SetDestination(destination);
+            float elapsed = 0;
+            while (accepted && ally != null && agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh && elapsed < 4f)
+            {
+                if (!agent.pathPending && (Vector2.Distance(ally.transform.position, destination) < .25f ||
+                    (elapsed > .3f && (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete)))) break;
+                elapsed += Time.fixedDeltaTime;
+                yield return new WaitForFixedUpdate();
+            }
+            if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
+            {
+                agent.ResetPath();
+                agent.isStopped = true;
+            }
+            if (ally != null && enemy != null)
+                ally.FaceBattleTarget((Vector2)(enemy.transform.position - ally.transform.position));
+        }
     }
 
     private IEnumerator PositionAdditionalEnemies(LayerMask obstacles)
@@ -238,9 +291,18 @@ public class BattleManager : Singleton<BattleManager>
     private void StartTurns()
     {
         selectingTarget = false;
+        commandActor = null;
         actors.Clear();
-        var p = new BattleParticipant(player.characterData, player.currentHealth, player.currentMana);
-        actors[p] = player;
+        var allies = new List<BattleParticipant>();
+        foreach (var member in playerParty)
+        {
+            if (member == null) continue;
+            var ally = new BattleParticipant(member.characterData, member.currentHealth, member.currentMana);
+            allies.Add(ally);
+            actors[ally] = member;
+        }
+        if (allies.Count == 0) { RestoreExploration(false); return; }
+        var p = allies[0];
         var opponents = new List<BattleParticipant>();
         foreach (var member in enemyParty)
         {
@@ -248,8 +310,8 @@ public class BattleManager : Singleton<BattleManager>
             opponents.Add(participant);
             actors[participant] = member;
         }
-        if (!sequence.StartTimedBattle(p, opponents)) { RestoreExploration(false); return; }
-        timeGauge.Initialize(p, sequence.Enemies, atbFillSeconds, atbReferenceSpeed);
+        if (!sequence.StartTimedBattle(p, allies, opponents)) { RestoreExploration(false); return; }
+        timeGauge.Initialize(sequence.Allies, sequence.Enemies, atbFillSeconds, atbReferenceSpeed);
         menuPage = WorldBattleHud.Page.Actions;
         hud?.BuildTimeGauges(timeGauge.Participants);
         PresentTurn();
@@ -288,8 +350,11 @@ public class BattleManager : Singleton<BattleManager>
         }
         if (state != BattleState.Charging) return;
         enemy = actors[sequence.Enemy];
-        if (timeGauge.IsReady(sequence.Player))
+        var readyAlly = timeGauge.NextReady(sequence.IsAlly);
+        if (readyAlly != null)
         {
+            if (commandActor != readyAlly) { selectingTarget = false; menuPage = WorldBattleHud.Page.Actions; }
+            commandActor = readyAlly;
             state = BattleState.PlayerTurn;
             if (selectingTarget)
             {
@@ -297,9 +362,15 @@ public class BattleManager : Singleton<BattleManager>
                 if (selectingTarget) { ShowTarget(); return; }
             }
             Show(menuPage, menuPage == WorldBattleHud.Page.Abilities ? "Elige una habilidad" :
-                menuPage == WorldBattleHud.Page.Items ? "Elige un objeto" : "ATB listo · Elige una acción");
+                menuPage == WorldBattleHud.Page.Items ? "Elige un objeto" : commandActor.Data.characterName + " · Elige una acción");
         }
-        else Show(WorldBattleHud.Page.Waiting, sequence.Player.IsStunned ? "Aturdido · ATB bloqueado" : "Cargando ATB");
+        else
+        {
+            commandActor = null;
+            selectingTarget = false;
+            menuPage = WorldBattleHud.Page.Actions;
+            Show(WorldBattleHud.Page.Waiting, "Cargando ATB");
+        }
     }
 
     private void PresentStatusTicks()
@@ -330,18 +401,22 @@ public class BattleManager : Singleton<BattleManager>
 
     private void StartReadyEnemy(BattleParticipant participant)
     {
+        var living = new List<BattleParticipant>();
+        foreach (var ally in sequence.Allies) if (!ally.IsDefeated) living.Add(ally);
+        if (living.Count == 0) return;
+        var victim = living[Random.Range(0, living.Count)];
         if (!ActivateReady(participant)) return;
         var attacker = actors[participant];
         enemy = attacker;
-        var ability = ChooseEnemyAbility(sequence.CurrentActor, sequence.Player);
-        if (!sequence.BeginCommand(BattleState.EnemyTurn, ability, null, sequence.Player))
+        var ability = ChooseEnemyAbility(sequence.CurrentActor, victim);
+        if (!sequence.BeginCommand(BattleState.EnemyTurn, ability, null, victim))
         {
             ability = null;
             if (!sequence.BeginAttack(BattleState.EnemyTurn)) return;
         }
         state = BattleState.Busy;
         Show(WorldBattleHud.Page.Waiting, $"{attacker.characterData.characterName} prepara su acción");
-        routine = StartCoroutine(ResolveAction(attacker, player, false, ability, null));
+        routine = StartCoroutine(ResolveAction(attacker, actors[victim], false, ability, null));
     }
 
     private static BattleAbility ChooseEnemyAbility(BattleParticipant actor, BattleParticipant target)
@@ -357,8 +432,10 @@ public class BattleManager : Singleton<BattleManager>
         return candidates.Count > 0 ? candidates[Random.Range(0, candidates.Count)] : null;
     }
 
-    public IReadOnlyList<BattleAbility> Abilities => player != null ? player.characterData.abilities : null;
-    public float PlayerMana => sequence.Player != null ? sequence.Player.CurrentMana : 0f;
+    public BaseCharacter CommandingCharacter => commandActor != null ? CommandCharacter : null;
+    public bool IsFriendly(BaseCharacter character) => character != null && playerParty.Contains(character);
+    public IReadOnlyList<BattleAbility> Abilities => commandActor != null ? commandActor.Data.abilities : null;
+    public float PlayerMana => commandActor != null ? commandActor.CurrentMana : 0f;
     public string StatusSummary(BaseCharacter character)
     {
         if (character == null) return "";
@@ -414,7 +491,7 @@ public class BattleManager : Singleton<BattleManager>
     public void SelectAttack() => SelectCommand(null, null);
     public void SelectAbility(BattleAbility ability)
     {
-        if (ability != null && Abilities != null && ContainsAbility(ability) && ability.manaCost <= sequence.Player.CurrentMana)
+        if (ability != null && Abilities != null && ContainsAbility(ability) && ability.manaCost <= PlayerMana)
             SelectCommand(ability, null);
     }
     private bool ContainsAbility(BattleAbility ability)
@@ -434,10 +511,17 @@ public class BattleManager : Singleton<BattleManager>
         selectedItem = item;
         targets.Clear();
         var mode = ability != null ? ability.target : item != null ? BattleTargetMode.Self : BattleTargetMode.Enemy;
-        if (mode == BattleTargetMode.Self) targets.Add(player);
+        if (mode == BattleTargetMode.Self) targets.Add(CommandCharacter);
+        else if (mode == BattleTargetMode.Ally || mode == BattleTargetMode.AllAllies)
+        {
+            foreach (var ally in sequence.Allies)
+                if (!ally.IsDefeated) targets.Add(actors[ally]);
+        }
         else
+        {
             foreach (var opponent in sequence.Enemies)
                 if (!opponent.IsDefeated) targets.Add(actors[opponent]);
+        }
         if (targets.Count == 0) return;
         targetIndex = 0;
         selectingTarget = true;
@@ -450,10 +534,17 @@ public class BattleManager : Singleton<BattleManager>
         var previous = targets.Count > targetIndex ? targets[targetIndex] : null;
         targets.Clear();
         if (selectedItem != null || (selectedAbility != null && selectedAbility.target == BattleTargetMode.Self))
-            targets.Add(player);
+            targets.Add(CommandCharacter);
+        else if (selectedAbility != null && (selectedAbility.target == BattleTargetMode.Ally || selectedAbility.target == BattleTargetMode.AllAllies))
+        {
+            foreach (var ally in sequence.Allies)
+                if (!ally.IsDefeated) targets.Add(actors[ally]);
+        }
         else
+        {
             foreach (var opponent in sequence.Enemies)
                 if (!opponent.IsDefeated) targets.Add(actors[opponent]);
+        }
         targetIndex = Mathf.Max(0, targets.IndexOf(previous));
         if (targets.Count == 0)
         {
@@ -466,40 +557,41 @@ public class BattleManager : Singleton<BattleManager>
     {
         string action = selectedAbility != null ? selectedAbility.displayName : selectedItem != null ? selectedItem.displayName : "Atacar";
         string target = selectedAbility != null && selectedAbility.target == BattleTargetMode.AllEnemies
-            ? "Todos los enemigos" : targets[targetIndex].characterData.characterName;
+            ? "Todos los enemigos" : selectedAbility != null && selectedAbility.target == BattleTargetMode.AllAllies
+            ? "Todos los aliados" : targets[targetIndex].characterData.characterName;
         Show(WorldBattleHud.Page.Target, $"{action} · {target}");
     }
     public void CycleTarget(int delta)
     {
         if (!selectingTarget || targets.Count < 2 ||
-            (selectedAbility != null && selectedAbility.target == BattleTargetMode.AllEnemies)) return;
+            (selectedAbility != null && (selectedAbility.target == BattleTargetMode.AllEnemies || selectedAbility.target == BattleTargetMode.AllAllies))) return;
         targetIndex = (targetIndex + delta % targets.Count + targets.Count) % targets.Count;
         ShowTarget();
     }
     public bool CanCycle => selectingTarget && targets.Count > 1 &&
-        (selectedAbility == null || selectedAbility.target != BattleTargetMode.AllEnemies);
+        (selectedAbility == null || (selectedAbility.target != BattleTargetMode.AllEnemies && selectedAbility.target != BattleTargetMode.AllAllies));
 
     public void CancelAttack() => BackToActions();
     public void ConfirmAttack()
     {
         if (state != BattleState.PlayerTurn || !selectingTarget || targets.Count == 0 ||
             (selectedItem != null && ItemCount(selectedItem) <= 0) ||
-            (selectedAbility != null && selectedAbility.manaCost > sequence.Player.CurrentMana)) return;
+            (selectedAbility != null && selectedAbility.manaCost > PlayerMana)) return;
         BattleParticipant target = null;
         foreach (var pair in actors) if (pair.Value == targets[targetIndex]) { target = pair.Key; break; }
-        if (target == null || target.IsDefeated || !ActivateReady(sequence.Player)) return;
+        if (target == null || target.IsDefeated || !ActivateReady(commandActor)) return;
         if (!sequence.BeginCommand(BattleState.PlayerTurn, selectedAbility, selectedItem, target)) return;
         if (selectedItem != null) player.BattleInventory.Consume(selectedItem);
-        if (targets[targetIndex] != player) enemy = targets[targetIndex];
+        if (enemyParty.Contains(targets[targetIndex])) enemy = targets[targetIndex];
         selectingTarget = false;
         menuPage = WorldBattleHud.Page.Actions;
         state = BattleState.Busy;
-        routine = StartCoroutine(ResolveAction(player, targets[targetIndex], true, selectedAbility, selectedItem));
+        routine = StartCoroutine(ResolveAction(CommandCharacter, targets[targetIndex], true, selectedAbility, selectedItem));
     }
 
     public void Defend()
     {
-        if (state != BattleState.PlayerTurn || selectingTarget || !ActivateReady(sequence.Player) || !sequence.Defend()) return;
+        if (state != BattleState.PlayerTurn || selectingTarget || !ActivateReady(commandActor) || !sequence.Defend()) return;
         menuPage = WorldBattleHud.Page.Actions;
         PresentTurn();
     }
@@ -514,7 +606,8 @@ public class BattleManager : Singleton<BattleManager>
         EnsureMotion();
         if (actionAbility != null || actionItem != null)
             motion.ShowCast(attacker, sequence.CurrentEffect);
-        bool canParry = enableParry && !playerAttacks && target == player && sequence.CurrentEffect == BattleEffect.Damage;
+        bool canParry = enableParry && !playerAttacks && playerParty.Contains(target) &&
+            sequence.Targets.Count == 1 && sequence.CurrentEffect == BattleEffect.Damage;
         if (canParry)
         {
             parryActive = true;
@@ -529,14 +622,15 @@ public class BattleManager : Singleton<BattleManager>
             {
                 parryActive = parryOpen = false;
                 hud?.SetParryCue(0);
-                float manaBeforeParry = sequence.Player.CurrentMana;
+                var defender = sequence.Targets[0];
+                float manaBeforeParry = defender.CurrentMana;
                 if (parrySucceeded && sequence.ParryCommand(parryCounterMultiplier, out float counterDamage))
                 {
                     countered = true;
                     counterAmount = counterDamage;
                     SyncVitals();
-                    float restoredMana = sequence.Player.CurrentMana - manaBeforeParry;
-                    if (restoredMana > 0) motion.ShowImpact(player, BattleEffect.Mana, restoredMana, false, Vector2.down, false);
+                    float restoredMana = defender.CurrentMana - manaBeforeParry;
+                    if (restoredMana > 0) motion.ShowImpact(target, BattleEffect.Mana, restoredMana, false, Vector2.down, false);
                     Show(WorldBattleHud.Page.Waiting, $"¡Parry! · Contraataque {counterDamage:0.##}" +
                         (restoredMana > 0 ? $" · +{restoredMana:0.##} MP" : ""));
                     return;
@@ -645,6 +739,24 @@ public class BattleManager : Singleton<BattleManager>
             player.currentMana = playerVitals.y;
             if (entryItems != null) player.BattleInventory?.Restore(entryItems);
         }
+        foreach (var pair in companions)
+        {
+            var character = pair.Key;
+            if (character == null) continue;
+            if (!victory && entryVitals.TryGetValue(character, out var saved))
+            {
+                character.currentHealth = saved.x;
+                character.currentMana = saved.y;
+                if (!character.gameObject.activeSelf) character.gameObject.SetActive(true);
+            }
+            pair.Value.SetVitals(character.currentHealth, character.currentMana);
+            character.characterState = CharacterState.Exploration;
+            character.GetComponent<PartyFollower>()?.StopFollowing();
+        }
+        companions.Clear();
+        if (player != null && PartyRoster.Members.Count > 0) PartyWorld.Ensure().ResetTrail();
+        // El avatar de exploración debe poder seguir moviéndose tras una victoria del grupo.
+        if (victory && player != null && player.currentHealth <= 0) player.currentHealth = 1f;
         if (hud != null) { hud.gameObject.SetActive(false); Destroy(hud.gameObject); }
         hud = null;
         playerParty.Clear();
@@ -656,6 +768,7 @@ public class BattleManager : Singleton<BattleManager>
         entryItems = null;
         timeGauge.Clear();
         player = enemy = null;
+        commandActor = null;
         movement = null;
         selectingTarget = false;
         state = BattleState.Start;
@@ -703,8 +816,8 @@ public class BattleManager : Singleton<BattleManager>
                     if (state == BattleState.Won || state == BattleState.Lost) return;
                 }
             }
-            if (state == BattleState.Charging && timeGauge.IsReady(sequence.Player)) PresentTurn();
-            var next = timeGauge.NextEnemy(sequence.Player);
+            if (state == BattleState.Charging && timeGauge.NextReady(sequence.IsAlly) != null) PresentTurn();
+            var next = timeGauge.NextReady(actor => !sequence.IsAlly(actor));
             if (!waiting && Time.deltaTime > 0 && next != null) StartReadyEnemy(next);
         }
         hud?.RefreshTimeGauges();
