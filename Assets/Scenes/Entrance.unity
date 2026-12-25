@@ -1813,12 +1813,12 @@ MonoBehaviour:
   state: 0
   playerParty: []
   enemyParty: []
-  battlepointPrefab: {fileID: 0}
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 192
   characterRadius: 5
   battleSpacing: 5
+  positioningResult:
 --- !u!1001 &348464295
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -35445,6 +35445,11 @@ PrefabInstance:
       propertyPath: m_Camera
       value: 
       objectReference: {fileID: 963194227}
+    - target: {fileID: 3763385806391075361, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+        type: 3}
+      propertyPath: encounterId
+      value: Entrance/Magus
+      objectReference: {fileID: 0}
     - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -35533,7 +35538,7 @@ PrefabInstance:
     - target: {fileID: 7405329125688189784, guid: 0611b960c427b1949b3e7b7a023cc0e2,
         type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

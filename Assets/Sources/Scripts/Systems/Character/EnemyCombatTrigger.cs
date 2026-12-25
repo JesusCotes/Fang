@@ -1,10 +1,22 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 // Detecta cuándo el jugador entra/sale del rango de un NPC Enemy: activa la persecución
 // de NPCMovementAI y dispara el inicio de combate en GameManager.
 public class EnemyCombatTrigger : MonoBehaviour
 {
     [SerializeField, Min(0.1f)] private float encounterRadius = 1.5f;
+    [Tooltip("Identificador único del enemigo en el mapa. Vacío permite que reaparezca al cargar la escena.")]
+    [SerializeField] private string encounterId;
+    private static readonly HashSet<string> defeatedEncounters = new HashSet<string>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetSession() => defeatedEncounters.Clear();
+
+    public void MarkDefeated()
+    {
+        if (!string.IsNullOrEmpty(encounterId)) defeatedEncounters.Add(encounterId);
+    }
     private BaseCharacter baseCharacter;
     private NPCMovementAI npcMovementAI;
 
@@ -12,6 +24,8 @@ public class EnemyCombatTrigger : MonoBehaviour
     {
         baseCharacter = GetComponent<BaseCharacter>();
         npcMovementAI = GetComponent<NPCMovementAI>();
+        if (!string.IsNullOrEmpty(encounterId) && defeatedEncounters.Contains(encounterId))
+            gameObject.SetActive(false);
     }
 
     private void Start() => RefreshEncounterRange();

@@ -404,7 +404,12 @@ public class BattleManager : Singleton<BattleManager>
         foreach (var member in enemyParty)
         {
             if (member == null) continue;
-            if (victory && member.currentHealth <= 0) { member.gameObject.SetActive(false); continue; }
+            if (victory && member.currentHealth <= 0)
+            {
+                member.GetComponent<EnemyCombatTrigger>()?.MarkDefeated();
+                member.gameObject.SetActive(false);
+                continue;
+            }
             member.characterState = CharacterState.Exploration;
             if (member.agent != null && member.agent.isActiveAndEnabled && member.agent.isOnNavMesh)
             {

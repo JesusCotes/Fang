@@ -49,7 +49,18 @@ public class BaseCharacter : MonoBehaviour
 
     protected virtual void Start()
     {
+        if (characterData != null && characterData.characterType == CharacterType.Player &&
+            PlayerInstance != null && PlayerInstance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
         if (characterData != null) InitCharacter();
+    }
+
+    protected virtual void OnDestroy()
+    {
+        if (PlayerInstance == this) PlayerInstance = null;
     }
 
     // Punto de entrada para inicializar el personaje a partir de su CharacterData
@@ -71,6 +82,9 @@ public class BaseCharacter : MonoBehaviour
         if (CurrentType == CharacterType.Player)
         {
             PlayerInstance = this;
+            // Conserva salud, maná e inventario durante las transiciones de mapa.
+            transform.SetParent(null, true);
+            DontDestroyOnLoad(gameObject);
             if (agent != null) agent.enabled = false; // El Player no usa pathfinding, se mueve por input
             npcMovementAI.StopAI();
             playerMovement.enabled = true;

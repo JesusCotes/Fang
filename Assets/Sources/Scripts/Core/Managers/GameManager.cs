@@ -14,6 +14,18 @@ public class GameManager : Singleton<GameManager>
     [Header("Estado del Juego")]
     public GameState currentState;
 
+    protected override void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        // BattleManager comparte este objeto. Ambos acompañan al jugador entre mapas.
+        transform.SetParent(null, true);
+        base.Awake();
+    }
+
     private void Start()
     {
         ChangeState(GameState.Exploration);
