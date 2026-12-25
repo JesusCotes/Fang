@@ -772,7 +772,7 @@ public class BattleManager : Singleton<BattleManager>
             character.GetComponent<PartyFollower>()?.StopFollowing();
         }
         companions.Clear();
-        if (player != null && PartyRoster.Members.Count > 0) PartyWorld.Ensure().ResetTrail();
+        if (player != null && PartyRoster.Members.Count > 0) PartyWorld.Ensure().ResumeAfterBattle();
         // El avatar de exploración debe poder seguir moviéndose tras una victoria del grupo.
         if (victory && player != null && player.currentHealth <= 0) player.currentHealth = 1f;
         if (hud != null) { hud.gameObject.SetActive(false); Destroy(hud.gameObject); }

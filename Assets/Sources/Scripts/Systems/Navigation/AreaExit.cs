@@ -1,28 +1,17 @@
-using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class AreaExit : MonoBehaviour
 {
     [SerializeField] private string sceneToLoad;
     [SerializeField] private string sceneTransitionName;
 
-    private float waitToLoadTime = 1f;
-
-    private void OnTriggerEnter2D(Collider2D other) {
-       if (GameManager.Instance != null && GameManager.Instance.currentState == GameState.Battle) return;
-       if (other.gameObject == BaseCharacter.PlayerInstance.gameObject) {
-            SceneManagement.Instance.SetTrancitionName(sceneTransitionName);
-            UIFade.Instance.FadeToBlack();
-            StartCoroutine(LoadSceneRoutine());
-       } 
-    }
-
-    private IEnumerator LoadSceneRoutine() {
-        while (waitToLoadTime >= 0) {
-            waitToLoadTime -= Time.deltaTime;
-            yield return null;
-        }
-        SceneManager.LoadScene(sceneToLoad);
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        var player = BaseCharacter.PlayerInstance;
+        if (player == null || other.GetComponentInParent<BaseCharacter>() != player ||
+            player.characterState != CharacterState.Exploration) return;
+        if (GameManager.Instance != null && GameManager.Instance.currentState == GameState.Battle) return;
+        if (SceneManagement.Instance != null)
+            SceneManagement.Instance.BeginTransition(sceneToLoad, sceneTransitionName);
     }
 }

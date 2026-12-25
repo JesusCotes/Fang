@@ -826,7 +826,7 @@ MonoBehaviour:
     CustomLookAtTarget: 1
   Lens:
     FieldOfView: 60
-    OrthographicSize: 7.99
+    OrthographicSize: 5.97
     NearClipPlane: 0.3
     FarClipPlane: 1000
     Dutch: 0
@@ -1824,6 +1824,7 @@ MonoBehaviour:
   characterRadius: 5
   battleSpacing: 5
   positioningResult: 
+  showEnemyCombatantUI: 0
   atbFillSeconds: 4
   atbReferenceSpeed: 3
   waitWhileSelecting: 0
@@ -4948,7 +4949,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 7.99
+  orthographic size: 5.97
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -4973,7 +4974,7 @@ Transform:
   m_GameObject: {fileID: 963194225}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.0744443, y: -0.34999943, z: -10}
+  m_LocalPosition: {x: -2.77, y: -0.35000038, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -25385,7 +25386,7 @@ PrefabInstance:
     - target: {fileID: 5707613930144110206, guid: 94dbe185e61314d4cac0e7e0184a64e9,
         type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7572081324152908002, guid: 94dbe185e61314d4cac0e7e0184a64e9,
         type: 3}

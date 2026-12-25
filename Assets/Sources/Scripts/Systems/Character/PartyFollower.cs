@@ -53,6 +53,14 @@ public class PartyFollower : MonoBehaviour
         }
     }
 
+    // Recupera el seguimiento desde la posición real al terminar el combate.
+    public void ResumeFollowing()
+    {
+        StopFollowing();
+        nextPath = 0;
+        nextRecovery = 0;
+        if (character != null) character.UpdateAnimations(Vector2.zero);
+    }
     public bool RecoverNearLeader(bool leaderWarped)
     {
         if (character == null || party == null || character.characterState != CharacterState.Exploration ||
@@ -115,7 +123,11 @@ public class PartyFollower : MonoBehaviour
         fadingSprite = null;
     }
 
-    private void OnDisable() => RestoreAlpha();
+    private void OnDisable()
+    {
+        party?.SaveCharacterResources(character);
+        RestoreAlpha();
+    }
 
     private void Update()
     {

@@ -38,6 +38,14 @@ public class CameraController : Singleton<CameraController>
         }
     }
 
+    public void SnapToPlayer(Vector3 displacement)
+    {
+        SetPlayerCameraFollow();
+        var player = BaseCharacter.PlayerInstance;
+        if (cinemachineCamera == null || player == null) return;
+        cinemachineCamera.OnTargetObjectWarped(player.transform, displacement);
+        cinemachineCamera.PreviousStateIsValid = false;
+    }
     public void SetBattleCamera(List<BaseCharacter> players, List<BaseCharacter> enemies)
     {
         EnsureCameraReference();

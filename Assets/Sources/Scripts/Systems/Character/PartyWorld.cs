@@ -49,6 +49,19 @@ public class PartyWorld : MonoBehaviour
         nextSync = 0;
     }
 
+    // Guarda antes de descargar el mapa, incluso si el último ciclo de sincronización fue reciente.
+    public void PrepareForSceneChange()
+    {
+        foreach (var pair in characters)
+            if (pair.Value != null) pair.Key.SaveResources(pair.Value);
+    }
+
+    public void SaveCharacterResources(BaseCharacter character)
+    {
+        if (character == null) return;
+        foreach (var pair in characters)
+            if (pair.Value == character) { pair.Key.SaveResources(character); return; }
+    }
     public void ResetTrail()
     {
         trail.Clear();
@@ -56,6 +69,17 @@ public class PartyWorld : MonoBehaviour
             trail.Add(BaseCharacter.PlayerInstance.transform.position);
     }
 
+    public void ResumeAfterBattle()
+    {
+        ResetTrail();
+        wasInBattle = false;
+        nextSync = 0;
+        foreach (var character in characters.Values)
+        {
+            if (character == null || !character.gameObject.activeInHierarchy) continue;
+            character.GetComponent<PartyFollower>()?.ResumeFollowing();
+        }
+    }
     // Los teletransportes del líder requieren reconstruir la formación en el destino.
     public void HandleLeaderWarp()
     {
@@ -100,6 +124,7 @@ public class PartyWorld : MonoBehaviour
             var character = Instantiate(member.Prefab, position, Quaternion.identity);
             character.gameObject.SetActive(true);
             character.InitializePartyCompanion(member.Health, member.Mana);
+            member.RestoreResources(character);
             var follower = character.GetComponent<PartyFollower>();
             if (follower == null) follower = character.gameObject.AddComponent<PartyFollower>();
             follower.Configure(this, index * 1.4f);
@@ -131,7 +156,7 @@ public class PartyWorld : MonoBehaviour
         nextSync = Time.time + .3f;
         EnsureMembers();
         foreach (var pair in characters)
-            if (pair.Value != null) pair.Key.SetVitals(pair.Value.currentHealth, pair.Value.currentMana);
+            if (pair.Value != null) pair.Key.SaveResources(pair.Value);
     }
 
     public bool TryTrailPoint(float distance, out Vector2 point)

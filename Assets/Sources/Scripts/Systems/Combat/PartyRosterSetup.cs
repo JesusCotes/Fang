@@ -8,6 +8,6 @@ public class PartyRosterSetup : MonoBehaviour
 
     private void Start()
     {
-        foreach (var prefab in startingCompanions) PartyRoster.Recruit(prefab);
+        PartyRoster.InitializeStarting(startingCompanions);
     }
 }

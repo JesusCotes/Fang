@@ -8289,7 +8289,7 @@ MonoBehaviour:
   characterRadius: 5
   battleSpacing: 5
   positioningResult: 
-  showEnemyCombatantUI: 1
+  showEnemyCombatantUI: 0
   atbFillSeconds: 4
   atbReferenceSpeed: 3
   waitWhileSelecting: 0
@@ -55309,6 +55309,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Link
+      objectReference: {fileID: 0}
+    - target: {fileID: 1015881017991440334, guid: c2d7165b434d23d45b0cab821d7f2e15,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3315797370176342394, guid: c2d7165b434d23d45b0cab821d7f2e15,
         type: 3}

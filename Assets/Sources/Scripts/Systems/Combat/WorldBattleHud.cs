@@ -53,6 +53,7 @@ public class WorldBattleHud : MonoBehaviour
         scaler.referenceResolution = new Vector2(1280, 720);
 
         controls = Panel(transform, "Controls", new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 24), new Vector2(680, 214));
+        controls.GetComponent<Image>().raycastTarget = false;
         status = Label(controls, "", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -8), new Vector2(656, 36), 20);
         if (EventSystem.current == null)
         {

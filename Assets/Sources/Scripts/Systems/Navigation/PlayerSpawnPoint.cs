@@ -7,8 +7,11 @@ public class PlayerSpawnPoint : MonoBehaviour
     [SerializeField] private GameObject playerPrefab;
     [SerializeField] private bool spawnIfMissing = true;
 
+    private bool incomingTransition;
+
     private void Awake()
     {
+        incomingTransition = SceneManagement.Instance != null && !string.IsNullOrEmpty(SceneManagement.Instance.sceneTransitionName);
         // Usamos una Corrutina para esperar un frame y asegurar que el sistema de 
         // SceneManagement y otros Singletons se hayan inicializado correctamente.
         StartCoroutine(SpawnRoutine());
@@ -21,7 +24,7 @@ public class PlayerSpawnPoint : MonoBehaviour
 
         // Verificamos si ya hay un destino de transición activo (para no interferir con AreaEntrance)
         bool isSceneTransitioning = SceneManagement.Instance != null && !string.IsNullOrEmpty(SceneManagement.Instance.sceneTransitionName);
-        if (isSceneTransitioning) yield break;
+        if (incomingTransition || isSceneTransitioning) yield break;
 
         // 1. Si no hay instancia de jugador y tenemos un prefab, lo creamos
         if (BaseCharacter.PlayerInstance == null)
