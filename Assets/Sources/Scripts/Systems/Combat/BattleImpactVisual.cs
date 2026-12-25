@@ -4,7 +4,6 @@ using UnityEngine;
 public class BattleImpactVisual : MonoBehaviour
 {
     private SpriteRenderer source, proxy;
-    private bool wasHidden;
     private BattleSpriteSampler sampler;
     private SpriteRenderer[] ring, sparks;
     private TextMesh number;
@@ -16,13 +15,11 @@ public class BattleImpactVisual : MonoBehaviour
     private const float Duration = .58f;
     private static Sprite pixel;
 
-    public void Initialize(BaseCharacter target, BattleEffect effect, float amount, bool isDefeated, Vector2 facing, bool reaction, bool isCast = false)
+    public void Initialize(BaseCharacter target, BattleEffect effect, float amount, bool isDefeated, Vector2 facing, bool reaction, bool isCast = false, bool periodic = false)
     {
         defeated = isDefeated;
         casting = isCast;
-        color = effect == BattleEffect.Heal ? new Color(.3f, 1f, .55f) :
-            effect == BattleEffect.Mana ? new Color(.35f, .7f, 1f) :
-            effect == BattleEffect.Poison ? new Color(.75f, .38f, 1f) : new Color(1f, .7f, .3f);
+        color = BattleStatusRules.ColorFor(effect);
         source = target.GetComponentInChildren<SpriteRenderer>();
         int layer = source != null ? source.sortingLayerID : 0;
         int order = source != null ? source.sortingOrder : 0;
@@ -31,7 +28,7 @@ public class BattleImpactVisual : MonoBehaviour
         transform.position = origin;
         if (source != null && reaction)
         {
-            wasHidden = source.forceRenderingOff;
+            BattleSpriteVisibility.Hide(source);
             originalColor = source.color;
             var visual = new GameObject("Reaction", typeof(SpriteRenderer));
             visual.transform.SetParent(source.transform, false);
@@ -39,7 +36,6 @@ public class BattleImpactVisual : MonoBehaviour
             proxy.sortingLayerID = layer;
             proxy.sortingOrder = order;
             proxy.sharedMaterial = source.sharedMaterial;
-            source.forceRenderingOff = true;
             var profile = target.characterData.battleVisuals;
             sampler = new BattleSpriteSampler(profile != null ? profile.ReactionClip(effect, defeated, facing) : null);
         }
@@ -63,8 +59,8 @@ public class BattleImpactVisual : MonoBehaviour
         number.alignment = TextAlignment.Center;
         number.fontSize = 48;
         number.characterSize = .1f;
-        number.text = effect == BattleEffect.Poison ? "Veneno" :
-            (effect == BattleEffect.Heal || effect == BattleEffect.Mana ? "+" : "−") + amount.ToString("0.##");
+        number.text = BattleStatusRules.IsStatus(effect) && !periodic ? BattleStatusRules.Name(effect) :
+            (effect == BattleEffect.Heal || effect == BattleEffect.Mana || effect == BattleEffect.Regeneration ? "+" : "−") + amount.ToString("0.##");
         number.color = color;
         RenderFrame(0);
     }
@@ -142,7 +138,7 @@ public class BattleImpactVisual : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (source != null) source.forceRenderingOff = wasHidden;
+        BattleSpriteVisibility.Release(source);
         sampler?.Dispose();
         if (proxy != null) Destroy(proxy.gameObject);
     }

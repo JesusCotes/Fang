@@ -2175,7 +2175,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: RPG 2D  /  COMBATE POR TURNOS
+  m_Text: RPG 2D  /  ACTIVE TIME BATTLE
 --- !u!222 &1187371299
 CanvasRenderer:
   m_ObjectHideFlags: 0

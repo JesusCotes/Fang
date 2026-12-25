@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum BattleEffect { Damage, Heal, Mana, Poison }
+public enum BattleEffect { Damage, Heal, Mana, Poison, Regeneration, Stun, Slow, Haste }
 public enum BattleTargetMode { Enemy, AllEnemies, Self }
 
 [CreateAssetMenu(fileName = "NewAbility", menuName = "RPG/Combat/Ability")]
@@ -11,5 +11,8 @@ public class BattleAbility : ScriptableObject
     public BattleEffect effect;
     public BattleTargetMode target;
     [Min(0f)] public float power = 1f;
-    [Min(1)] public int durationTurns = 3;
+    [HideInInspector, Min(1)] public int durationTurns = 3;
+    [Min(.1f)] public float durationSeconds = 6f;
+    [Min(.1f)] public float tickInterval = 2f;
+    [Min(.1f)] public float speedMultiplier = 1f;
 }

@@ -5,6 +5,9 @@ using UnityEngine.AI;
 public static class WorldBattlePositioning
 {
     private static readonly float[] Angles = { 0f, 30f, -30f, 60f, -60f, 90f };
+    private static readonly Vector2[] CenterOffsets = { Vector2.zero, Vector2.left, Vector2.right,
+        Vector2.up, Vector2.down, new Vector2(-1.5f, 1), new Vector2(1.5f, 1),
+        new Vector2(-1.5f, -1), new Vector2(1.5f, -1) };
 
     public static bool TryPlan(BaseCharacter player, BaseCharacter enemy, float spacing,
         LayerMask obstacles, out NavMeshPath playerPath, out Vector3 enemyTarget)
@@ -18,18 +21,25 @@ public static class WorldBattlePositioning
         Vector2 axis = (Vector2)(player.transform.position - enemy.transform.position);
         axis = axis.sqrMagnitude > 0.001f ? axis.normalized : Vector2.left;
         float bestCost = float.PositiveInfinity;
+        foreach (Vector2 offset in CenterOffsets)
         foreach (float distance in new[] { spacing, spacing * 0.75f, spacing * 0.5f, spacing * 0.3f, spacing * 0.15f })
         foreach (float angle in Angles)
         {
             Vector2 direction = (Vector2)(Quaternion.Euler(0f, 0f, angle) * axis);
-            Vector3 a = center + (Vector3)(direction * distance);
-            Vector3 b = center - (Vector3)(direction * distance);
+            Vector3 localCenter = center + (Vector3)offset;
+            Vector3 a = localCenter + (Vector3)(direction * distance);
+            Vector3 b = localCenter - (Vector3)(direction * distance);
             if (!NavMesh.SamplePosition(a, out NavMeshHit pa, 0.5f, NavMesh.AllAreas) ||
                 !NavMesh.SamplePosition(b, out NavMeshHit pb, 0.5f, NavMesh.AllAreas)) continue;
             if (Vector2.Distance(a, pa.position) > 0.5f || Vector2.Distance(b, pb.position) > 0.5f ||
                 Vector2.Distance(pa.position, pb.position) < 1f ||
                 Blocked(pa.position, player.characterData.characterRadius, obstacles, player, enemy) ||
                 Blocked(pb.position, enemy.characterData.characterRadius, obstacles, player, enemy)) continue;
+
+            // Los colliders suelen cubrir los pies. Comprobamos también los sprites completos.
+            Bounds playerVisual = VisualBoundsAt(player, pa.position);
+            Bounds enemyVisual = VisualBoundsAt(enemy, pb.position);
+            if (VisualOverlap(playerVisual, enemyVisual, .12f)) continue;
 
             var path = new NavMeshPath();
             var enemyPath = new NavMeshPath();
@@ -47,13 +57,54 @@ public static class WorldBattlePositioning
             if (playerLength > Mathf.Max(2f, Vector2.Distance(player.transform.position, pa.position) * 2f + 1f) ||
                 enemyLength > Mathf.Max(2f, Vector2.Distance(enemy.transform.position, pb.position) * 2f + 1f)) continue;
 
-            float cost = playerLength + enemyLength + (spacing - distance) * 5f;
+            // Preferimos separación horizontal y movimientos cortos. En pasillos se admite
+            // separación vertical si los sprites completos caben sin superponerse.
+            float cost = playerLength + enemyLength + (spacing - distance) * 5f +
+                Mathf.Abs(direction.y) * 1.5f + offset.magnitude * .5f +
+                ScreenOverflowCost(playerVisual, enemyVisual, (pa.position + pb.position) * .5f);
             if (cost >= bestCost) continue;
             bestCost = cost;
             playerPath = path;
             enemyTarget = pb.position;
         }
         return playerPath != null;
+    }
+
+    private static Bounds VisualBoundsAt(BaseCharacter actor, Vector3 position)
+    {
+        var sprite = actor.GetComponentInChildren<SpriteRenderer>();
+        Bounds bounds = sprite != null ? sprite.bounds : new Bounds(actor.transform.position, Vector3.one);
+        bounds.center += position - actor.transform.position;
+        return bounds;
+    }
+
+    private static bool VisualOverlap(Bounds a, Bounds b, float margin)
+    {
+        return a.min.x < b.max.x + margin && a.max.x + margin > b.min.x &&
+            a.min.y < b.max.y + margin && a.max.y + margin > b.min.y;
+    }
+
+    // Estima el espacio disponible con el zoom actual de la cámara.
+    private static float ScreenOverflowCost(Bounds a, Bounds b, Vector3 center)
+    {
+        var camera = Camera.main;
+        if (camera == null || !camera.orthographic) return 0;
+        float halfHeight = camera.orthographicSize;
+        float halfWidth = halfHeight * camera.aspect;
+        if (halfHeight <= 0 || halfWidth <= 0) return 0;
+        float cost = 0;
+        foreach (Bounds bounds in new[] { a, b })
+        {
+            Vector3 delta = bounds.center - center;
+            Vector3 ext = bounds.extents;
+            float x = Vector3.Dot(delta, camera.transform.right) / (2 * halfWidth) + .5f;
+            float y = Vector3.Dot(delta, camera.transform.up) / (2 * halfHeight) + .5f;
+            float rx = (Mathf.Abs(camera.transform.right.x) * ext.x + Mathf.Abs(camera.transform.right.y) * ext.y) / (2 * halfWidth);
+            float ry = (Mathf.Abs(camera.transform.up.x) * ext.x + Mathf.Abs(camera.transform.up.y) * ext.y) / (2 * halfHeight);
+            cost += (Mathf.Max(0, .04f - (x - rx)) + Mathf.Max(0, x + rx - .96f) +
+                Mathf.Max(0, .25f - (y - ry)) + Mathf.Max(0, y + ry - .82f)) * 100f;
+        }
+        return cost;
     }
 
     private static bool ValidEnds(Vector3[] corners, Vector3 start, Vector3 end)

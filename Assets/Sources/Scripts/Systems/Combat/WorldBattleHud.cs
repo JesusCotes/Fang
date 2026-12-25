@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -9,11 +10,27 @@ public class WorldBattleHud : MonoBehaviour
 
     private BattleManager manager;
     private Font font;
-    private Text status, playerName, enemyName;
+    private Text status, playerName, enemyName, playerStatus, enemyStatus;
     private RectTransform playerFill, enemyFill, targetMarker, controls;
     private BaseCharacter targetCharacter;
+    private BaseCharacter displayedPlayer, displayedEnemy;
+    private float nextStatusRefresh;
     private Page currentPage;
     private int listPage;
+    private readonly List<TimeRow> timeRows = new List<TimeRow>();
+    private RectTransform timePanel;
+    private RectTransform parryPanel;
+    private Text parryLabel;
+    private int parryCue;
+
+    private sealed class TimeRow
+    {
+        public BattleParticipant Actor;
+        public RectTransform Fill;
+        public Image Image;
+        public Text Label;
+        public int LastState = -1;
+    }
 
     public static WorldBattleHud Create(BattleManager owner)
     {
@@ -35,12 +52,14 @@ public class WorldBattleHud : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1280, 720);
 
-        var p = Panel(transform, "Player", new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -20), new Vector2(340, 76));
-        var e = Panel(transform, "Enemy", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -20), new Vector2(340, 76));
+        var p = Panel(transform, "Player", new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, -20), new Vector2(340, 100));
+        var e = Panel(transform, "Enemy", new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -20), new Vector2(340, 100));
         playerName = Label(p, "", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -6), new Vector2(326, 30), 19);
         enemyName = Label(e, "", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -6), new Vector2(326, 30), 19);
         playerFill = Bar(p, new Color(.24f, .74f, .58f));
         enemyFill = Bar(e, new Color(.85f, .38f, .3f));
+        playerStatus = Label(p, "", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -64), new Vector2(326, 28), 14);
+        enemyStatus = Label(e, "", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -64), new Vector2(326, 28), 14);
         controls = Panel(transform, "Controls", new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 24), new Vector2(680, 214));
         status = Label(controls, "", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -8), new Vector2(656, 36), 20);
         targetMarker = Panel(transform, "Target marker", new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(130, 30));
@@ -56,6 +75,91 @@ public class WorldBattleHud : MonoBehaviour
         }
     }
 
+    public void BuildTimeGauges(IReadOnlyList<BattleParticipant> participants)
+    {
+        if (timePanel != null) Destroy(timePanel.gameObject);
+        timeRows.Clear();
+        if (participants == null || participants.Count == 0) return;
+        float rowHeight = Mathf.Clamp(300f / participants.Count, 16, 26);
+        timePanel = Panel(transform, "ATB", new Vector2(.5f, 1), new Vector2(.5f, 1),
+            new Vector2(0, -20), new Vector2(310, 32 + rowHeight * participants.Count));
+        timePanel.GetComponent<Image>().raycastTarget = false;
+        Label(timePanel, "ATB", new Vector2(.5f, 1), new Vector2(.5f, 1),
+            new Vector2(0, -2), new Vector2(300, 26), 16);
+        for (int i = 0; i < participants.Count; i++)
+        {
+            var actor = participants[i];
+            float y = -30 - i * rowHeight;
+            var label = Label(timePanel, actor.Data.characterName, new Vector2(0, 1), new Vector2(0, 1),
+                new Vector2(4, y), new Vector2(145, rowHeight), 14);
+            var track = Panel(timePanel, "Time track", new Vector2(0, 1), new Vector2(0, 1),
+                new Vector2(153, y - 4), new Vector2(150, Mathf.Max(8, rowHeight - 8)));
+            track.GetComponent<Image>().color = new Color(.12f, .18f, .2f);
+            track.GetComponent<Image>().raycastTarget = false;
+            var fill = Panel(track, "Time fill", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+            fill.anchorMin = Vector2.zero;
+            fill.anchorMax = Vector2.one;
+            fill.offsetMin = new Vector2(2, 2);
+            fill.offsetMax = new Vector2(-2, -2);
+            var image = fill.GetComponent<Image>();
+            image.raycastTarget = false;
+            timeRows.Add(new TimeRow { Actor = actor, Fill = fill, Image = image, Label = label });
+        }
+        RefreshTimeGauges();
+    }
+
+    public void RefreshTimeGauges()
+    {
+        if (manager == null) return;
+        if (Time.unscaledTime >= nextStatusRefresh)
+        {
+            nextStatusRefresh = Time.unscaledTime + .2f;
+            RefreshStatuses();
+        }
+        foreach (var row in timeRows)
+        {
+            float progress = manager.TimeGauge.Progress(row.Actor);
+            int state = row.Actor.IsDefeated ? 2 : row.Actor.IsStunned ? 3 : manager.TimeGauge.IsReady(row.Actor) ? 1 : 0;
+            row.Fill.anchorMax = new Vector2(state == 2 ? 0 : progress, 1);
+            if (row.LastState == state) continue;
+            row.LastState = state;
+            row.Label.text = row.Actor.Data.characterName + (state == 1 ? " · Listo" : state == 2 ? " · —" : state == 3 ? " · Aturdido" : "");
+            row.Image.color = state == 3 ? new Color(.65f, .55f, .3f) :
+                state == 1 ? new Color(.95f, .77f, .35f) : new Color(.26f, .72f, .84f);
+        }
+    }
+
+    private void RefreshStatuses()
+    {
+        if (playerStatus != null) playerStatus.text = manager.StatusSummary(displayedPlayer);
+        if (enemyStatus != null) enemyStatus.text = manager.StatusSummary(displayedEnemy);
+    }
+
+    // 0 oculto, 1 aviso, 2 ventana activa, 3 intento adelantado.
+    public void SetParryCue(int cue)
+    {
+        if (parryCue == cue) return;
+        parryCue = cue;
+        if (cue == 0)
+        {
+            if (parryPanel != null) parryPanel.gameObject.SetActive(false);
+            return;
+        }
+        if (parryPanel == null)
+        {
+            parryPanel = Panel(transform, "Parry", new Vector2(.5f, 0), new Vector2(.5f, 0),
+                new Vector2(0, 92), new Vector2(340, 44));
+            var button = parryPanel.gameObject.AddComponent<Button>();
+            button.targetGraphic = parryPanel.GetComponent<Image>();
+            button.onClick.AddListener(manager.TryParry);
+            parryLabel = Label(parryPanel, "", new Vector2(.5f, .5f), new Vector2(.5f, .5f),
+                Vector2.zero, new Vector2(330, 42), 19);
+        }
+        parryPanel.gameObject.SetActive(true);
+        parryPanel.GetComponent<Image>().color = cue == 2 ? new Color(.12f, .56f, .4f) : new Color(.38f, .23f, .12f);
+        parryLabel.text = cue == 2 ? "¡PARRY! · Espacio" : cue == 3 ? "Demasiado pronto" : "Prepárate · Parry";
+    }
+
     public void Show(Page page, string message, BaseCharacter player, BaseCharacter enemy, bool guarding)
     {
         if (currentPage != page) listPage = 0;
@@ -66,7 +170,7 @@ public class WorldBattleHud : MonoBehaviour
         status.text = message;
         if (player != null && player.characterData != null)
         {
-            playerName.text = $"{player.characterData.characterName}  {player.currentHealth:0.##}/{player.characterData.maxHealth:0.##} HP  ·  {player.currentMana:0.##} MP" + (guarding ? " · Guardia" : "") + (manager.PlayerPoisonTurns > 0 ? $" · Veneno {manager.PlayerPoisonTurns}" : "");
+            playerName.text = $"{player.characterData.characterName}  {player.currentHealth:0.##}/{player.characterData.maxHealth:0.##} HP  ·  {player.currentMana:0.##} MP" + (guarding ? " · Guardia" : "");
             SetFill(playerFill, player.currentHealth, player.characterData.maxHealth);
         }
         if (enemy != null && enemy.characterData != null)
@@ -75,6 +179,9 @@ public class WorldBattleHud : MonoBehaviour
             SetFill(enemyFill, enemy.currentHealth, enemy.characterData.maxHealth);
         }
         targetCharacter = enemy;
+        displayedPlayer = player;
+        displayedEnemy = enemy;
+        RefreshStatuses();
         targetMarker.gameObject.SetActive(page == Page.Target);
         ClearButtons();
         switch (page)
@@ -166,6 +273,7 @@ public class WorldBattleHud : MonoBehaviour
         if (RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, screen, null, out Vector2 local))
             targetMarker.anchoredPosition = local;
     }
+
 
     private static RectTransform Panel(Transform parent, string name, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2 size)
     {

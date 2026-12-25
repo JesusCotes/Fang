@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
-public enum BattleState { Start, PlayerTurn, EnemyTurn, Busy, Won, Lost }
+public enum BattleState { Start, PlayerTurn, EnemyTurn, Busy, Won, Lost, Charging }
 
 public class BattleManager : Singleton<BattleManager>
 {
@@ -15,8 +15,20 @@ public class BattleManager : Singleton<BattleManager>
     public float characterRadius = 0.3f;
     [SerializeField] private float battleSpacing = 3f;
     [SerializeField] private string positioningResult;
+    [Header("Active Time Battle")]
+    [SerializeField, Min(.1f)] private float atbFillSeconds = 4f;
+    [SerializeField, Min(1f)] private float atbReferenceSpeed = 3f;
+    [Tooltip("Pausa el reloj al abrir habilidades, objetos o selección de objetivo.")]
+    [SerializeField] private bool waitWhileSelecting;
+    [Header("Parry")]
+    [SerializeField] private bool enableParry = true;
+    [SerializeField, Min(.25f)] private float parryWindupSeconds = .65f;
+    [SerializeField, Min(.05f)] private float parryWindowSeconds = .2f;
+    [SerializeField, Min(0)] private float parryCounterMultiplier = .5f;
+    private bool parryActive, parryOpen, parryAttempted, parrySucceeded;
 
     private readonly BattleTurnSequence sequence = new BattleTurnSequence();
+    private readonly BattleTimeGauge timeGauge = new BattleTimeGauge();
     private readonly Dictionary<BaseCharacter, float> enemySpeeds = new Dictionary<BaseCharacter, float>();
     private readonly Dictionary<BaseCharacter, Vector2> entryVitals = new Dictionary<BaseCharacter, Vector2>();
     private readonly Dictionary<BattleParticipant, BaseCharacter> actors = new Dictionary<BattleParticipant, BaseCharacter>();
@@ -31,10 +43,13 @@ public class BattleManager : Singleton<BattleManager>
     private int targetIndex;
     private BattleAbility selectedAbility;
     private BattleItem selectedItem;
+    private WorldBattleHud.Page menuPage = WorldBattleHud.Page.Actions;
+    public BattleTimeGauge TimeGauge => timeGauge;
 
     private void OnEnable() => SceneManager.sceneUnloaded += OnSceneUnloaded;
     private void OnDisable()
     {
+        parryActive = parryOpen = false;
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
         if (motion != null) motion.StopPresentation();
     }
@@ -171,7 +186,10 @@ public class BattleManager : Singleton<BattleManager>
             opponents.Add(participant);
             actors[participant] = member;
         }
-        if (!sequence.StartBattle(p, opponents)) { RestoreExploration(false); return; }
+        if (!sequence.StartTimedBattle(p, opponents)) { RestoreExploration(false); return; }
+        timeGauge.Initialize(p, sequence.Enemies, atbFillSeconds, atbReferenceSpeed);
+        menuPage = WorldBattleHud.Page.Actions;
+        hud?.BuildTimeGauges(timeGauge.Participants);
         PresentTurn();
     }
 
@@ -188,15 +206,7 @@ public class BattleManager : Singleton<BattleManager>
     private void PresentTurn()
     {
         SyncVitals();
-        foreach (var tick in sequence.StatusTicks)
-        {
-            if (actors.TryGetValue(tick.Target, out var affected) && affected != null)
-            {
-                EnsureMotion();
-                motion.ShowImpact(affected, BattleEffect.Poison, tick.Amount, tick.Target.IsDefeated, Vector2.down, false);
-            }
-        }
-        sequence.ClearStatusTicks();
+        PresentStatusTicks();
         state = sequence.State;
         bool changedGroup = false;
         foreach (var participant in sequence.Enemies)
@@ -209,43 +219,97 @@ public class BattleManager : Singleton<BattleManager>
             CameraController.Instance.SetBattleCamera(playerParty, enemyParty.FindAll(c => c != null && c.gameObject.activeSelf));
         if (state == BattleState.Won || state == BattleState.Lost)
         {
+            selectingTarget = false;
             Show(state == BattleState.Won ? WorldBattleHud.Page.Won : WorldBattleHud.Page.Lost,
                 state == BattleState.Won ? "VICTORIA" : "DERROTA");
             return;
         }
-        bool playerTurn = state == BattleState.PlayerTurn;
-        if (!playerTurn) enemy = actors[sequence.CurrentActor];
-        else enemy = actors[sequence.Enemy];
-        var actor = actors[sequence.CurrentActor];
-        Show(playerTurn ? WorldBattleHud.Page.Actions : WorldBattleHud.Page.Waiting,
-            $"Ronda {sequence.Round} · Turno de {actor.characterData.characterName}");
-        if (!playerTurn)
+        if (state != BattleState.Charging) return;
+        enemy = actors[sequence.Enemy];
+        if (timeGauge.IsReady(sequence.Player))
         {
-            BattleAbility ability = ChooseEnemyAbility();
-            if (!sequence.BeginCommand(BattleState.EnemyTurn, ability, null, sequence.Player))
-                sequence.BeginAttack(BattleState.EnemyTurn);
-            state = BattleState.Busy;
-            selectedAbility = ability;
-            selectedItem = null;
-            routine = StartCoroutine(ResolveAction(actor, player, false));
+            state = BattleState.PlayerTurn;
+            if (selectingTarget)
+            {
+                RefreshTargets();
+                if (selectingTarget) { ShowTarget(); return; }
+            }
+            Show(menuPage, menuPage == WorldBattleHud.Page.Abilities ? "Elige una habilidad" :
+                menuPage == WorldBattleHud.Page.Items ? "Elige un objeto" : "ATB listo · Elige una acción");
         }
+        else Show(WorldBattleHud.Page.Waiting, sequence.Player.IsStunned ? "Aturdido · ATB bloqueado" : "Cargando ATB");
     }
 
-    private BattleAbility ChooseEnemyAbility()
+    private void PresentStatusTicks()
     {
-        var actor = sequence.CurrentActor;
-        if (actor.Data.abilities == null) return null;
+        foreach (var tick in sequence.StatusTicks)
+        {
+            if (actors.TryGetValue(tick.Target, out var affected) && affected != null)
+            {
+                EnsureMotion();
+                motion.ShowImpact(affected, tick.Effect, tick.Amount, tick.Target.IsDefeated, Vector2.down, false, true);
+            }
+        }
+        sequence.ClearStatusTicks();
+    }
+
+    private bool ActivateReady(BattleParticipant actor)
+    {
+        if (!timeGauge.Consume(actor)) return false;
+        if (sequence.ActivateTimedActor(actor))
+        {
+            SyncVitals();
+            PresentStatusTicks();
+            return true;
+        }
+        PresentTurn();
+        return false;
+    }
+
+    private void StartReadyEnemy(BattleParticipant participant)
+    {
+        if (!ActivateReady(participant)) return;
+        var attacker = actors[participant];
+        enemy = attacker;
+        var ability = ChooseEnemyAbility(sequence.CurrentActor, sequence.Player);
+        if (!sequence.BeginCommand(BattleState.EnemyTurn, ability, null, sequence.Player))
+        {
+            ability = null;
+            if (!sequence.BeginAttack(BattleState.EnemyTurn)) return;
+        }
+        state = BattleState.Busy;
+        Show(WorldBattleHud.Page.Waiting, $"{attacker.characterData.characterName} prepara su acción");
+        routine = StartCoroutine(ResolveAction(attacker, player, false, ability, null));
+    }
+
+    private static BattleAbility ChooseEnemyAbility(BattleParticipant actor, BattleParticipant target)
+    {
+        if (actor.CurrentMana <= 0 || actor.Data.abilities == null ||
+            Random.value < actor.Data.basicAttackChance) return null;
+        var candidates = new List<BattleAbility>();
         foreach (var ability in actor.Data.abilities)
-            if (ability != null && ability.manaCost <= actor.CurrentMana &&
-                (ability.effect == BattleEffect.Damage || ability.effect == BattleEffect.Poison) &&
-                ability.target != BattleTargetMode.Self)
-                return ability;
-        return null;
+            if (ability != null && ability.target != BattleTargetMode.Self && ability.manaCost <= actor.CurrentMana &&
+                (ability.effect == BattleEffect.Damage ||
+                 (BattleStatusRules.IsStatus(ability.effect) && !target.HasStatus(ability.effect))))
+                candidates.Add(ability);
+        return candidates.Count > 0 ? candidates[Random.Range(0, candidates.Count)] : null;
     }
 
     public IReadOnlyList<BattleAbility> Abilities => player != null ? player.characterData.abilities : null;
     public float PlayerMana => sequence.Player != null ? sequence.Player.CurrentMana : 0f;
-    public int PlayerPoisonTurns => sequence.Player != null ? sequence.Player.PoisonTurns : 0;
+    public string StatusSummary(BaseCharacter character)
+    {
+        if (character == null) return "";
+        foreach (var pair in actors)
+        {
+            if (pair.Value != character || pair.Key.IsDefeated) continue;
+            var labels = new List<string>();
+            foreach (var status in pair.Key.Statuses)
+                labels.Add($"{BattleStatusRules.Name(status.Effect)} {Mathf.CeilToInt(status.Remaining)} s");
+            return string.Join(" · ", labels);
+        }
+        return "";
+    }
     public IReadOnlyList<BattleItem> Items
     {
         get
@@ -261,15 +325,28 @@ public class BattleManager : Singleton<BattleManager>
 
     public void OpenAbilities()
     {
-        if (state == BattleState.PlayerTurn && !selectingTarget) Show(WorldBattleHud.Page.Abilities, "Elige una habilidad");
+        if (state == BattleState.PlayerTurn && !selectingTarget)
+        {
+            menuPage = WorldBattleHud.Page.Abilities;
+            Show(menuPage, "Elige una habilidad");
+        }
     }
     public void OpenItems()
     {
-        if (state == BattleState.PlayerTurn && !selectingTarget) Show(WorldBattleHud.Page.Items, "Elige un objeto");
+        if (state == BattleState.PlayerTurn && !selectingTarget)
+        {
+            menuPage = WorldBattleHud.Page.Items;
+            Show(menuPage, "Elige un objeto");
+        }
     }
     public void BackToActions()
     {
-        if (state == BattleState.PlayerTurn) { selectingTarget = false; PresentTurn(); }
+        if (state == BattleState.PlayerTurn)
+        {
+            selectingTarget = false;
+            menuPage = WorldBattleHud.Page.Actions;
+            Show(menuPage, "ATB listo · Elige una acción");
+        }
     }
 
     public void SelectAttack() => SelectCommand(null, null);
@@ -302,7 +379,25 @@ public class BattleManager : Singleton<BattleManager>
         if (targets.Count == 0) return;
         targetIndex = 0;
         selectingTarget = true;
+        menuPage = WorldBattleHud.Page.Target;
         ShowTarget();
+    }
+
+    private void RefreshTargets()
+    {
+        var previous = targets.Count > targetIndex ? targets[targetIndex] : null;
+        targets.Clear();
+        if (selectedItem != null || (selectedAbility != null && selectedAbility.target == BattleTargetMode.Self))
+            targets.Add(player);
+        else
+            foreach (var opponent in sequence.Enemies)
+                if (!opponent.IsDefeated) targets.Add(actors[opponent]);
+        targetIndex = Mathf.Max(0, targets.IndexOf(previous));
+        if (targets.Count == 0)
+        {
+            selectingTarget = false;
+            menuPage = WorldBattleHud.Page.Actions;
+        }
     }
 
     private void ShowTarget()
@@ -325,33 +420,66 @@ public class BattleManager : Singleton<BattleManager>
     public void CancelAttack() => BackToActions();
     public void ConfirmAttack()
     {
-        if (!selectingTarget || targets.Count == 0 || (selectedItem != null && ItemCount(selectedItem) <= 0)) return;
+        if (state != BattleState.PlayerTurn || !selectingTarget || targets.Count == 0 ||
+            (selectedItem != null && ItemCount(selectedItem) <= 0) ||
+            (selectedAbility != null && selectedAbility.manaCost > sequence.Player.CurrentMana)) return;
         BattleParticipant target = null;
         foreach (var pair in actors) if (pair.Value == targets[targetIndex]) { target = pair.Key; break; }
+        if (target == null || target.IsDefeated || !ActivateReady(sequence.Player)) return;
         if (!sequence.BeginCommand(BattleState.PlayerTurn, selectedAbility, selectedItem, target)) return;
         if (selectedItem != null) player.BattleInventory.Consume(selectedItem);
+        if (targets[targetIndex] != player) enemy = targets[targetIndex];
         selectingTarget = false;
+        menuPage = WorldBattleHud.Page.Actions;
         state = BattleState.Busy;
-        routine = StartCoroutine(ResolveAction(player, targets[targetIndex], true));
+        routine = StartCoroutine(ResolveAction(player, targets[targetIndex], true, selectedAbility, selectedItem));
     }
 
     public void Defend()
     {
-        if (selectingTarget || !sequence.Defend()) return;
+        if (state != BattleState.PlayerTurn || selectingTarget || !ActivateReady(sequence.Player) || !sequence.Defend()) return;
+        menuPage = WorldBattleHud.Page.Actions;
         PresentTurn();
     }
 
-    private IEnumerator ResolveAction(BaseCharacter attacker, BaseCharacter target, bool playerAttacks)
+    private IEnumerator ResolveAction(BaseCharacter attacker, BaseCharacter target, bool playerAttacks,
+        BattleAbility actionAbility, BattleItem actionItem)
     {
         if (!playerAttacks) yield return new WaitForSeconds(.3f);
         if (attacker == null || target == null) yield break;
-        string action = selectedAbility != null ? selectedAbility.displayName : selectedItem != null ? selectedItem.displayName : "Ataque";
+        string action = actionAbility != null ? actionAbility.displayName : actionItem != null ? actionItem.displayName : "Ataque";
         Show(WorldBattleHud.Page.Waiting, $"{attacker.characterData.characterName} · {action}");
         EnsureMotion();
-        if (selectedAbility != null || selectedItem != null)
+        if (actionAbility != null || actionItem != null)
             motion.ShowCast(attacker, sequence.CurrentEffect);
+        bool canParry = enableParry && !playerAttacks && target == player && sequence.CurrentEffect == BattleEffect.Damage;
+        if (canParry)
+        {
+            parryActive = true;
+            parryOpen = parryAttempted = parrySucceeded = false;
+            hud?.SetParryCue(1);
+        }
+        bool countered = false;
+        float counterAmount = 0;
         System.Action impact = () =>
         {
+            if (canParry)
+            {
+                parryActive = parryOpen = false;
+                hud?.SetParryCue(0);
+                float manaBeforeParry = sequence.Player.CurrentMana;
+                if (parrySucceeded && sequence.ParryCommand(parryCounterMultiplier, out float counterDamage))
+                {
+                    countered = true;
+                    counterAmount = counterDamage;
+                    SyncVitals();
+                    float restoredMana = sequence.Player.CurrentMana - manaBeforeParry;
+                    if (restoredMana > 0) motion.ShowImpact(player, BattleEffect.Mana, restoredMana, false, Vector2.down, false);
+                    Show(WorldBattleHud.Page.Waiting, $"¡Parry! · Contraataque {counterDamage:0.##}" +
+                        (restoredMana > 0 ? $" · +{restoredMana:0.##} MP" : ""));
+                    return;
+                }
+            }
             var amounts = sequence.ApplyCommand();
             SyncVitals();
             for (int i = 0; i < amounts.Count && i < sequence.Targets.Count; i++)
@@ -359,12 +487,23 @@ public class BattleManager : Singleton<BattleManager>
                 var participant = sequence.Targets[i];
                 if (!actors.TryGetValue(participant, out var affected) || affected == null) continue;
                 Vector2 facing = (Vector2)(attacker.transform.position - affected.transform.position);
-                motion.ShowImpact(affected, sequence.CurrentEffect, amounts[i], participant.IsDefeated, facing);
+                motion.ShowImpact(affected, sequence.CurrentEffect, amounts[i], participant.IsDefeated, facing,
+                    !BattleStatusRules.IsStatus(sequence.CurrentEffect));
             }
             Show(WorldBattleHud.Page.Waiting, $"{action} · {string.Join(" / ", amounts.ConvertAll(n => n.ToString("0.##")))}");
         };
         LayerMask obstacles = obstacleLayer | attacker.characterData.obstacleLayer | target.characterData.obstacleLayer;
-        yield return motion.Play(attacker, target, obstacles, selectedAbility != null || selectedItem != null, impact);
+        float windup = Mathf.Max(.25f, parryWindupSeconds);
+        yield return motion.Play(attacker, target, obstacles, actionAbility != null || actionItem != null, impact,
+            canParry ? windup : .22f, canParry ? (System.Action<float>)(progress =>
+            {
+                parryOpen = progress >= 1 - Mathf.Clamp(parryWindowSeconds / windup, .01f, 1);
+                if (!parryAttempted) hud?.SetParryCue(parryOpen ? 2 : 1);
+            }) : null);
+        // La reacción del contraataque empieza cuando termina el sprite de la embestida.
+        if (countered && attacker != null && target != null)
+            motion.ShowImpact(attacker, BattleEffect.Damage, counterAmount, sequence.CurrentActor.IsDefeated,
+                (Vector2)(target.transform.position - attacker.transform.position));
         yield return new WaitForSeconds(.15f);
         sequence.FinishAttack();
         routine = null;
@@ -374,6 +513,16 @@ public class BattleManager : Singleton<BattleManager>
     private void EnsureMotion()
     {
         if (motion == null) motion = GetComponent<WorldBattleMotion>() ?? gameObject.AddComponent<WorldBattleMotion>();
+    }
+
+    // Un intento por ataque. Espacio o el botón del aviso durante la ventana verde.
+    public void TryParry()
+    {
+        if (!parryActive || parryAttempted || Time.timeScale <= 0) return;
+        parryAttempted = true;
+        parrySucceeded = parryOpen;
+        if (!parrySucceeded) hud?.SetParryCue(3);
+        else hud?.SetParryCue(0);
     }
 
     public void ContinueAfterVictory()
@@ -396,6 +545,8 @@ public class BattleManager : Singleton<BattleManager>
 
     private void RestoreExploration(bool victory)
     {
+        parryActive = parryOpen = false;
+        hud?.SetParryCue(0);
         if (routine != null) StopCoroutine(routine);
         routine = null;
         if (motion != null) { motion.StopPresentation(); motion.ClearEffects(); }
@@ -424,6 +575,7 @@ public class BattleManager : Singleton<BattleManager>
         enemyParty.Clear();
         actors.Clear();
         targets.Clear();
+        timeGauge.Clear();
         player = enemy = null;
         movement = null;
         selectingTarget = false;
@@ -447,13 +599,34 @@ public class BattleManager : Singleton<BattleManager>
     }
     private void Show(WorldBattleHud.Page page, string message)
     {
-        BaseCharacter shown = selectingTarget && targets.Count > 0 ? targets[targetIndex] : enemy;
+        BaseCharacter shown = state == BattleState.PlayerTurn && selectingTarget && targets.Count > 0 ? targets[targetIndex] : enemy;
         if (hud != null) hud.Show(page, message, player, shown, sequence.Player != null && sequence.Player.IsGuarding);
     }
     private void Update()
     {
-        if (selectingTarget && Input.GetKeyDown(KeyCode.Escape)) CancelAttack();
-        else if (selectingTarget && (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))) ConfirmAttack();
+        if (parryActive && Input.GetKeyDown(KeyCode.Space)) TryParry();
+        if (state == BattleState.Charging || state == BattleState.PlayerTurn)
+        {
+            // En modo activo los menús mantienen el reloj en marcha. Las animaciones
+            // serializan los impactos y detienen el reloj hasta terminar.
+            bool waiting = waitWhileSelecting && state == BattleState.PlayerTurn && menuPage != WorldBattleHud.Page.Actions;
+            if (!waiting && Time.deltaTime > 0)
+            {
+                if (sequence.AdvanceTime(Time.deltaTime))
+                {
+                    PresentTurn();
+                    if (state == BattleState.Won || state == BattleState.Lost) return;
+                }
+                timeGauge.Tick(Time.deltaTime);
+            }
+            if (state == BattleState.Charging && timeGauge.IsReady(sequence.Player)) PresentTurn();
+            var next = timeGauge.NextEnemy(sequence.Player);
+            if (!waiting && Time.deltaTime > 0 && next != null) StartReadyEnemy(next);
+        }
+        hud?.RefreshTimeGauges();
+        if (state != BattleState.PlayerTurn || !selectingTarget) return;
+        if (Input.GetKeyDown(KeyCode.Escape)) CancelAttack();
+        else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) ConfirmAttack();
     }
     private void OnSceneUnloaded(Scene scene)
     {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -7,14 +8,14 @@ using UnityEngine.AI;
 public class WorldBattleMotion : MonoBehaviour
 {
     private SpriteRenderer source, proxy;
-    private bool sourceWasHidden;
     private BaseCharacter actor;
     private Vector2 facing;
     private Vector3 visualOffset;
     private BattleSpriteSampler sampler;
     private float progress;
 
-    public IEnumerator Play(BaseCharacter attacker, BaseCharacter target, LayerMask obstacles, bool casting, Action impact)
+    public IEnumerator Play(BaseCharacter attacker, BaseCharacter target, LayerMask obstacles, bool casting, Action impact,
+        float windupSeconds = .22f, Action<float> windupProgress = null)
     {
         StopPresentation();
         actor = attacker;
@@ -27,31 +28,31 @@ public class WorldBattleMotion : MonoBehaviour
         sampler = new BattleSpriteSampler(profile != null ? profile.ActionClip(casting, facing) : null);
         if (source != null)
         {
-            sourceWasHidden = source.forceRenderingOff;
+            BattleSpriteVisibility.Hide(source);
             var go = new GameObject("Battle visual", typeof(SpriteRenderer));
             go.transform.SetParent(source.transform, false);
             proxy = go.GetComponent<SpriteRenderer>();
             proxy.sortingLayerID = source.sortingLayerID;
             proxy.sortingOrder = source.sortingOrder;
             proxy.sharedMaterial = source.sharedMaterial;
-            source.forceRenderingOff = true;
         }
         float travel = attacker == target || casting ? 0 : SafeDistance(attacker, target, facing, obstacles);
         if (!casting) attacker.UpdateAnimations(facing * .5f);
-        yield return Slide(facing * travel, .22f, true);
+        yield return Slide(facing * travel, windupSeconds, true, windupProgress);
         if (attacker == target) StopPresentation();
         impact();
         yield return Slide(facing * travel, .42f, false);
         StopPresentation();
     }
 
-    private IEnumerator Slide(Vector2 distance, float duration, bool outward)
+    private IEnumerator Slide(Vector2 distance, float duration, bool outward, Action<float> onProgress = null)
     {
         float elapsed = 0;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
+            onProgress?.Invoke(t);
             progress = outward ? t * .35f : .35f + t * .65f;
             visualOffset = distance * (outward ? Mathf.SmoothStep(0, 1, t) : 1 - Mathf.SmoothStep(0, 1, t));
             SyncVisual();
@@ -71,12 +72,12 @@ public class WorldBattleMotion : MonoBehaviour
         proxy.transform.position = source.transform.position + visualOffset;
     }
 
-    public void ShowImpact(BaseCharacter target, BattleEffect effect, float amount, bool defeated, Vector2 facing, bool reaction = true)
+    public void ShowImpact(BaseCharacter target, BattleEffect effect, float amount, bool defeated, Vector2 facing, bool reaction = true, bool periodic = false)
     {
         if (target == null) return;
         var go = new GameObject("Battle feedback");
         go.transform.SetParent(transform, false);
-        go.AddComponent<BattleImpactVisual>().Initialize(target, effect, amount, defeated, facing, reaction);
+        go.AddComponent<BattleImpactVisual>().Initialize(target, effect, amount, defeated, facing, reaction, false, periodic);
     }
 
     public void ShowCast(BaseCharacter caster, BattleEffect effect)
@@ -113,7 +114,7 @@ public class WorldBattleMotion : MonoBehaviour
 
     public void StopPresentation()
     {
-        if (source != null) source.forceRenderingOff = sourceWasHidden;
+        BattleSpriteVisibility.Release(source);
         if (proxy != null) Destroy(proxy.gameObject);
         sampler?.Dispose();
         sampler = null;
@@ -138,5 +139,37 @@ public class WorldBattleMotion : MonoBehaviour
     {
         StopPresentation();
         ClearEffects();
+    }
+}
+
+// Varias presentaciones pueden ocultar el mismo sprite. Solo la última lo restaura.
+internal static class BattleSpriteVisibility
+{
+    private sealed class Entry
+    {
+        public int Owners;
+        public bool OriginallyHidden;
+    }
+
+    private static readonly Dictionary<SpriteRenderer, Entry> hidden = new Dictionary<SpriteRenderer, Entry>();
+
+    public static void Hide(SpriteRenderer sprite)
+    {
+        if (sprite == null) return;
+        if (!hidden.TryGetValue(sprite, out var entry))
+        {
+            entry = new Entry { OriginallyHidden = sprite.forceRenderingOff };
+            hidden.Add(sprite, entry);
+        }
+        entry.Owners++;
+        sprite.forceRenderingOff = true;
+    }
+
+    public static void Release(SpriteRenderer sprite)
+    {
+        if (ReferenceEquals(sprite, null) || !hidden.TryGetValue(sprite, out var entry)) return;
+        if (--entry.Owners > 0) return;
+        hidden.Remove(sprite);
+        if (sprite != null) sprite.forceRenderingOff = entry.OriginallyHidden;
     }
 }

@@ -1601,6 +1601,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: Placa_RejasNorte
       objectReference: {fileID: 0}
+    - target: {fileID: 530930379103419322, guid: b7a1672df89af454c8dd8f8586a3bb61,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2108282817738553691, guid: b7a1672df89af454c8dd8f8586a3bb61,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -1818,7 +1823,14 @@ MonoBehaviour:
     m_Bits: 192
   characterRadius: 5
   battleSpacing: 5
-  positioningResult:
+  positioningResult: 
+  atbFillSeconds: 4
+  atbReferenceSpeed: 3
+  waitWhileSelecting: 0
+  enableParry: 1
+  parryWindupSeconds: 0.65
+  parryWindowSeconds: 0.2
+  parryCounterMultiplier: 0.5
 --- !u!1001 &348464295
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1836,6 +1848,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Placa_PuertaPrincipal
+      objectReference: {fileID: 0}
+    - target: {fileID: 530930379103419322, guid: b7a1672df89af454c8dd8f8586a3bb61,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2108282817738553691, guid: b7a1672df89af454c8dd8f8586a3bb61,
         type: 3}
@@ -3443,7 +3460,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &680413034
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7239,6 +7256,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: Puerta_Rejas
       objectReference: {fileID: 0}
+    - target: {fileID: 3108781058447471686, guid: 9ac71a2534ca0ef47887071b5e133a99,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6550407085470909439, guid: 9ac71a2534ca0ef47887071b5e133a99,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -7524,6 +7546,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Puerta_Principal
+      objectReference: {fileID: 0}
+    - target: {fileID: 7205031462403302426, guid: 9d59f393b60643745b0b7b5122a0a254,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7219391907750412958, guid: 9d59f393b60643745b0b7b5122a0a254,
         type: 3}
@@ -25975,7 +26002,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1914345152
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35503,27 +35530,27 @@ PrefabInstance:
     - target: {fileID: 4110544769079399690, guid: 0611b960c427b1949b3e7b7a023cc0e2,
         type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4110544769079399690, guid: 0611b960c427b1949b3e7b7a023cc0e2,
         type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4110544769079399690, guid: 0611b960c427b1949b3e7b7a023cc0e2,
         type: 3}
       propertyPath: m_SizeDelta.x
-      value: 2.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4110544769079399690, guid: 0611b960c427b1949b3e7b7a023cc0e2,
         type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 1.25
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4110544769079399690, guid: 0611b960c427b1949b3e7b7a023cc0e2,
         type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -0.43
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5577235368041020777, guid: 0611b960c427b1949b3e7b7a023cc0e2,
         type: 3}

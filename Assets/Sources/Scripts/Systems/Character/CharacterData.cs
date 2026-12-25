@@ -34,6 +34,7 @@ public class CharacterData : ScriptableObject
     public LayerMask obstacleLayer; // Capa de obstáculos para las detecciones físicas
 
     [Header("AI Settings")]
+    [Range(0f, 1f)] public float basicAttackChance = .35f;
     public float minWaitTime = 1f;
     public float maxWaitTime = 4f;
     public float minPatrolDistance = 5f;

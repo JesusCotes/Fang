@@ -8,8 +8,22 @@ public sealed class BattleParticipant
     public float CurrentMana { get; private set; }
     public bool IsDefeated => CurrentHealth <= 0f;
     public bool IsGuarding { get; private set; }
-    public int PoisonTurns { get; private set; }
-    public float PoisonPower { get; private set; }
+    private readonly List<BattleStatus> statuses = new List<BattleStatus>();
+    public IReadOnlyList<BattleStatus> Statuses => statuses;
+    public bool IsStunned => HasStatus(BattleEffect.Stun);
+    public float ChargeMultiplier
+    {
+        get
+        {
+            if (IsStunned) return 0;
+            foreach (var status in statuses)
+                if (status.Effect == BattleEffect.Slow || status.Effect == BattleEffect.Haste)
+                    return status.SpeedMultiplier;
+            return 1;
+        }
+    }
+
+    public bool HasStatus(BattleEffect effect) => statuses.Exists(s => s.Effect == effect && s.Remaining > 0);
 
     public BattleParticipant(CharacterData data, float? startingHealth = null, float? startingMana = null)
     {
@@ -54,17 +68,34 @@ public sealed class BattleParticipant
 
     public void Guard() => IsGuarding = true;
 
-    public void Poison(float power, int turns)
+    public void ApplyStatus(BattleEffect effect, float power, float seconds, float interval, float multiplier)
     {
-        PoisonPower = Mathf.Max(0, power);
-        PoisonTurns = Mathf.Max(1, turns);
+        if (IsDefeated || !BattleStatusRules.IsStatus(effect)) return;
+        if (effect == BattleEffect.Slow && multiplier >= 1) multiplier = .65f;
+        if (effect == BattleEffect.Haste && multiplier <= 1) multiplier = 1.5f;
+        // Prisa y lentitud se sustituyen entre sí. Reaplicar un estado renueva su duración.
+        if (effect == BattleEffect.Slow || effect == BattleEffect.Haste)
+            statuses.RemoveAll(s => s.Effect == (effect == BattleEffect.Slow ? BattleEffect.Haste : BattleEffect.Slow));
+        var existing = statuses.Find(s => s.Effect == effect);
+        if (existing != null) existing.Refresh(power, seconds, interval, multiplier);
+        else statuses.Add(new BattleStatus(effect, power, seconds, interval, multiplier));
     }
 
-    public float TickPoison()
+    public void AdvanceStatuses(float delta, List<BattleTurnSequence.StatusTick> ticks)
     {
-        if (PoisonTurns <= 0 || IsDefeated) return 0;
-        PoisonTurns--;
-        return TakeDamage(PoisonPower, true);
+        if (delta <= 0 || IsDefeated) return;
+        for (int i = 0; i < statuses.Count && !IsDefeated; i++)
+        {
+            var status = statuses[i];
+            int pulses = status.Advance(delta);
+            for (int n = 0; n < pulses && !IsDefeated; n++)
+            {
+                float amount = status.Effect == BattleEffect.Poison ? TakeDamage(status.Power, true) : Heal(status.Power);
+                if (amount > 0) ticks.Add(new BattleTurnSequence.StatusTick { Target = this, Effect = status.Effect, Amount = amount });
+            }
+        }
+        statuses.RemoveAll(s => s.Remaining <= 0);
+        if (IsDefeated) statuses.Clear();
     }
 }
 
@@ -73,6 +104,7 @@ public sealed class BattleTurnSequence
     public struct StatusTick
     {
         public BattleParticipant Target;
+        public BattleEffect Effect;
         public float Amount;
     }
     public BattleParticipant Player { get; private set; }
@@ -92,9 +124,10 @@ public sealed class BattleTurnSequence
     private readonly List<StatusTick> statusTicks = new List<StatusTick>();
     private int index;
     private bool impactApplied;
+    private bool timed;
     private BattleEffect effect;
     private float power;
-    private int duration;
+    private float statusSeconds, tickInterval, speedMultiplier;
 
     public bool StartBattle(CharacterData player, CharacterData enemy, float? playerHealth = null, float? enemyHealth = null)
     {
@@ -114,6 +147,7 @@ public sealed class BattleTurnSequence
         Round = 1;
         State = BattleState.Start;
         impactApplied = false;
+        timed = false;
         if (player == null || player.Data == null || player.IsDefeated || opponents == null) return false;
         foreach (var opponent in opponents)
             if (opponent != null && opponent.Data != null && !opponent.IsDefeated && opponent != player && !enemies.Contains(opponent))
@@ -130,6 +164,36 @@ public sealed class BattleTurnSequence
         }
         SetTurn();
         return true;
+    }
+
+    public bool StartTimedBattle(BattleParticipant player, IList<BattleParticipant> opponents)
+    {
+        if (!StartBattle(player, opponents)) return false;
+        timed = true;
+        State = BattleState.Charging;
+        return true;
+    }
+
+    // El reloj decide quién actúa; los estados avanzan independientemente de la acción.
+    public bool ActivateTimedActor(BattleParticipant actor)
+    {
+        if (!timed || State != BattleState.Charging || actor == null || actor.IsDefeated) return false;
+        int at = order.IndexOf(actor);
+        if (at < 0) return false;
+        index = at;
+        if (CheckEnd()) return false;
+        if (actor.IsStunned) return false;
+        SetTurn();
+        return true;
+    }
+
+    public bool AdvanceTime(float delta)
+    {
+        if (!timed || State != BattleState.Charging || delta <= 0) return false;
+        statusTicks.Clear();
+        foreach (var actor in order) actor.AdvanceStatuses(delta, statusTicks);
+        bool ended = CheckEnd();
+        return ended || statusTicks.Count > 0;
     }
 
     private void SetTurn() => State = CurrentActor == Player ? BattleState.PlayerTurn : BattleState.EnemyTurn;
@@ -158,7 +222,9 @@ public sealed class BattleTurnSequence
         if (targets.Count == 0 || (ability != null && !actor.SpendMana(ability.manaCost))) return false;
         effect = ability != null ? ability.effect : item != null ? item.effect : BattleEffect.Damage;
         power = ability != null ? ability.power : item != null ? item.power : -1f;
-        duration = ability != null ? ability.durationTurns : 1;
+        statusSeconds = ability != null ? ability.durationSeconds : item != null ? item.durationSeconds : 0;
+        tickInterval = ability != null ? ability.tickInterval : item != null ? item.tickInterval : 2;
+        speedMultiplier = ability != null ? ability.speedMultiplier : item != null ? item.speedMultiplier : 1;
         impactApplied = false;
         State = BattleState.Busy;
         return true;
@@ -168,6 +234,19 @@ public sealed class BattleTurnSequence
     {
         var results = ApplyCommand();
         return results.Count > 0 ? results[0] : 0f;
+    }
+
+    // Un parry consume el impacto pendiente y permite el contraataque.
+    public bool ParryCommand(float counterMultiplier, out float counterDamage)
+    {
+        counterDamage = 0;
+        if (State != BattleState.Busy || impactApplied || effect != BattleEffect.Damage ||
+            CurrentActor == null || CurrentActor == Player || !targets.Contains(Player)) return false;
+        impactApplied = true;
+        Player.RestoreMana(1f);
+        counterDamage = CurrentActor.TakeDamage(Mathf.Max(1f,
+            Player.Data.attackPower * Mathf.Max(0, counterMultiplier) - CurrentActor.Data.defense));
+        return true;
     }
 
     public List<float> ApplyCommand()
@@ -183,7 +262,11 @@ public sealed class BattleTurnSequence
                 case BattleEffect.Heal: amount = target.Heal(power); break;
                 case BattleEffect.Mana: amount = target.RestoreMana(power); break;
                 case BattleEffect.Poison:
-                    target.Poison(power, duration);
+                case BattleEffect.Regeneration:
+                case BattleEffect.Stun:
+                case BattleEffect.Slow:
+                case BattleEffect.Haste:
+                    target.ApplyStatus(effect, power, statusSeconds, tickInterval, speedMultiplier);
                     amount = power;
                     break;
                 default:
@@ -199,15 +282,23 @@ public sealed class BattleTurnSequence
     {
         if (State != BattleState.PlayerTurn) return false;
         Player.Guard();
-        Advance();
+        if (timed) FinishTimedTurn();
+        else Advance();
         return true;
     }
 
     public bool FinishAttack()
     {
         if (State != BattleState.Busy || !impactApplied) return false;
-        Advance();
+        if (timed) FinishTimedTurn();
+        else Advance();
         return true;
+    }
+
+    private void FinishTimedTurn()
+    {
+        CompletedTurns++;
+        if (!CheckEnd()) State = BattleState.Charging;
     }
 
     private bool CheckEnd()
@@ -228,8 +319,7 @@ public sealed class BattleTurnSequence
             index++;
             if (index >= order.Count) { index = 0; Round++; }
             if (CurrentActor.IsDefeated) continue;
-            float poisonDamage = CurrentActor.TickPoison();
-            if (poisonDamage > 0) statusTicks.Add(new StatusTick { Target = CurrentActor, Amount = poisonDamage });
+            CurrentActor.AdvanceStatuses(2f, statusTicks);
             if (CheckEnd()) return;
             if (CurrentActor.IsDefeated) continue;
             SetTurn();

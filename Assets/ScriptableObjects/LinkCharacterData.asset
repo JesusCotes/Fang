@@ -15,16 +15,20 @@ MonoBehaviour:
   characterName: Link
   characterType: 0
   initialNPCRole: 2
-  maxHealth: 10
+  maxHealth: 100
   attackPower: 1
   defense: 1
-  speed: 3
+  speed: 4
   maxMana: 12
   abilities:
   - {fileID: 11400000, guid: 3242dd00ac2beb24a9629468917676f6, type: 2}
   - {fileID: 11400000, guid: 5613e83265c36d14fbd1b66a582c78de, type: 2}
   - {fileID: 11400000, guid: f23f6e8193b52fa4cacd7f817664f256, type: 2}
   - {fileID: 11400000, guid: 9d9db14e06de19c4a8b50ecadcb71036, type: 2}
+  - {fileID: 11400000, guid: 377e5a810ccfd3f40b0c7de37b2b4598, type: 2}
+  - {fileID: 11400000, guid: 9671dcbcbf76f064f8c1da20028cf20d, type: 2}
+  - {fileID: 11400000, guid: 40c80b50dda624a479a384dbe797863a, type: 2}
+  - {fileID: 11400000, guid: 924b6f6d14a405a44b2eb46ad93b0064, type: 2}
   startingItems:
   - item: {fileID: 11400000, guid: 204efb9299e1d264ebee3d72d2b08d59, type: 2}
     count: 2
@@ -39,6 +43,7 @@ MonoBehaviour:
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 192
+  basicAttackChance: 0.35
   minWaitTime: 0
   maxWaitTime: 0
   minPatrolDistance: 5

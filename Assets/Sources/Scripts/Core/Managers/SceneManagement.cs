@@ -24,7 +24,7 @@ public class SceneManagement : Singleton<SceneManagement>
         if (Instance != this || mode != LoadSceneMode.Single || string.IsNullOrEmpty(sceneTransitionName)) return;
         // Una entrada puede estar dentro de una puerta desactivada. Se usa su posición
         // al regresar sin activar la puerta ni sus otros componentes.
-        foreach (var entrance in FindObjectsByType<AreaEntrance>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var entrance in FindObjectsByType<AreaEntrance>(FindObjectsInactive.Include))
             if (entrance.gameObject.scene == scene && !entrance.isActiveAndEnabled && entrance.Matches(sceneTransitionName))
             {
                 entrance.PlacePlayer();

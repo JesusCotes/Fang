@@ -31,7 +31,8 @@ public class BattleVisualProfile : ScriptableObject
 
     public AnimationClip ReactionClip(BattleEffect effect, bool defeated, Vector2 direction)
     {
-        var clips = defeated ? defeat : effect == BattleEffect.Heal || effect == BattleEffect.Mana ? heal : hurt;
+        var clips = defeated ? defeat : effect == BattleEffect.Heal || effect == BattleEffect.Mana ||
+            effect == BattleEffect.Regeneration ? heal : hurt;
         return clips?.ForDirection(direction);
     }
 }
