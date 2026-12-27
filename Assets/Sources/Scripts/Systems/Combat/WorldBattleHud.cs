@@ -30,6 +30,9 @@ public class WorldBattleHud : MonoBehaviour
         public SpriteRenderer Sprite;
         public RectTransform Root, TimeRoot, TimeFill;
         public Image TimeImage;
+        public Text TimeLabel;
+        public int GaugeState = -1, NameState = -1;
+        public float LastProgress = -1;
         public BattleActorCardView View;
     }
 
@@ -92,13 +95,16 @@ public class WorldBattleHud : MonoBehaviour
             rect.anchoredPosition = new Vector2(0, -26);
             var view = instance.GetComponent<BattleActorCardView>();
             var timeRoot = Panel(transform, "ATB " + actor.Data.characterName,
-                new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(124, 12));
+                new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(124, 30));
             timeRoot.GetComponent<Image>().color = Color.clear;
             timeRoot.GetComponent<Image>().raycastTarget = false;
             var time = SmallTrack(timeRoot, -3, 6, new Color(.26f, .72f, .84f), out var timeImage);
+            var timeLabel = Label(timeRoot, "", new Vector2(.5f, 1), new Vector2(.5f, 1),
+                new Vector2(0, -10), new Vector2(124, 18), 13);
+            timeLabel.gameObject.SetActive(false);
             actorCards.Add(new ActorCard { Actor = actor, IsFriendly = ally, Character = character,
                 Sprite = character.GetComponentInChildren<SpriteRenderer>(), Root = root, View = view,
-                TimeRoot = timeRoot, TimeFill = time, TimeImage = timeImage });
+                TimeRoot = timeRoot, TimeFill = time, TimeImage = timeImage, TimeLabel = timeLabel });
         }
         RefreshTimeGauges();
     }
@@ -129,13 +135,31 @@ public class WorldBattleHud : MonoBehaviour
             bool ready = manager.TimeGauge.IsReady(actor);
             card.View.SetVitals(actor.CurrentHealth, actor.Data.maxHealth, actor.CurrentMana, actor.Data.maxMana);
             card.View.SetEffects(actor.Statuses);
-            card.TimeFill.anchorMax = new Vector2(actor.IsDefeated ? 0 : manager.TimeGauge.Progress(actor), 1);
-            card.TimeImage.color = actor.IsStunned ? new Color(.65f, .55f, .3f) :
-                ready ? new Color(.95f, .77f, .35f) : new Color(.26f, .72f, .84f);
+            float progress = actor.IsDefeated ? 0 : manager.TimeGauge.Progress(actor);
+            if (card.LastProgress != progress)
+            {
+                card.LastProgress = progress;
+                card.TimeFill.anchorMax = new Vector2(progress, 1);
+            }
+            int gaugeState = actor.IsDefeated ? 3 : actor.IsStunned ? 2 : ready ? 1 : 0;
+            if (card.GaugeState != gaugeState)
+            {
+                card.GaugeState = gaugeState;
+                card.TimeImage.color = gaugeState == 3 ? Color.gray :
+                    gaugeState == 2 ? new Color(.65f, .55f, .3f) :
+                    gaugeState == 1 ? new Color(.95f, .77f, .35f) : new Color(.26f, .72f, .84f);
+                card.TimeLabel.text = gaugeState == 3 ? "KO" : gaugeState == 2 ? "ATURDIDO" : gaugeState == 1 ? "ATB LISTO" : "";
+                card.TimeLabel.gameObject.SetActive(gaugeState != 0);
+            }
             bool selected = currentPage == Page.Target && card.Character == targetCharacter;
             bool acting = manager.state == BattleState.PlayerTurn && manager.CommandingCharacter == card.Character;
-            card.View.SetName((selected || acting ? "> " : "") + actor.Data.characterName +
-                (actor.IsDefeated ? " · Derrotado" : ""));
+            int nameState = (selected || acting ? 1 : 0) | (actor.IsDefeated ? 2 : 0);
+            if (card.NameState != nameState)
+            {
+                card.NameState = nameState;
+                card.View.SetName(((nameState & 1) != 0 ? "> " : "") + actor.Data.characterName +
+                    ((nameState & 2) != 0 ? " · Derrotado" : ""));
+            }
         }
     }
 
@@ -324,17 +348,20 @@ public class WorldBattleHud : MonoBehaviour
             Vector2 position = ClampToScreen(preferred, size, screen);
             card.TimeRoot.anchoredPosition = position;
             card.TimeRoot.gameObject.SetActive(true);
-            occupiedCards.Add(new Rect(position - size * .5f, size));
+            float visibleHeight = card.TimeLabel.gameObject.activeSelf ? size.y : 12;
+            occupiedCards.Add(new Rect(position.x - size.x * .5f, position.y + size.y * .5f - visibleHeight,
+                size.x, visibleHeight));
         }
         foreach (var actor in projectedActors)
         {
             var card = actor.Card;
             Vector2 size = card.Root.sizeDelta;
-            Vector2 preferred = new Vector2(actor.Bounds.center.x, actor.Bounds.yMax + 5 + size.y * .5f);
-            Vector2 position = FindCardPosition(preferred, size, screen);
+            Vector2 position = FindCardPosition(actor.Bounds, size, screen, out float scale);
+            card.Root.localScale = Vector3.one * scale;
             card.Root.anchoredPosition = position;
             card.Root.gameObject.SetActive(true);
-            occupiedCards.Add(new Rect(position - size * .5f, size));
+            Vector2 displayedSize = size * scale;
+            occupiedCards.Add(new Rect(position - displayedSize * .5f, displayedSize));
         }
     }
 
@@ -377,32 +404,41 @@ public class WorldBattleHud : MonoBehaviour
         occupiedCards.Add(Rect.MinMaxRect(min.x, min.y, max.x, max.y));
     }
 
-    private Vector2 FindCardPosition(Vector2 preferred, Vector2 size, Rect screen)
+    private Vector2 FindCardPosition(Rect actorBounds, Vector2 size, Rect screen, out float bestScale)
     {
-        Vector2 best = preferred;
+        Vector2 best = Vector2.zero;
+        bestScale = 1;
         float bestCost = float.PositiveInfinity;
         // La posición sobre su dueño tiene prioridad. Solo se permiten ajustes pequeños
-        // para separar tarjetas y controles, aunque se cubra parte de otro sprite.
-        const float horizontalStep = 12;
-        const float verticalStep = 12;
-        const int horizontalSteps = 3;
-        const int verticalSteps = 2;
-        for (int row = 0; row <= verticalSteps; row++)
-        for (int column = -horizontalSteps; column <= horizontalSteps; column++)
+        // y una reducción temporal cuando las tarjetas se pisan.
+        for (int scaleStep = 0; scaleStep <= 3; scaleStep++)
         {
-            Vector2 point = preferred + new Vector2(column * horizontalStep, row * verticalStep);
-            point = ClampToScreen(point, size, screen);
-            var rect = new Rect(point - size * .5f, size);
-            float overlap = 0;
-            foreach (var used in occupiedCards)
+            float scale = 1 - scaleStep * .1f;
+            Vector2 displayedSize = size * scale;
+            Vector2 preferred = new Vector2(actorBounds.center.x, actorBounds.yMax + 5 + displayedSize.y * .5f);
+            const float horizontalStep = 12;
+            const float verticalStep = 12;
+            const int horizontalSteps = 3;
+            const int verticalSteps = 2;
+            for (int row = 0; row <= verticalSteps; row++)
+            for (int column = -horizontalSteps; column <= horizontalSteps; column++)
             {
-                float width = Mathf.Max(0, Mathf.Min(rect.xMax + 3, used.xMax) - Mathf.Max(rect.xMin - 3, used.xMin));
-                float height = Mathf.Max(0, Mathf.Min(rect.yMax + 3, used.yMax) - Mathf.Max(rect.yMin - 3, used.yMin));
-                overlap += width * height;
+                Vector2 point = preferred + new Vector2(column * horizontalStep, row * verticalStep);
+                point = ClampToScreen(point, displayedSize, screen);
+                var rect = new Rect(point - displayedSize * .5f, displayedSize);
+                float overlap = 0;
+                foreach (var used in occupiedCards)
+                {
+                    float width = Mathf.Max(0, Mathf.Min(rect.xMax + 3, used.xMax) - Mathf.Max(rect.xMin - 3, used.xMin));
+                    float height = Mathf.Max(0, Mathf.Min(rect.yMax + 3, used.yMax) - Mathf.Max(rect.yMin - 3, used.yMin));
+                    overlap += width * height;
+                }
+                Vector2 displacement = point - preferred;
+                float shrink = 1 - scale;
+                float cost = overlap * 2 + 2 * displacement.x * displacement.x +
+                    2.5f * displacement.y * displacement.y + 18000 * shrink * shrink;
+                if (cost < bestCost) { bestCost = cost; best = point; bestScale = scale; }
             }
-            Vector2 displacement = point - preferred;
-            float cost = overlap * 2 + 2 * displacement.x * displacement.x + 2.5f * displacement.y * displacement.y;
-            if (cost < bestCost) { bestCost = cost; best = point; }
         }
         return best;
     }
