@@ -46,6 +46,7 @@ public class BattleManager : Singleton<BattleManager>
     private WorldBattleMotion motion;
     private Coroutine routine;
     private bool selectingTarget;
+    private bool cameraRestorePending;
     private int targetIndex;
     private BattleAbility selectedAbility;
     private BattleItem selectedItem;
@@ -54,11 +55,17 @@ public class BattleManager : Singleton<BattleManager>
     public BaseCharacter CharacterFor(BattleParticipant participant) =>
         participant != null && actors.TryGetValue(participant, out var character) ? character : null;
 
-    private void OnEnable() => SceneManager.sceneUnloaded += OnSceneUnloaded;
+    private void OnEnable()
+    {
+        SceneManager.sceneUnloaded += OnSceneUnloaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
     private void OnDisable()
     {
         parryActive = parryOpen = false;
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        cameraRestorePending = false;
         if (motion != null) motion.StopPresentation();
     }
 
@@ -717,7 +724,7 @@ public class BattleManager : Singleton<BattleManager>
         StartTurns();
     }
 
-    private void RestoreExploration(bool victory)
+    private void RestoreExploration(bool victory, bool restoreCamera = true)
     {
         parryActive = parryOpen = false;
         hud?.SetParryCue(0);
@@ -790,7 +797,7 @@ public class BattleManager : Singleton<BattleManager>
         movement = null;
         selectingTarget = false;
         state = BattleState.Start;
-        if (GameManager.Instance != null) GameManager.Instance.ChangeState(GameState.Exploration);
+        if (GameManager.Instance != null) GameManager.Instance.ChangeState(GameState.Exploration, restoreCamera);
     }
 
     private void StopEnemyAgent()
@@ -845,6 +852,40 @@ public class BattleManager : Singleton<BattleManager>
     }
     private void OnSceneUnloaded(Scene scene)
     {
-        if (hud != null && (player == null || enemy == null)) RestoreExploration(false);
+        if (hud != null && (player == null || enemy == null))
+        {
+            // La cámara de la escena entrante todavía puede no existir.
+            cameraRestorePending = true;
+            RestoreExploration(false, false);
+            StartCoroutine(RestoreCameraIfSceneRemainsLoaded());
+        }
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (!cameraRestorePending) return;
+        cameraRestorePending = false;
+        StartCoroutine(RestoreCameraAfterSceneLoad());
+    }
+
+    private IEnumerator RestoreCameraAfterSceneLoad()
+    {
+        yield return null;
+        if (isActiveAndEnabled && state == BattleState.Start && GameManager.Instance != null &&
+            GameManager.Instance.currentState == GameState.Exploration)
+            CameraController.Instance?.SetPlayerCameraFollow();
+    }
+
+    private IEnumerator RestoreCameraIfSceneRemainsLoaded()
+    {
+        // Una descarga aditiva puede ocurrir sin que se cargue otra escena.
+        yield return null;
+        if (!cameraRestorePending || !SceneManager.GetActiveScene().isLoaded ||
+            CameraController.Instance == null || BaseCharacter.PlayerInstance == null ||
+            FindAnyObjectByType<Unity.Cinemachine.CinemachineCamera>() == null) yield break;
+        cameraRestorePending = false;
+        if (state == BattleState.Start && GameManager.Instance != null &&
+            GameManager.Instance.currentState == GameState.Exploration)
+            CameraController.Instance.SetPlayerCameraFollow();
     }
 }

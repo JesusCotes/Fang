@@ -31,7 +31,9 @@ public class GameManager : Singleton<GameManager>
         ChangeState(GameState.Exploration);
     }
 
-    public void ChangeState(GameState newState)
+    public void ChangeState(GameState newState) => ChangeState(newState, true);
+
+    public void ChangeState(GameState newState, bool followPlayer)
     {
         currentState = newState;
         
@@ -40,7 +42,7 @@ public class GameManager : Singleton<GameManager>
             case GameState.Exploration:
                 Time.timeScale = 1f;
                 // La cámara vuelve a seguir solo al jugador
-                if (CameraController.Instance != null) CameraController.Instance.SetPlayerCameraFollow();
+                if (followPlayer && CameraController.Instance != null) CameraController.Instance.SetPlayerCameraFollow();
                 break;
             case GameState.Battle:
                 // Aquí podrías pausar el movimiento del jugador

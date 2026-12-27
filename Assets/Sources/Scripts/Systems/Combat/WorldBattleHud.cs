@@ -13,7 +13,7 @@ public class WorldBattleHud : MonoBehaviour
     private Font font;
     private Text status;
     private RectTransform controls;
-    private BaseCharacter targetCharacter;
+    private BaseCharacter frontTarget;
     private Page currentPage;
     private int listPage;
     private readonly List<ActorCard> actorCards = new List<ActorCard>();
@@ -31,6 +31,7 @@ public class WorldBattleHud : MonoBehaviour
         public RectTransform Root, TimeRoot, TimeFill;
         public Image TimeImage;
         public Text TimeLabel;
+        public GameObject FocusFrame;
         public int GaugeState = -1, NameState = -1;
         public float LastProgress = -1;
         public BattleActorCardView View;
@@ -55,6 +56,8 @@ public class WorldBattleHud : MonoBehaviour
         var scaler = GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1280, 720);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        scaler.matchWidthOrHeight = .5f;
 
         controls = Panel(transform, "Controls", new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 24), new Vector2(680, 214));
         controls.GetComponent<Image>().raycastTarget = false;
@@ -94,6 +97,7 @@ public class WorldBattleHud : MonoBehaviour
             // El prefab de UITest tiene espacio vacío bajo el panel visible.
             rect.anchoredPosition = new Vector2(0, -26);
             var view = instance.GetComponent<BattleActorCardView>();
+            var focusFrame = CreateFocusFrame(root);
             var timeRoot = Panel(transform, "ATB " + actor.Data.characterName,
                 new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(124, 30));
             timeRoot.GetComponent<Image>().color = Color.clear;
@@ -104,9 +108,36 @@ public class WorldBattleHud : MonoBehaviour
             timeLabel.gameObject.SetActive(false);
             actorCards.Add(new ActorCard { Actor = actor, IsFriendly = ally, Character = character,
                 Sprite = character.GetComponentInChildren<SpriteRenderer>(), Root = root, View = view,
-                TimeRoot = timeRoot, TimeFill = time, TimeImage = timeImage, TimeLabel = timeLabel });
+                TimeRoot = timeRoot, TimeFill = time, TimeImage = timeImage, TimeLabel = timeLabel,
+                FocusFrame = focusFrame });
         }
         RefreshTimeGauges();
+    }
+
+    private static GameObject CreateFocusFrame(RectTransform parent)
+    {
+        var frame = new GameObject("Objetivo", typeof(RectTransform));
+        var rect = (RectTransform)frame.transform;
+        rect.SetParent(parent, false);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        var color = new Color(1f, .8f, .25f, 1f);
+        AddEdge(rect, new Vector2(.5f, 1), new Vector2(0, -1), new Vector2(parent.sizeDelta.x, 2), color);
+        AddEdge(rect, new Vector2(.5f, 0), new Vector2(0, 1), new Vector2(parent.sizeDelta.x, 2), color);
+        AddEdge(rect, new Vector2(0, .5f), new Vector2(1, 0), new Vector2(2, parent.sizeDelta.y), color);
+        AddEdge(rect, new Vector2(1, .5f), new Vector2(-1, 0), new Vector2(2, parent.sizeDelta.y), color);
+        frame.SetActive(false);
+        return frame;
+    }
+
+    private static void AddEdge(RectTransform parent, Vector2 anchor, Vector2 position, Vector2 size, Color color)
+    {
+        var edge = Panel(parent, "Borde", anchor, new Vector2(.5f, .5f), position, size);
+        var image = edge.GetComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
     }
 
     private static RectTransform SmallTrack(Transform parent, float y, float height, Color color, out Image image)
@@ -151,7 +182,8 @@ public class WorldBattleHud : MonoBehaviour
                 card.TimeLabel.text = gaugeState == 3 ? "KO" : gaugeState == 2 ? "ATURDIDO" : gaugeState == 1 ? "ATB LISTO" : "";
                 card.TimeLabel.gameObject.SetActive(gaugeState != 0);
             }
-            bool selected = currentPage == Page.Target && card.Character == targetCharacter;
+            bool selected = currentPage == Page.Target && manager.IsTargetHighlighted(card.Character);
+            if (card.FocusFrame.activeSelf != selected) card.FocusFrame.SetActive(selected);
             bool acting = manager.state == BattleState.PlayerTurn && manager.CommandingCharacter == card.Character;
             int nameState = (selected || acting ? 1 : 0) | (actor.IsDefeated ? 2 : 0);
             if (card.NameState != nameState)
@@ -196,7 +228,7 @@ public class WorldBattleHud : MonoBehaviour
             page == Page.Abilities || page == Page.Items ? 214 :
             page == Page.Waiting || page == Page.Positioning ? 54 : 110);
         status.text = message;
-        targetCharacter = enemy;
+        BringTargetToFront(page == Page.Target ? enemy : null);
         RefreshTimeGauges();
         ClearButtons();
         switch (page)
@@ -226,6 +258,21 @@ public class WorldBattleHud : MonoBehaviour
             case Page.Won: ButtonAt("Continuar", 0, -72, manager.ContinueAfterVictory); break;
             case Page.Lost: ButtonAt("Reintentar", 0, -72, manager.RetryBattle); break;
         }
+    }
+
+    private void BringTargetToFront(BaseCharacter target)
+    {
+        if (frontTarget == target) return;
+        frontTarget = target;
+        if (target == null) return;
+        foreach (var card in actorCards)
+            if (card.Character == target)
+            {
+                card.Root.SetAsLastSibling();
+                controls.SetAsLastSibling();
+                if (parryPanel != null) parryPanel.SetAsLastSibling();
+                break;
+            }
     }
 
     private void BuildList()
@@ -352,11 +399,15 @@ public class WorldBattleHud : MonoBehaviour
             occupiedCards.Add(new Rect(position.x - size.x * .5f, position.y + size.y * .5f - visibleHeight,
                 size.x, visibleHeight));
         }
+        // La tarjeta del objetivo actual conserva su tamaño y obtiene espacio primero.
+        for (int pass = 0; pass < 2; pass++)
         foreach (var actor in projectedActors)
         {
             var card = actor.Card;
+            bool focused = frontTarget != null && card.Character == frontTarget;
+            if (focused != (pass == 0)) continue;
             Vector2 size = card.Root.sizeDelta;
-            Vector2 position = FindCardPosition(actor.Bounds, size, screen, out float scale);
+            Vector2 position = FindCardPosition(actor.Bounds, size, screen, focused, out float scale);
             card.Root.localScale = Vector3.one * scale;
             card.Root.anchoredPosition = position;
             card.Root.gameObject.SetActive(true);
@@ -404,14 +455,14 @@ public class WorldBattleHud : MonoBehaviour
         occupiedCards.Add(Rect.MinMaxRect(min.x, min.y, max.x, max.y));
     }
 
-    private Vector2 FindCardPosition(Rect actorBounds, Vector2 size, Rect screen, out float bestScale)
+    private Vector2 FindCardPosition(Rect actorBounds, Vector2 size, Rect screen, bool focused, out float bestScale)
     {
         Vector2 best = Vector2.zero;
         bestScale = 1;
         float bestCost = float.PositiveInfinity;
         // La posición sobre su dueño tiene prioridad. Solo se permiten ajustes pequeños
         // y una reducción temporal cuando las tarjetas se pisan.
-        for (int scaleStep = 0; scaleStep <= 3; scaleStep++)
+        for (int scaleStep = 0; scaleStep <= (focused ? 0 : 3); scaleStep++)
         {
             float scale = 1 - scaleStep * .1f;
             Vector2 displayedSize = size * scale;
