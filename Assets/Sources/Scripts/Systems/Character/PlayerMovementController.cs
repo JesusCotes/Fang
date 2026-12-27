@@ -22,7 +22,8 @@ public class PlayerMovementController : MonoBehaviour
     [SerializeField] private float rollDistance = 2f;
 
     private MovementMode mode = MovementMode.Normal;
-    private bool inputLocked; // Lo activa InteractionDetector mientras dura una interacción
+    private bool inputLocked;
+    private bool transitionLocked;
     private float rollTimer;
     private Vector2 rollDirection; // Dirección congelada al iniciar el Roll; el input se ignora hasta que termine
 
@@ -86,8 +87,26 @@ public class PlayerMovementController : MonoBehaviour
     public void SetInputLocked(bool locked)
     {
         inputLocked = locked;
+        if (locked) StopMovementInput();
+    }
+
+    public void SetTransitionLocked(bool locked)
+    {
+        transitionLocked = locked;
         if (!locked) return;
 
+        if (IsClimbing) EndClimb();
+        if (IsGrabbing) EndGrab();
+        if (mode == MovementMode.Rolling)
+        {
+            mode = MovementMode.Normal;
+            anim.ResetTrigger("Roll");
+        }
+        StopMovementInput();
+    }
+
+    private void StopMovementInput()
+    {
         rb.linearVelocity = Vector2.zero;
         anim.SetFloat("Horizontal", 0f);
         anim.SetFloat("Vertical", 0f);
@@ -113,7 +132,7 @@ public class PlayerMovementController : MonoBehaviour
     // aplica la velocidad final al Rigidbody2D, y delega a TickRoll() mientras el Roll está en curso.
     public void Tick()
     {
-        if (inputLocked)
+        if (inputLocked || transitionLocked)
         {
             rb.linearVelocity = Vector2.zero;
             characterAnimator.UpdateAnimations(Vector2.zero);

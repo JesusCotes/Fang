@@ -29,6 +29,7 @@ public class SceneManagement : Singleton<SceneManagement>
         }
         IsTransitioning = true;
         sceneTransitionName = entrance;
+        SetPlayerTransitionLock(true);
         StartCoroutine(LoadRoutine(scene));
     }
 
@@ -38,9 +39,26 @@ public class SceneManagement : Singleton<SceneManagement>
         {
             UIFade.Instance.FadeToBlack();
             while (UIFade.Instance != null && !UIFade.Instance.IsBlack) yield return null;
+            yield return new WaitForEndOfFrame();
         }
         PartyWorld.Current?.PrepareForSceneChange();
-        SceneManager.LoadScene(scene);
+
+        AsyncOperation operation = SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single);
+        if (operation == null)
+        {
+            Debug.LogError($"No se pudo iniciar la carga de la escena: {scene}");
+            UIFade.Instance?.FadeToClear();
+            while (UIFade.Instance != null && !UIFade.Instance.IsClear) yield return null;
+            IsTransitioning = false;
+            SetPlayerTransitionLock(false);
+            yield break;
+        }
+
+        operation.allowSceneActivation = false;
+        while (operation.progress < 0.9f) yield return null;
+
+        operation.allowSceneActivation = true;
+        while (!operation.isDone) yield return null;
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -51,7 +69,10 @@ public class SceneManagement : Singleton<SceneManagement>
 
     private IEnumerator CompleteTransition(Scene scene)
     {
-        // Deja que el jugador persistente o su punto de aparición se inicialicen.
+        // Espera algunos frames para que Awake/OnEnable/Start y el posicionamiento
+        // inicial de la escena terminen antes de retirar la cortina negra.
+        yield return null;
+        yield return null;
         yield return null;
         AreaEntrance match = null;
         foreach (var entrance in FindObjectsByType<AreaEntrance>(FindObjectsInactive.Include))
@@ -63,11 +84,18 @@ public class SceneManagement : Singleton<SceneManagement>
         if (match != null && BaseCharacter.PlayerInstance != null) match.PlacePlayer();
         else Debug.LogWarning($"No se pudo colocar al jugador en {scene.name}: {sceneTransitionName}");
         sceneTransitionName = null;
+        yield return new WaitForEndOfFrame();
         if (UIFade.Instance != null)
         {
             UIFade.Instance.FadeToClear();
             while (UIFade.Instance != null && !UIFade.Instance.IsClear) yield return null;
         }
         IsTransitioning = false;
+        SetPlayerTransitionLock(false);
+    }
+
+    private static void SetPlayerTransitionLock(bool locked)
+    {
+        BaseCharacter.PlayerInstance?.GetComponent<PlayerMovementController>()?.SetTransitionLocked(locked);
     }
 }

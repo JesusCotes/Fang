@@ -5684,7 +5684,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   fadeScreen: {fileID: 25174283}
-  fadeSpeed: 1
+  fadeDuration: 1
 --- !u!114 &220717004
 MonoBehaviour:
   m_ObjectHideFlags: 0

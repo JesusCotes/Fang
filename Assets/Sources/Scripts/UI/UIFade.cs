@@ -5,7 +5,7 @@ using UnityEngine.UI;
 public class UIFade : Singleton<UIFade>
 {
     [SerializeField] private Image fadeScreen;
-    [SerializeField] private float fadeSpeed = 2f;
+    [SerializeField] private float fadeDuration = 1f;
 
     private GameObject overlay;
     private Image curtain;
@@ -50,13 +50,25 @@ public class UIFade : Singleton<UIFade>
 
     private IEnumerator FadeRoutine(float target)
     {
-        float speed = fadeSpeed > 0 ? fadeSpeed : 2f;
-        while (curtain != null && !Mathf.Approximately(curtain.color.a, target))
+        float duration = fadeDuration > 0 ? fadeDuration : 1f;
+        float startingAlpha = curtain.color.a;
+        float elapsed = 0f;
+
+        while (curtain != null && elapsed < duration)
         {
+            elapsed += Time.unscaledDeltaTime;
+            float progress = Mathf.Clamp01(elapsed / duration);
             var color = curtain.color;
-            color.a = Mathf.MoveTowards(color.a, target, speed * Time.unscaledDeltaTime);
+            color.a = Mathf.Lerp(startingAlpha, target, progress);
             curtain.color = color;
             yield return null;
+        }
+
+        if (curtain != null)
+        {
+            var color = curtain.color;
+            color.a = target;
+            curtain.color = color;
         }
         fadeRoutine = null;
     }
