@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
+[DefaultExecutionOrder(10000)]
 public class WorldBattleHud : MonoBehaviour
 {
     public enum Page { Positioning, Actions, Abilities, Items, Target, Waiting, Won, Lost }
@@ -27,9 +28,9 @@ public class WorldBattleHud : MonoBehaviour
         public BattleTargetHighlight Highlight;
         public BaseCharacter Character;
         public SpriteRenderer Sprite;
-        public RectTransform Root, HealthFill, TimeFill;
-        public Image Background, TimeImage;
-        public Text Name, Vitals, Effects;
+        public RectTransform Root, TimeRoot, TimeFill;
+        public Image TimeImage;
+        public BattleActorCardView View;
     }
 
     public static WorldBattleHud Create(BattleManager owner)
@@ -68,6 +69,7 @@ public class WorldBattleHud : MonoBehaviour
         {
             card.Highlight?.Dispose();
             if (card.Root != null) Destroy(card.Root.gameObject);
+            if (card.TimeRoot != null) Destroy(card.TimeRoot.gameObject);
         }
         actorCards.Clear();
         if (participants == null) return;
@@ -77,20 +79,26 @@ public class WorldBattleHud : MonoBehaviour
             if (character == null) continue;
             bool ally = manager.IsFriendly(character);
             var root = Panel(transform, "Combatant " + actor.Data.characterName,
-                new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(174, 76));
+                new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(236, 84));
             var background = root.GetComponent<Image>();
+            background.color = Color.clear;
             background.raycastTarget = false;
-            var name = Label(root, actor.Data.characterName, new Vector2(.5f, 1), new Vector2(.5f, 1),
-                new Vector2(0, -2), new Vector2(166, 22), 16);
-            var hp = SmallTrack(root, -25, 9, ally ? new Color(.24f, .74f, .58f) : new Color(.85f, .38f, .3f), out _);
-            var vitals = Label(root, "", new Vector2(.5f, 1), new Vector2(.5f, 1),
-                new Vector2(0, -35), new Vector2(166, 16), 12);
-            var time = SmallTrack(root, -52, 6, new Color(.26f, .72f, .84f), out var timeImage);
-            var effects = Label(root, "", new Vector2(.5f, 1), new Vector2(.5f, 1),
-                new Vector2(0, -60), new Vector2(166, 15), 11);
+            var prefab = Resources.Load<GameObject>("UI/BattleActorCard");
+            if (prefab == null) { Destroy(root.gameObject); continue; }
+            var instance = Instantiate(prefab, root, false);
+            var rect = (RectTransform)instance.transform;
+            rect.localScale = Vector3.one * .62f;
+            // El prefab de UITest tiene espacio vacío bajo el panel visible.
+            rect.anchoredPosition = new Vector2(0, -26);
+            var view = instance.GetComponent<BattleActorCardView>();
+            var timeRoot = Panel(transform, "ATB " + actor.Data.characterName,
+                new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(124, 12));
+            timeRoot.GetComponent<Image>().color = Color.clear;
+            timeRoot.GetComponent<Image>().raycastTarget = false;
+            var time = SmallTrack(timeRoot, -3, 6, new Color(.26f, .72f, .84f), out var timeImage);
             actorCards.Add(new ActorCard { Actor = actor, IsFriendly = ally, Character = character,
-                Sprite = character.GetComponentInChildren<SpriteRenderer>(), Root = root, Background = background,
-                HealthFill = hp, TimeFill = time, TimeImage = timeImage, Name = name, Vitals = vitals, Effects = effects });
+                Sprite = character.GetComponentInChildren<SpriteRenderer>(), Root = root, View = view,
+                TimeRoot = timeRoot, TimeFill = time, TimeImage = timeImage });
         }
         RefreshTimeGauges();
     }
@@ -98,7 +106,7 @@ public class WorldBattleHud : MonoBehaviour
     private static RectTransform SmallTrack(Transform parent, float y, float height, Color color, out Image image)
     {
         var track = Panel(parent, "Track", new Vector2(.5f, 1), new Vector2(.5f, 1),
-            new Vector2(0, y), new Vector2(154, height));
+            new Vector2(0, y), new Vector2(120, height));
         track.GetComponent<Image>().color = new Color(.12f, .18f, .2f);
         track.GetComponent<Image>().raycastTarget = false;
         var fill = Panel(track, "Fill", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
@@ -119,25 +127,15 @@ public class WorldBattleHud : MonoBehaviour
         {
             var actor = card.Actor;
             bool ready = manager.TimeGauge.IsReady(actor);
-            SetFill(card.HealthFill, actor.CurrentHealth, actor.Data.maxHealth);
+            card.View.SetVitals(actor.CurrentHealth, actor.Data.maxHealth, actor.CurrentMana, actor.Data.maxMana);
+            card.View.SetEffects(actor.Statuses);
             card.TimeFill.anchorMax = new Vector2(actor.IsDefeated ? 0 : manager.TimeGauge.Progress(actor), 1);
             card.TimeImage.color = actor.IsStunned ? new Color(.65f, .55f, .3f) :
                 ready ? new Color(.95f, .77f, .35f) : new Color(.26f, .72f, .84f);
             bool selected = currentPage == Page.Target && card.Character == targetCharacter;
             bool acting = manager.state == BattleState.PlayerTurn && manager.CommandingCharacter == card.Character;
-            card.Name.text = (selected || acting ? "▶ " : "") + actor.Data.characterName;
-            card.Vitals.text = $"{actor.CurrentHealth:0}/{actor.Data.maxHealth:0} HP · {actor.CurrentMana:0} MP";
-            var effects = new List<string>();
-            if (actor.IsDefeated) effects.Add("Derrotado");
-            else
-            {
-                if (ready) effects.Add("Listo");
-                if (actor.IsGuarding) effects.Add("Guardia");
-                foreach (var effect in actor.Statuses) effects.Add(BattleStatusRules.Name(effect.Effect));
-            }
-            card.Effects.text = string.Join(" · ", effects);
-            card.Background.color = selected ? new Color(.37f, .27f, .10f, .98f) :
-                acting ? new Color(.10f, .30f, .25f, .98f) : new Color(.07f, .12f, .15f, .96f);
+            card.View.SetName((selected || acting ? "> " : "") + actor.Data.characterName +
+                (actor.IsDefeated ? " · Derrotado" : ""));
         }
     }
 
@@ -262,7 +260,14 @@ public class WorldBattleHud : MonoBehaviour
     }
 
     private readonly List<Rect> occupiedCards = new List<Rect>();
+    private readonly List<ProjectedActor> projectedActors = new List<ProjectedActor>();
     private readonly Vector3[] corners = new Vector3[4];
+
+    private struct ProjectedActor
+    {
+        public ActorCard Card;
+        public Rect Bounds;
+    }
 
     private void LateUpdate()
     {
@@ -273,37 +278,94 @@ public class WorldBattleHud : MonoBehaviour
             card.Highlight?.Update(card.Sprite, card.Character, show);
         }
         var camera = Camera.main;
-        if (camera == null || actorCards.Count == 0) return;
+        if (camera == null)
+        {
+            foreach (var card in actorCards) SetCardVisible(card, false);
+            return;
+        }
+        if (actorCards.Count == 0) return;
         var canvasRect = (RectTransform)transform;
         Rect screen = canvasRect.rect;
         occupiedCards.Clear();
+        projectedActors.Clear();
         ReservePanel(canvasRect, controls);
         if (parryPanel != null && parryPanel.gameObject.activeSelf) ReservePanel(canvasRect, parryPanel);
         foreach (var card in actorCards)
         {
-            if ((!card.IsFriendly && !manager.ShowEnemyCombatantUI) || card.Character == null || !card.Character.gameObject.activeInHierarchy)
+            if (card.Character == null || !card.Character.gameObject.activeInHierarchy)
             {
-                card.Root.gameObject.SetActive(false);
+                SetCardVisible(card, false);
                 continue;
             }
-            Vector3 world = card.Sprite != null
-                ? new Vector3(card.Sprite.bounds.center.x, card.Sprite.bounds.max.y, card.Sprite.bounds.center.z)
-                : card.Character.transform.position + Vector3.up * 2;
-            Vector3 projected = camera.WorldToScreenPoint(world);
-            if (projected.z <= 0 || projected.x < 0 || projected.x > Screen.width ||
-                projected.y < 0 || projected.y > Screen.height ||
-                !RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, projected, null, out Vector2 anchor))
+            if (!TryProjectBounds(camera, canvasRect, card, out Rect bounds) || !bounds.Overlaps(screen))
             {
-                card.Root.gameObject.SetActive(false);
+                SetCardVisible(card, false);
                 continue;
             }
-            card.Root.gameObject.SetActive(true);
-            Vector2 size = card.Root.sizeDelta;
-            Vector2 preferred = anchor + new Vector2(0, size.y * .5f + 5);
-            Vector2 position = FindCardPosition(preferred, size, screen);
-            card.Root.anchoredPosition = position;
+            if (!card.IsFriendly && !manager.ShowEnemyCombatantUI)
+            {
+                SetCardVisible(card, false);
+                continue;
+            }
+            projectedActors.Add(new ProjectedActor { Card = card, Bounds = bounds });
+        }
+        // Coloca primero las barras bajo los pies de todos los personajes.
+        foreach (var actor in projectedActors)
+        {
+            var card = actor.Card;
+            Vector2 size = card.TimeRoot.sizeDelta;
+            Vector2 preferred = new Vector2(actor.Bounds.center.x, actor.Bounds.yMin - 4 - size.y * .5f);
+            // Si los pies están fuera de pantalla no se muestra una barra sobre el personaje.
+            if (preferred.y - size.y * .5f < screen.yMin + 2)
+            {
+                card.TimeRoot.gameObject.SetActive(false);
+                continue;
+            }
+            Vector2 position = ClampToScreen(preferred, size, screen);
+            card.TimeRoot.anchoredPosition = position;
+            card.TimeRoot.gameObject.SetActive(true);
             occupiedCards.Add(new Rect(position - size * .5f, size));
         }
+        foreach (var actor in projectedActors)
+        {
+            var card = actor.Card;
+            Vector2 size = card.Root.sizeDelta;
+            Vector2 preferred = new Vector2(actor.Bounds.center.x, actor.Bounds.yMax + 5 + size.y * .5f);
+            Vector2 position = FindCardPosition(preferred, size, screen);
+            card.Root.anchoredPosition = position;
+            card.Root.gameObject.SetActive(true);
+            occupiedCards.Add(new Rect(position - size * .5f, size));
+        }
+    }
+
+    private static void SetCardVisible(ActorCard card, bool visible)
+    {
+        card.Root.gameObject.SetActive(visible);
+        card.TimeRoot.gameObject.SetActive(visible);
+    }
+
+    private static bool TryProjectBounds(Camera camera, RectTransform canvas, ActorCard card, out Rect result)
+    {
+        Bounds bounds = card.Sprite != null ? card.Sprite.bounds :
+            new Bounds(card.Character.transform.position + Vector3.up, new Vector3(1, 2, 0));
+        Vector3 min = bounds.min, max = bounds.max;
+        Vector2 localMin = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+        Vector2 localMax = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+        for (int x = 0; x < 2; x++)
+        for (int y = 0; y < 2; y++)
+        {
+            Vector3 world = new Vector3(x == 0 ? min.x : max.x, y == 0 ? min.y : max.y, bounds.center.z);
+            Vector3 projected = camera.WorldToScreenPoint(world);
+            if (projected.z <= 0 || !RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, projected, null, out Vector2 local))
+            {
+                result = default;
+                return false;
+            }
+            localMin = Vector2.Min(localMin, local);
+            localMax = Vector2.Max(localMax, local);
+        }
+        result = Rect.MinMaxRect(localMin.x, localMin.y, localMax.x, localMax.y);
+        return result.width > 0 && result.height > 0;
     }
 
     private void ReservePanel(RectTransform canvasRect, RectTransform panel)
@@ -319,13 +381,17 @@ public class WorldBattleHud : MonoBehaviour
     {
         Vector2 best = preferred;
         float bestCost = float.PositiveInfinity;
-        // Primero prueba encima del personaje y después los espacios vecinos.
-        for (int row = 0; row < 6; row++)
-        for (int column = -2; column <= 2; column++)
+        // La posición sobre su dueño tiene prioridad. Solo se permiten ajustes pequeños
+        // para separar tarjetas y controles, aunque se cubra parte de otro sprite.
+        const float horizontalStep = 12;
+        const float verticalStep = 12;
+        const int horizontalSteps = 3;
+        const int verticalSteps = 2;
+        for (int row = 0; row <= verticalSteps; row++)
+        for (int column = -horizontalSteps; column <= horizontalSteps; column++)
         {
-            Vector2 point = preferred + new Vector2(column * (size.x + 4), row * (size.y + 4));
-            point.x = Mathf.Clamp(point.x, screen.xMin + size.x * .5f + 3, screen.xMax - size.x * .5f - 3);
-            point.y = Mathf.Clamp(point.y, screen.yMin + size.y * .5f + 3, screen.yMax - size.y * .5f - 3);
+            Vector2 point = preferred + new Vector2(column * horizontalStep, row * verticalStep);
+            point = ClampToScreen(point, size, screen);
             var rect = new Rect(point - size * .5f, size);
             float overlap = 0;
             foreach (var used in occupiedCards)
@@ -334,10 +400,20 @@ public class WorldBattleHud : MonoBehaviour
                 float height = Mathf.Max(0, Mathf.Min(rect.yMax + 3, used.yMax) - Mathf.Max(rect.yMin - 3, used.yMin));
                 overlap += width * height;
             }
-            float cost = overlap * 1000 + (point - preferred).sqrMagnitude;
+            Vector2 displacement = point - preferred;
+            float cost = overlap * 2 + 2 * displacement.x * displacement.x + 2.5f * displacement.y * displacement.y;
             if (cost < bestCost) { bestCost = cost; best = point; }
         }
         return best;
+    }
+
+    private static Vector2 ClampToScreen(Vector2 point, Vector2 size, Rect screen)
+    {
+        float halfWidth = Mathf.Min(size.x * .5f + 3, screen.width * .5f);
+        float halfHeight = Mathf.Min(size.y * .5f + 3, screen.height * .5f);
+        return new Vector2(
+            Mathf.Clamp(point.x, screen.xMin + halfWidth, screen.xMax - halfWidth),
+            Mathf.Clamp(point.y, screen.yMin + halfHeight, screen.yMax - halfHeight));
     }
 
 
