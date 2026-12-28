@@ -629,8 +629,6 @@ public class BattleManager : Singleton<BattleManager>
         string action = actionAbility != null ? actionAbility.displayName : actionItem != null ? actionItem.displayName : "Ataque";
         Show(WorldBattleHud.Page.Waiting, $"{attacker.characterData.characterName} · {action}");
         EnsureMotion();
-        if (actionAbility != null || actionItem != null)
-            motion.ShowCast(attacker, sequence.CurrentEffect);
         bool canParry = enableParry && !playerAttacks && playerParty.Contains(target) &&
             sequence.Targets.Count == 1 && sequence.CurrentEffect == BattleEffect.Damage;
         if (canParry)
@@ -680,7 +678,16 @@ public class BattleManager : Singleton<BattleManager>
             {
                 parryOpen = progress >= 1 - Mathf.Clamp(parryWindowSeconds / windup, .01f, 1);
                 if (!parryAttempted) hud?.SetParryCue(parryOpen ? 2 : 1);
-            }) : null);
+            }) : null, actionAbility == null && actionItem == null || actionAbility != null && actionAbility.range == BattleActionRange.Melee,
+            actionAbility != null || actionItem != null ? (BattleEffect?)sequence.CurrentEffect : null);
+        if (!motion.LastApproachSucceeded)
+        {
+            if (actionAbility != null) sequence.CurrentActor.RestoreMana(actionAbility.manaCost);
+            sequence.CancelCommand();
+            SyncVitals();
+            Show(WorldBattleHud.Page.Waiting, "No se pudo alcanzar el objetivo");
+            yield return new WaitForSeconds(.5f);
+        }
         // La reacción del contraataque empieza cuando termina el sprite de la embestida.
         if (countered && attacker != null && target != null)
             motion.ShowImpact(attacker, BattleEffect.Damage, counterAmount, sequence.CurrentActor.IsDefeated,

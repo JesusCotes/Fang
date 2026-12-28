@@ -4,72 +4,221 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-// La presentación mueve un sprite temporal. Los cuerpos y el Animator de exploración no cambian.
+// El recorrido mueve al personaje real. Los sprites temporales se reservan para clips de respaldo y saltos.
 public class WorldBattleMotion : MonoBehaviour
 {
     private SpriteRenderer source, proxy;
     private BaseCharacter actor;
-    private Vector2 facing;
-    private Vector3 visualOffset;
+    private Vector2 homeFacing;
     private BattleSpriteSampler sampler;
-    private float progress;
+    private bool usingActorAnimator;
+    private float progress, jumpHeight;
+    private PlayerMovementController mover;
+    private NavMeshAgent movingAgent;
+    private bool agentWasStopped;
+    private bool routeCompleted;
+    public bool LastApproachSucceeded { get; private set; } = true;
 
     public IEnumerator Play(BaseCharacter attacker, BaseCharacter target, LayerMask obstacles, bool casting, Action impact,
-        float windupSeconds = .22f, Action<float> windupProgress = null)
+        float windupSeconds = .22f, Action<float> windupProgress = null, bool melee = true, BattleEffect? castEffect = null)
     {
         StopPresentation();
+        LastApproachSucceeded = true;
+        if (attacker == null || target == null) { LastApproachSucceeded = false; yield break; }
         actor = attacker;
-        facing = ((Vector2)(target.transform.position - attacker.transform.position)).normalized;
+        Vector2 home = PositionOf(attacker);
+        Vector2 facing = ((Vector2)(target.transform.position - attacker.transform.position)).normalized;
         if (facing.sqrMagnitude < .01f) facing = Vector2.down;
+        homeFacing = facing;
         attacker.FaceBattleTarget(facing);
         if (attacker != target) target.FaceBattleTarget(-facing);
-        source = attacker.GetComponentInChildren<SpriteRenderer>();
-        var profile = attacker.characterData.battleVisuals;
-        sampler = new BattleSpriteSampler(profile != null ? profile.ActionClip(casting, facing) : null);
-        if (source != null)
+
+        var traveled = new List<Vector2> { home };
+        bool jump = false;
+        if (melee && attacker != target && !BattleApproachPlanner.InReach(attacker, target))
         {
-            BattleSpriteVisibility.Hide(source);
-            var go = new GameObject("Battle visual", typeof(SpriteRenderer));
-            go.transform.SetParent(source.transform, false);
-            proxy = go.GetComponent<SpriteRenderer>();
-            proxy.sortingLayerID = source.sortingLayerID;
-            proxy.sortingOrder = source.sortingOrder;
-            proxy.sharedMaterial = source.sharedMaterial;
+            var offsets = BattleApproachPlanner.Plan(attacker, target, obstacles, out jump);
+            if (offsets.Count < 2)
+            {
+                LastApproachSucceeded = false;
+                StopPresentation();
+                yield break;
+            }
+            var points = new List<Vector2>();
+            foreach (Vector2 offset in offsets) points.Add(home + offset);
+            yield return MoveRoute(points, obstacles, jump, traveled);
+            if (!routeCompleted || !BattleApproachPlanner.InReach(attacker, target, .3f))
+            {
+                LastApproachSucceeded = false;
+                Vector2 current = PositionOf(attacker);
+                if (Vector2.Distance(traveled[traveled.Count - 1], current) > .045f) traveled.Add(current);
+                yield return ReturnHome(traveled, obstacles, jump);
+                StopPresentation();
+                yield break;
+            }
+            facing = ((Vector2)(target.transform.position - attacker.transform.position)).normalized;
+            if (facing.sqrMagnitude < .01f) facing = homeFacing;
+            attacker.FaceBattleTarget(facing);
         }
-        float travel = attacker == target || casting ? 0 : SafeDistance(attacker, target, facing, obstacles);
-        if (!casting) attacker.UpdateAnimations(facing * .5f);
-        yield return Slide(facing * travel, windupSeconds, true, windupProgress);
-        if (attacker == target) StopPresentation();
+
+        if (castEffect.HasValue) ShowCast(attacker, castEffect.Value);
+        var profile = attacker.characterData.battleVisuals;
+        float recovery = attacker == target ? 0f : traveled.Count > 1 ? .16f : .42f;
+        usingActorAnimator = attacker.PlayActionAnimation(casting, facing, windupSeconds + recovery);
+        if (!usingActorAnimator)
+        {
+            sampler = new BattleSpriteSampler(profile != null ? profile.ActionClip(casting, facing) : null);
+            BeginProxy();
+        }
+        yield return AnimateProgress(windupSeconds, 0f, .35f, windupProgress);
         impact();
-        yield return Slide(facing * travel, .42f, false);
+        if (recovery > 0f) yield return AnimateProgress(recovery, .35f, 1f);
+        if (usingActorAnimator) attacker.StopActionAnimation();
+        usingActorAnimator = false;
+        EndProxy();
+        if (traveled.Count > 1) yield return ReturnHome(traveled, obstacles, jump);
         StopPresentation();
     }
 
-    private IEnumerator Slide(Vector2 distance, float duration, bool outward, Action<float> onProgress = null)
+    private static Vector2 PositionOf(BaseCharacter character) =>
+        character.CurrentType == CharacterType.Player && character.rb != null ? character.rb.position : (Vector2)character.transform.position;
+
+    private IEnumerator MoveRoute(List<Vector2> points, LayerMask obstacles, bool jump, List<Vector2> traveled)
     {
-        float elapsed = 0;
+        routeCompleted = false;
+        if (actor == null || points.Count < 2) yield break;
+        if (actor.CurrentType == CharacterType.Player)
+        {
+            mover = actor.GetComponent<PlayerMovementController>();
+            if (mover == null || actor.rb == null) yield break;
+        }
+        else
+        {
+            movingAgent = actor.agent;
+            if (movingAgent == null || !movingAgent.isActiveAndEnabled || !movingAgent.isOnNavMesh)
+            { movingAgent = null; yield break; }
+            agentWasStopped = movingAgent.isStopped;
+            movingAgent.ResetPath();
+            movingAgent.isStopped = false;
+        }
+        if (jump) BeginProxy();
+        float speed = Mathf.Max(.1f, actor.characterData.battleApproachSpeed);
+        var wait = new WaitForFixedUpdate();
+        for (int i = 1; i < points.Count; i++)
+        {
+            Vector2 goal = points[i];
+            float stalled = 0f;
+            while (actor != null)
+            {
+                Vector2 current = PositionOf(actor);
+                Vector2 delta = goal - current;
+                if (delta.magnitude <= .045f) break;
+                Vector2 step = Vector2.ClampMagnitude(delta, speed * Time.fixedDeltaTime);
+                if (!BattleApproachPlanner.CanTraverse(actor, current, current + step, obstacles, jump))
+                { StopActorMovement(); EndProxy(); yield break; }
+                Vector2 direction = delta.normalized;
+                // La locomoción actualiza la dirección sin forzar Idle en cada paso.
+                // Cada Animator puede resolverla con sus propios clips o Blend Trees.
+                if (mover != null) mover.MoveForBattle(step, speed, true);
+                else if (movingAgent != null && movingAgent.isActiveAndEnabled && movingAgent.isOnNavMesh)
+                {
+                    movingAgent.Move((Vector3)step);
+                    actor.UpdateAnimations(direction * .5f);
+                }
+                else { StopActorMovement(); EndProxy(); yield break; }
+                if (jump)
+                {
+                    float total = Vector2.Distance(points[0], points[points.Count - 1]);
+                    float t = total > .01f ? Mathf.Clamp01(Vector2.Distance(points[0], current) / total) : 1f;
+                    jumpHeight = Mathf.Sin(t * Mathf.PI) * Mathf.Clamp(total * .2f, .35f, 1.2f);
+                    SyncProxy();
+                }
+                yield return wait;
+                if (actor == null) break;
+                if (Vector2.Distance(current, PositionOf(actor)) < .0005f) stalled += Time.fixedDeltaTime;
+                else stalled = 0f;
+                if (stalled > .75f) { StopActorMovement(); EndProxy(); yield break; }
+            }
+            if (actor == null) { StopActorMovement(); EndProxy(); yield break; }
+            traveled.Add(PositionOf(actor));
+        }
+        routeCompleted = true;
+        StopActorMovement();
+        EndProxy();
+    }
+
+    private IEnumerator ReturnHome(List<Vector2> traveled, LayerMask obstacles, bool jump)
+    {
+        if (actor == null || traveled.Count < 2) yield break;
+        var reverse = new List<Vector2>(traveled);
+        reverse.Reverse();
+        reverse[0] = PositionOf(actor);
+        yield return MoveRoute(reverse, obstacles, jump, new List<Vector2>());
+        if (!routeCompleted && actor != null)
+            Debug.LogWarning("El regreso del combate quedó bloqueado para " + actor.name);
+    }
+
+    private void StopActorMovement()
+    {
+        if (mover != null) mover.StopForBattle();
+        mover = null;
+        if (movingAgent != null && movingAgent.isActiveAndEnabled && movingAgent.isOnNavMesh)
+        {
+            movingAgent.ResetPath();
+            movingAgent.isStopped = agentWasStopped;
+        }
+        movingAgent = null;
+    }
+
+    private IEnumerator AnimateProgress(float duration, float from, float to, Action<float> onProgress = null)
+    {
+        float elapsed = 0f;
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             onProgress?.Invoke(t);
-            progress = outward ? t * .35f : .35f + t * .65f;
-            visualOffset = distance * (outward ? Mathf.SmoothStep(0, 1, t) : 1 - Mathf.SmoothStep(0, 1, t));
-            SyncVisual();
+            progress = Mathf.Lerp(from, to, t);
+            SyncProxy();
             yield return null;
         }
     }
 
-    private void LateUpdate() => SyncVisual();
+    private void BeginProxy()
+    {
+        if (actor == null || proxy != null) return;
+        source = actor.GetComponentInChildren<SpriteRenderer>();
+        if (source == null) return;
+        BattleSpriteVisibility.Hide(source);
+        var go = new GameObject("Battle visual", typeof(SpriteRenderer));
+        go.transform.SetParent(source.transform, false);
+        proxy = go.GetComponent<SpriteRenderer>();
+        proxy.sortingLayerID = source.sortingLayerID;
+        proxy.sortingOrder = source.sortingOrder;
+        proxy.sharedMaterial = source.sharedMaterial;
+        SyncProxy();
+    }
 
-    private void SyncVisual()
+    private void LateUpdate() => SyncProxy();
+
+    private void SyncProxy()
     {
         if (source == null || proxy == null) return;
         proxy.sprite = sampler != null ? sampler.Sample(progress, source.sprite) : source.sprite;
         proxy.color = source.color;
         proxy.flipX = source.flipX;
         proxy.flipY = source.flipY;
-        proxy.transform.position = source.transform.position + visualOffset;
+        proxy.transform.position = source.transform.position + Vector3.up * jumpHeight;
+    }
+
+    private void EndProxy()
+    {
+        BattleSpriteVisibility.Release(source);
+        if (proxy != null) Destroy(proxy.gameObject);
+        source = proxy = null;
+        sampler?.Dispose();
+        sampler = null;
+        jumpHeight = 0f;
     }
 
     public void ShowImpact(BaseCharacter target, BattleEffect effect, float amount, bool defeated, Vector2 facing, bool reaction = true, bool periodic = false)
@@ -80,53 +229,27 @@ public class WorldBattleMotion : MonoBehaviour
         go.AddComponent<BattleImpactVisual>().Initialize(target, effect, amount, defeated, facing, reaction, false, periodic);
     }
 
-    public void ShowCast(BaseCharacter caster, BattleEffect effect)
+    public void ShowCast(BaseCharacter caster, BattleEffect effect, Vector3? visualPosition = null)
     {
         if (caster == null) return;
         var go = new GameObject("Battle cast");
         go.transform.SetParent(transform, false);
-        go.AddComponent<BattleImpactVisual>().Initialize(caster, effect, 0, false, Vector2.down, false, true);
+        go.AddComponent<BattleImpactVisual>().Initialize(caster, effect, 0, false, Vector2.down, false, true, false, visualPosition);
     }
-    private static float SafeDistance(BaseCharacter attacker, BaseCharacter target, Vector2 direction, LayerMask mask)
-    {
-        if (direction.sqrMagnitude < 0.01f) return 0f;
-        float distance = Mathf.Min(.7f, Mathf.Max(0f,
-            Vector2.Distance(attacker.transform.position, target.transform.position) - .8f));
-        Collider2D body = null;
-        foreach (Collider2D collider in attacker.GetComponentsInChildren<Collider2D>())
-            if (collider.enabled && !collider.isTrigger) { body = collider; break; }
-        Vector2 center = body != null ? (Vector2)body.bounds.center : (Vector2)attacker.transform.position;
-        float radius = Mathf.Max(.05f, attacker.characterData.characterRadius);
-        if (body != null) radius = Mathf.Max(radius, Mathf.Min(body.bounds.extents.x, body.bounds.extents.y));
-        foreach (RaycastHit2D hit in Physics2D.CircleCastAll(center, radius, direction, distance, mask))
-            if (!hit.collider.isTrigger && !hit.transform.IsChildOf(attacker.transform) && !hit.transform.IsChildOf(target.transform))
-                distance = Mathf.Min(distance, Mathf.Max(0f, hit.distance - .05f));
-
-        // El desplazamiento visual también debe permanecer próximo al NavMesh.
-        if (!NavMesh.SamplePosition(attacker.transform.position + (Vector3)(direction * distance), out NavMeshHit hitNav, .2f, NavMesh.AllAreas) ||
-            Vector2.Distance(hitNav.position, attacker.transform.position + (Vector3)(direction * distance)) > .2f) return 0f;
-        var path = new NavMeshPath();
-        if (!NavMesh.CalculatePath(attacker.transform.position, hitNav.position, NavMesh.AllAreas, path) ||
-            path.status != NavMeshPathStatus.PathComplete || path.corners.Length > 2) return 0f;
-        return distance;
-    }
-
 
     public void StopPresentation()
     {
-        BattleSpriteVisibility.Release(source);
-        if (proxy != null) Destroy(proxy.gameObject);
-        sampler?.Dispose();
-        sampler = null;
+        StopActorMovement();
+        if (usingActorAnimator && actor != null) actor.StopActionAnimation();
+        usingActorAnimator = false;
+        EndProxy();
         if (actor != null)
         {
             actor.UpdateAnimations(Vector2.zero);
-            actor.FaceBattleTarget(facing);
+            actor.FaceBattleTarget(homeFacing);
         }
-        source = proxy = null;
         actor = null;
-        visualOffset = Vector3.zero;
-        progress = 0;
+        progress = 0f;
     }
 
     public void ClearEffects()

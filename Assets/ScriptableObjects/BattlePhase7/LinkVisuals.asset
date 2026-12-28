@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: LinkVisuals
   m_EditorClassIdentifier: Assembly-CSharp::BattleVisualProfile
   attack:
-    front: {fileID: 7400000, guid: 110a430dcebacad4a85955c52c18b6b4, type: 2}
-    back: {fileID: 7400000, guid: d464e69a64fdd83449267ecc68d168a6, type: 2}
-    left: {fileID: 7400000, guid: be086fabea9dda646952b4c18b719000, type: 2}
-    right: {fileID: 7400000, guid: 06a73c1b545659b4eb60785518b708eb, type: 2}
+    front: {fileID: 7400000, guid: 67966f8c8ee367343a207cd3eb0a240a, type: 2}
+    back: {fileID: 7400000, guid: 6c8def3d54ddd8c47af851682fb6618d, type: 2}
+    left: {fileID: 7400000, guid: 45a80a4f1d9fa374bba22f1fed3d00f3, type: 2}
+    right: {fileID: 7400000, guid: ae536ca212bb9c547b50bcab0fd7bb42, type: 2}
   cast:
-    front: {fileID: 7400000, guid: 69f3866ba0bb0e646951fd19e0316063, type: 2}
-    back: {fileID: 7400000, guid: bee68c017deb93e438a067435e7aed0f, type: 2}
-    left: {fileID: 7400000, guid: 803ddec5548938a47896e8327d6b6f9e, type: 2}
-    right: {fileID: 7400000, guid: d6135c3c79e6e42478ce052e4569a5f0, type: 2}
+    front: {fileID: 7400000, guid: c454dc37412fe06408b735932a8f610c, type: 2}
+    back: {fileID: 7400000, guid: 67347d48358ad4c4097d6f6e8bbf769b, type: 2}
+    left: {fileID: 7400000, guid: 74ae45f33eeceab478ede56dc029c0df, type: 2}
+    right: {fileID: 7400000, guid: 37580d9904369744897f25041761e44c, type: 2}
   hurt:
     front: {fileID: 0}
     back: {fileID: 0}

@@ -15,7 +15,7 @@ public class BattleImpactVisual : MonoBehaviour
     private const float Duration = .58f;
     private static Sprite pixel;
 
-    public void Initialize(BaseCharacter target, BattleEffect effect, float amount, bool isDefeated, Vector2 facing, bool reaction, bool isCast = false, bool periodic = false)
+    public void Initialize(BaseCharacter target, BattleEffect effect, float amount, bool isDefeated, Vector2 facing, bool reaction, bool isCast = false, bool periodic = false, Vector3? visualPosition = null)
     {
         defeated = isDefeated;
         casting = isCast;
@@ -24,7 +24,7 @@ public class BattleImpactVisual : MonoBehaviour
         int layer = source != null ? source.sortingLayerID : 0;
         int order = source != null ? source.sortingOrder : 0;
         if (!reaction) source = null;
-        origin = target.transform.position + Vector3.up * .4f;
+        origin = (visualPosition ?? target.transform.position) + Vector3.up * .4f;
         transform.position = origin;
         if (source != null && reaction)
         {

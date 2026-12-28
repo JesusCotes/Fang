@@ -340,6 +340,14 @@ public sealed class BattleTurnSequence
         return true;
     }
 
+    // Permite cerrar un comando que no pudo alcanzar su objetivo.
+    public bool CancelCommand()
+    {
+        if (State != BattleState.Busy || impactApplied) return false;
+        impactApplied = true;
+        return true;
+    }
+
     private void FinishTimedTurn()
     {
         CompletedTurns++;

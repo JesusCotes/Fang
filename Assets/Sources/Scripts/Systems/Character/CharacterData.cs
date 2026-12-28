@@ -24,6 +24,7 @@ public class CharacterData : ScriptableObject
     public List<BattleAbility> abilities = new List<BattleAbility>();
     public List<BattleItemStack> startingItems = new List<BattleItemStack>();
     public BattleVisualProfile battleVisuals;
+    [Min(.1f)] public float battleApproachSpeed = 3f;
 
     [Header("Movement Settings")]
     public float walkSpeed = 0.75f;

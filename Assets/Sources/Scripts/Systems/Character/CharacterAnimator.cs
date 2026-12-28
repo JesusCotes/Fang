@@ -21,10 +21,16 @@ public class CharacterAnimator : MonoBehaviour
     private Vector2 actionFacingDirection = Vector2.down;
     private float facingScaleX;
     private float blendSpeed;
+    private BaseCharacter character;
+    private int actionStateHash;
+    private AnimatorCullingMode previousCulling;
+    private bool actionActive;
+    private bool supportsActions;
 
     private void Awake()
     {
         anim = GetComponent<Animator>();
+        character = GetComponent<BaseCharacter>();
         facingScaleX = Mathf.Abs(transform.localScale.x);
         RefreshControllerParameters();
     }
@@ -33,6 +39,12 @@ public class CharacterAnimator : MonoBehaviour
     {
         if (anim == null) return;
         RefreshControllerParameters();
+        if (actionActive && !IsActionState())
+        {
+            actionActive = false;
+            anim.cullingMode = previousCulling;
+            anim.SetFloat("ActionSpeed", 1f);
+        }
         if (!supportsDirectionalBlendTrees || anim.layerCount == 0) return;
 
         // Los clips derechos existentes animan scale.x=-1; los otros no siempre
@@ -78,6 +90,8 @@ public class CharacterAnimator : MonoBehaviour
         WriteBlendTreeParameters();
     }
 
+    // Orienta al personaje cuando está quieto o prepara una acción.
+    // Durante la marcha se usa UpdateAnimations para conservar las transiciones.
     public void FaceBattleDirection(Vector2 direction)
     {
         if (direction.sqrMagnitude <= 0.001f) return;
@@ -101,6 +115,71 @@ public class CharacterAnimator : MonoBehaviour
         SetFacingDirection(actionFacingDirection);
     }
 
+    // Attack y Cast contienen un estado por dirección en la capa base.
+    // La duración opcional permite sincronizar la presentación con el impacto del combate.
+    public bool PlayAction(bool casting, Vector2 direction, float duration = 0f)
+    {
+        if (anim == null || !anim.isActiveAndEnabled || !supportsActions || character == null ||
+            character.characterData == null || character.characterData.battleVisuals == null) return false;
+        if (direction.sqrMagnitude <= .001f) direction = facingDirection;
+        direction = ToCardinalDirection(direction);
+        var clip = character.characterData.battleVisuals.ActionClip(casting, direction);
+        if (clip == null) return false;
+        string side = direction == Vector2.left ? "Left" : direction == Vector2.right ? "Right" :
+            direction == Vector2.up ? "Back" : "Front";
+        int stateHash = Animator.StringToHash("Base Layer." + (casting ? "Cast" : "Attack") + "." + side);
+        if (!anim.HasState(0, stateHash)) return false;
+
+        if (!actionActive) previousCulling = anim.cullingMode;
+        actionActive = true;
+        actionStateHash = stateHash;
+        anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        SetActionFacingDirection(direction);
+        anim.SetFloat("ActionSpeed", duration > 0f ? Mathf.Max(.01f, clip.length / duration) : 1f);
+        anim.ResetTrigger("AttackAction");
+        anim.ResetTrigger("CastAction");
+        if (anim.GetCurrentAnimatorStateInfo(0).fullPathHash == stateHash)
+        {
+            // Una acción repetida debe comenzar de nuevo aunque Any State no permita volver al mismo estado.
+            anim.Play(stateHash, 0, 0f);
+            anim.Update(0f);
+            return true;
+        }
+        anim.SetTrigger(casting ? "CastAction" : "AttackAction");
+        // Evalúa la transición antes de que el sprite de batalla copie el fotograma.
+        anim.Update(0f);
+        if (!IsActionState())
+        {
+            StopAction();
+            return false;
+        }
+        return true;
+    }
+
+    private bool IsActionState() => anim != null && anim.layerCount > 0 &&
+        (anim.GetCurrentAnimatorStateInfo(0).fullPathHash == actionStateHash ||
+         (anim.IsInTransition(0) && anim.GetNextAnimatorStateInfo(0).fullPathHash == actionStateHash));
+
+    public void StopAction()
+    {
+        if (!actionActive || anim == null) return;
+        anim.ResetTrigger("AttackAction");
+        anim.ResetTrigger("CastAction");
+        if (IsActionState())
+        {
+            int idle = Animator.StringToHash("Base Layer.Locomotion.Idle");
+            if (anim.HasState(0, idle)) anim.Play(idle, 0, 0f);
+        }
+        anim.SetFloat("ActionSpeed", 1f);
+        anim.cullingMode = previousCulling;
+        actionActive = false;
+    }
+
+    private void OnDisable()
+    {
+        if (actionActive) StopAction();
+    }
+
     private void RefreshControllerParameters()
     {
         if (anim == null) return;
@@ -109,11 +188,15 @@ public class CharacterAnimator : MonoBehaviour
 
         cachedController = controller;
         parametersCached = true;
+        bool attack = false, cast = false, speed = false;
         int supportedParameters = 0;
         if (controller != null)
         {
             foreach (AnimatorControllerParameter parameter in anim.parameters)
             {
+                if (parameter.name == "AttackAction" && parameter.type == AnimatorControllerParameterType.Trigger) attack = true;
+                if (parameter.name == "CastAction" && parameter.type == AnimatorControllerParameterType.Trigger) cast = true;
+                if (parameter.name == "ActionSpeed" && parameter.type == AnimatorControllerParameterType.Float) speed = true;
                 if (parameter.type != AnimatorControllerParameterType.Float) continue;
                 int hash = parameter.nameHash;
                 if (hash == FacingXHash || hash == FacingYHash || hash == SpeedHash ||
@@ -122,6 +205,7 @@ public class CharacterAnimator : MonoBehaviour
             }
         }
         supportsDirectionalBlendTrees = supportedParameters == 5;
+        supportsActions = attack && cast && speed;
         WriteBlendTreeParameters();
     }
 

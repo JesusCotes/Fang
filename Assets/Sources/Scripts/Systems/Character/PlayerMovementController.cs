@@ -71,14 +71,15 @@ public class PlayerMovementController : MonoBehaviour
         characterAnimator.UpdateAnimations(Vector2.zero);
     }
 
-    public void MoveForBattle(Vector2 direction)
+    public void MoveForBattle(Vector2 direction, float speedOverride = 0f, bool pathValidated = false)
     {
         CharacterData data = baseCharacter.characterData;
-        if (direction.sqrMagnitude > 0.001f &&
+        if (!pathValidated && direction.sqrMagnitude > 0.001f &&
             HasObstacleAhead(direction.normalized, Mathf.Min(data.detectionDistance, direction.magnitude), data.obstacleLayer, data.raycastOffset))
             direction = Vector2.zero;
         float speedToTarget = direction.magnitude / Mathf.Max(Time.fixedDeltaTime, 0.001f);
-        rb.linearVelocity = direction.normalized * Mathf.Min(data.walkSpeed, speedToTarget);
+        float moveSpeed = speedOverride > 0f ? speedOverride : data.walkSpeed;
+        rb.linearVelocity = direction.normalized * Mathf.Min(moveSpeed, speedToTarget);
         characterAnimator.UpdateAnimations(direction.normalized * 0.5f);
     }
 
