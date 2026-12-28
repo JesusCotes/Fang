@@ -21,6 +21,50 @@ public static class BattleApproachPlanner
         return ClearSegment(from + offset, to + offset, PartyNavigation.BodyRadius(actor), actor, mask, jump);
     }
 
+    public static bool CanLand(BaseCharacter actor, Vector2 position, LayerMask mask) =>
+        ClearLanding(position + PartyNavigation.BodyOffset(actor), PartyNavigation.BodyRadius(actor), actor, mask);
+
+    public static bool CanLand(BaseCharacter actor, Vector2 position, LayerMask mask, Vector2 bodyOffset, float radius) =>
+        ClearLanding(position + bodyOffset, radius, actor, mask);
+
+    // El salto elige un punto de aterrizaje cercano al objetivo sin seguir las esquinas de la ruta a pie.
+    public static bool TryDirectJump(BaseCharacter actor, BaseCharacter target, LayerMask obstacles, out Vector2 landing)
+    {
+        landing = default;
+        Vector2 origin = actor.CurrentType == CharacterType.Player && actor.rb != null
+            ? actor.rb.position : (Vector2)actor.transform.position;
+        Vector2 offset = PartyNavigation.BodyOffset(actor);
+        Vector2 center = origin + offset;
+        Vector2 targetCenter = (Vector2)target.transform.position + PartyNavigation.BodyOffset(target);
+        Vector2 radial = center - targetCenter;
+        if (radial.sqrMagnitude < .001f) return false;
+        radial.Normalize();
+        float separation = PartyNavigation.BodyRadius(actor) + PartyNavigation.BodyRadius(target) + .18f;
+        var navCenter = new Vector3(center.x, center.y, actor.transform.position.z);
+        bool hasNav = NavMesh.SamplePosition(navCenter, out NavMeshHit startHit, .75f, NavMesh.AllAreas)
+            && Vector2.Distance(startHit.position, center) <= .75f;
+        for (int i = 0; i < Angles.Length; i++)
+        {
+            Vector2 direction = (Vector2)(Quaternion.Euler(0, 0, Angles[i]) * radial);
+            Vector2 end = targetCenter + direction * separation - offset;
+            if (hasNav)
+            {
+                Vector2 endCenter = end + offset;
+                var request = new Vector3(endCenter.x, endCenter.y, startHit.position.z);
+                if (!NavMesh.SamplePosition(request, out NavMeshHit hit, .25f, NavMesh.AllAreas) ||
+                    Vector2.Distance(hit.position, endCenter) > .25f) continue;
+                end = (Vector2)hit.position - offset;
+            }
+            else if (actor.CurrentType != CharacterType.Player) continue;
+            if (Vector2.Distance(end + offset, targetCenter) < separation - .08f ||
+                Vector2.Distance(origin, end) < Mathf.Max(.1f, actor.characterData.battleJumpMinDistance) ||
+                !CanLand(actor, end, obstacles)) continue;
+            landing = end;
+            return true;
+        }
+        return false;
+    }
+
     public static List<Vector2> Plan(BaseCharacter actor, BaseCharacter target, LayerMask obstacles, out bool jump)
     {
         jump = false;

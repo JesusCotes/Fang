@@ -188,4 +188,9 @@ public class BaseCharacter : MonoBehaviour
         characterAnimator != null && characterAnimator.PlayAction(casting, direction, duration);
 
     public void StopActionAnimation() => characterAnimator?.StopAction();
+
+    public bool PlayJumpAnimation(Vector2 direction, float duration) =>
+        characterAnimator != null && characterAnimator.PlayJump(direction, duration);
+
+    public void UpdateJumpFacing(Vector2 direction) => characterAnimator?.UpdateJumpFacing(direction);
 }

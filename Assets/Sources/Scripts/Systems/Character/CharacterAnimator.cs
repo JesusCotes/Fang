@@ -26,6 +26,7 @@ public class CharacterAnimator : MonoBehaviour
     private AnimatorCullingMode previousCulling;
     private bool actionActive;
     private bool supportsActions;
+    private bool supportsJump;
 
     private void Awake()
     {
@@ -138,22 +139,64 @@ public class CharacterAnimator : MonoBehaviour
         anim.SetFloat("ActionSpeed", duration > 0f ? Mathf.Max(.01f, clip.length / duration) : 1f);
         anim.ResetTrigger("AttackAction");
         anim.ResetTrigger("CastAction");
-        if (anim.GetCurrentAnimatorStateInfo(0).fullPathHash == stateHash)
-        {
-            // Una acción repetida debe comenzar de nuevo aunque Any State no permita volver al mismo estado.
-            anim.Play(stateHash, 0, 0f);
-            anim.Update(0f);
-            return true;
-        }
-        anim.SetTrigger(casting ? "CastAction" : "AttackAction");
-        // Evalúa la transición antes de que el sprite de batalla copie el fotograma.
+        if (supportsJump) anim.ResetTrigger("JumpAction");
+        // Tras un salto puede haber un cambio a Idle pendiente. Entrar al estado
+        // direccional evita que ese cambio consuma o interrumpa el trigger.
+        anim.Play(stateHash, 0, 0f);
         anim.Update(0f);
-        if (!IsActionState())
+        if (anim.GetCurrentAnimatorStateInfo(0).fullPathHash != stateHash)
         {
             StopAction();
             return false;
         }
         return true;
+    }
+
+    public bool PlayJump(Vector2 direction, float duration)
+    {
+        if (anim == null || !anim.isActiveAndEnabled || !supportsJump) return false;
+        if (direction.sqrMagnitude <= .001f) direction = facingDirection;
+        direction = ToCardinalDirection(direction);
+        string side = direction == Vector2.left ? "Left" : direction == Vector2.right ? "Right" :
+            direction == Vector2.up ? "Back" : "Front";
+        int stateHash = Animator.StringToHash("Base Layer.Jump." + side);
+        if (!anim.HasState(0, stateHash)) return false;
+        if (!actionActive) previousCulling = anim.cullingMode;
+        actionActive = true;
+        actionStateHash = stateHash;
+        anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        SetActionFacingDirection(direction);
+        anim.SetFloat("ActionSpeed", 1f);
+        anim.ResetTrigger("AttackAction");
+        anim.ResetTrigger("CastAction");
+        anim.ResetTrigger("JumpAction");
+        if (anim.GetCurrentAnimatorStateInfo(0).fullPathHash == stateHash) anim.Play(stateHash, 0, 0f);
+        else anim.SetTrigger("JumpAction");
+        anim.Update(0f);
+        if (!IsActionState()) { StopAction(); return false; }
+        var clips = anim.GetCurrentAnimatorClipInfo(0);
+        if (clips.Length > 0 && duration > 0f)
+            anim.SetFloat("ActionSpeed", Mathf.Max(.01f, clips[0].clip.length / duration));
+        return true;
+    }
+
+    // Cambia la dirección del salto sin reiniciar sus fotogramas.
+    public void UpdateJumpFacing(Vector2 direction)
+    {
+        if (!actionActive || !supportsJump || anim == null || direction.sqrMagnitude <= .001f) return;
+        direction = ToCardinalDirection(direction);
+        if (direction == actionFacingDirection) return;
+        string side = direction == Vector2.left ? "Left" : direction == Vector2.right ? "Right" :
+            direction == Vector2.up ? "Back" : "Front";
+        int stateHash = Animator.StringToHash("Base Layer.Jump." + side);
+        if (!anim.HasState(0, stateHash)) return;
+        var state = anim.GetCurrentAnimatorStateInfo(0);
+        if (state.fullPathHash != actionStateHash) return;
+        float phase = Mathf.Clamp(state.normalizedTime, 0f, .999f);
+        SetActionFacingDirection(direction);
+        actionStateHash = stateHash;
+        anim.Play(stateHash, 0, phase);
+        anim.Update(0f);
     }
 
     private bool IsActionState() => anim != null && anim.layerCount > 0 &&
@@ -165,6 +208,7 @@ public class CharacterAnimator : MonoBehaviour
         if (!actionActive || anim == null) return;
         anim.ResetTrigger("AttackAction");
         anim.ResetTrigger("CastAction");
+        if (supportsJump) anim.ResetTrigger("JumpAction");
         if (IsActionState())
         {
             int idle = Animator.StringToHash("Base Layer.Locomotion.Idle");
@@ -188,7 +232,7 @@ public class CharacterAnimator : MonoBehaviour
 
         cachedController = controller;
         parametersCached = true;
-        bool attack = false, cast = false, speed = false;
+        bool attack = false, cast = false, speed = false, jump = false;
         int supportedParameters = 0;
         if (controller != null)
         {
@@ -197,6 +241,7 @@ public class CharacterAnimator : MonoBehaviour
                 if (parameter.name == "AttackAction" && parameter.type == AnimatorControllerParameterType.Trigger) attack = true;
                 if (parameter.name == "CastAction" && parameter.type == AnimatorControllerParameterType.Trigger) cast = true;
                 if (parameter.name == "ActionSpeed" && parameter.type == AnimatorControllerParameterType.Float) speed = true;
+                if (parameter.name == "JumpAction" && parameter.type == AnimatorControllerParameterType.Trigger) jump = true;
                 if (parameter.type != AnimatorControllerParameterType.Float) continue;
                 int hash = parameter.nameHash;
                 if (hash == FacingXHash || hash == FacingYHash || hash == SpeedHash ||
@@ -206,6 +251,7 @@ public class CharacterAnimator : MonoBehaviour
         }
         supportsDirectionalBlendTrees = supportedParameters == 5;
         supportsActions = attack && cast && speed;
+        supportsJump = jump && speed;
         WriteBlendTreeParameters();
     }
 

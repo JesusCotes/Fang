@@ -12,11 +12,17 @@ public class WorldBattleMotion : MonoBehaviour
     private Vector2 homeFacing;
     private BattleSpriteSampler sampler;
     private bool usingActorAnimator;
+    private bool usingJumpAnimator;
     private float progress, jumpHeight;
     private PlayerMovementController mover;
     private NavMeshAgent movingAgent;
     private bool agentWasStopped;
     private bool routeCompleted;
+    private bool jumpInFlight;
+    private Vector2 jumpStart;
+    private NavMeshAgent jumpAgent;
+    private bool jumpAgentUpdatePosition, jumpAgentStopped;
+    private readonly List<Collider2D> jumpColliders = new List<Collider2D>();
     public bool LastApproachSucceeded { get; private set; } = true;
 
     public IEnumerator Play(BaseCharacter attacker, BaseCharacter target, LayerMask obstacles, bool casting, Action impact,
@@ -37,7 +43,13 @@ public class WorldBattleMotion : MonoBehaviour
         bool jump = false;
         if (melee && attacker != target && !BattleApproachPlanner.InReach(attacker, target))
         {
-            var offsets = BattleApproachPlanner.Plan(attacker, target, obstacles, out jump);
+            List<Vector2> offsets;
+            if (BattleApproachPlanner.TryDirectJump(attacker, target, obstacles, out Vector2 landing))
+            {
+                offsets = new List<Vector2> { Vector2.zero, landing - home };
+                jump = true;
+            }
+            else offsets = BattleApproachPlanner.Plan(attacker, target, obstacles, out jump);
             if (offsets.Count < 2)
             {
                 LastApproachSucceeded = false;
@@ -46,13 +58,18 @@ public class WorldBattleMotion : MonoBehaviour
             }
             var points = new List<Vector2>();
             foreach (Vector2 offset in offsets) points.Add(home + offset);
-            yield return MoveRoute(points, obstacles, jump, traveled);
+            bool requiredJump = jump;
+            float routeLength = 0f;
+            for (int i = 1; i < points.Count; i++) routeLength += Vector2.Distance(points[i - 1], points[i]);
+            bool useJump = requiredJump || routeLength >= Mathf.Max(.1f, attacker.characterData.battleJumpMinDistance);
+            jump = useJump;
+            yield return MoveRoute(points, obstacles, useJump, traveled);
             if (!routeCompleted || !BattleApproachPlanner.InReach(attacker, target, .3f))
             {
                 LastApproachSucceeded = false;
                 Vector2 current = PositionOf(attacker);
                 if (Vector2.Distance(traveled[traveled.Count - 1], current) > .045f) traveled.Add(current);
-                yield return ReturnHome(traveled, obstacles, jump);
+                yield return ReturnHome(traveled, obstacles, jump, target);
                 StopPresentation();
                 yield break;
             }
@@ -76,17 +93,24 @@ public class WorldBattleMotion : MonoBehaviour
         if (usingActorAnimator) attacker.StopActionAnimation();
         usingActorAnimator = false;
         EndProxy();
-        if (traveled.Count > 1) yield return ReturnHome(traveled, obstacles, jump);
+        // Después de atacar, vuelve de un salto aunque se haya acercado caminando.
+        if (traveled.Count > 1) yield return ReturnHome(traveled, obstacles, true, target);
         StopPresentation();
     }
 
     private static Vector2 PositionOf(BaseCharacter character) =>
         character.CurrentType == CharacterType.Player && character.rb != null ? character.rb.position : (Vector2)character.transform.position;
 
-    private IEnumerator MoveRoute(List<Vector2> points, LayerMask obstacles, bool jump, List<Vector2> traveled)
+    private IEnumerator MoveRoute(List<Vector2> points, LayerMask obstacles, bool jump, List<Vector2> traveled, BaseCharacter lookTarget = null)
     {
         routeCompleted = false;
         if (actor == null || points.Count < 2) yield break;
+        if (jump)
+        {
+            // Tanto la ida como el regreso usan un único segmento en el aire.
+            yield return JumpDirect(points[0], points[points.Count - 1], obstacles, traveled, lookTarget);
+            yield break;
+        }
         if (actor.CurrentType == CharacterType.Player)
         {
             mover = actor.GetComponent<PlayerMovementController>();
@@ -101,7 +125,8 @@ public class WorldBattleMotion : MonoBehaviour
             movingAgent.ResetPath();
             movingAgent.isStopped = false;
         }
-        if (jump) BeginProxy();
+        float totalLength = 0f;
+        for (int i = 1; i < points.Count; i++) totalLength += Vector2.Distance(points[i - 1], points[i]);
         float speed = Mathf.Max(.1f, actor.characterData.battleApproachSpeed);
         var wait = new WaitForFixedUpdate();
         for (int i = 1; i < points.Count; i++)
@@ -115,7 +140,7 @@ public class WorldBattleMotion : MonoBehaviour
                 if (delta.magnitude <= .045f) break;
                 Vector2 step = Vector2.ClampMagnitude(delta, speed * Time.fixedDeltaTime);
                 if (!BattleApproachPlanner.CanTraverse(actor, current, current + step, obstacles, jump))
-                { StopActorMovement(); EndProxy(); yield break; }
+                { StopRoutePresentation(); yield break; }
                 Vector2 direction = delta.normalized;
                 // La locomoción actualiza la dirección sin forzar Idle en cada paso.
                 // Cada Animator puede resolverla con sus propios clips o Blend Trees.
@@ -125,35 +150,132 @@ public class WorldBattleMotion : MonoBehaviour
                     movingAgent.Move((Vector3)step);
                     actor.UpdateAnimations(direction * .5f);
                 }
-                else { StopActorMovement(); EndProxy(); yield break; }
-                if (jump)
-                {
-                    float total = Vector2.Distance(points[0], points[points.Count - 1]);
-                    float t = total > .01f ? Mathf.Clamp01(Vector2.Distance(points[0], current) / total) : 1f;
-                    jumpHeight = Mathf.Sin(t * Mathf.PI) * Mathf.Clamp(total * .2f, .35f, 1.2f);
-                    SyncProxy();
-                }
+                else { StopRoutePresentation(); yield break; }
                 yield return wait;
                 if (actor == null) break;
                 if (Vector2.Distance(current, PositionOf(actor)) < .0005f) stalled += Time.fixedDeltaTime;
                 else stalled = 0f;
-                if (stalled > .75f) { StopActorMovement(); EndProxy(); yield break; }
+                if (stalled > .75f) { StopRoutePresentation(); yield break; }
             }
-            if (actor == null) { StopActorMovement(); EndProxy(); yield break; }
+            if (actor == null) { StopRoutePresentation(); yield break; }
             traveled.Add(PositionOf(actor));
         }
         routeCompleted = true;
+        StopRoutePresentation();
+    }
+
+    private IEnumerator JumpDirect(Vector2 start, Vector2 landing, LayerMask obstacles, List<Vector2> traveled, BaseCharacter lookTarget)
+    {
+        if (!BattleApproachPlanner.CanLand(actor, landing, obstacles)) yield break;
+        Vector2 bodyOffset = PartyNavigation.BodyOffset(actor);
+        float bodyRadius = PartyNavigation.BodyRadius(actor);
+        if (actor.CurrentType != CharacterType.Player)
+        {
+            jumpAgent = actor.agent;
+            if (jumpAgent == null || !jumpAgent.isActiveAndEnabled || !jumpAgent.isOnNavMesh)
+            { jumpAgent = null; yield break; }
+            jumpAgentUpdatePosition = jumpAgent.updatePosition;
+            jumpAgentStopped = jumpAgent.isStopped;
+            jumpAgent.ResetPath();
+            jumpAgent.isStopped = true;
+            jumpAgent.updatePosition = false;
+        }
+        else if (actor.rb == null) yield break;
+
+        jumpStart = PositionOf(actor);
+        jumpInFlight = true;
+        // Durante el vuelo el cuerpo no empuja cajas ni activa zonas de paso.
+        foreach (var collider in actor.GetComponentsInChildren<Collider2D>())
+            if (collider.enabled && collider.GetComponentInParent<BaseCharacter>() == actor)
+            { jumpColliders.Add(collider); collider.enabled = false; }
+
+        float duration = Mathf.Max(.18f, Vector2.Distance(start, landing) / Mathf.Max(.1f, actor.characterData.battleJumpSpeed));
+        Vector2 facing = lookTarget != null ? PositionOf(lookTarget) - jumpStart : landing - start;
+        usingJumpAnimator = actor.PlayJumpAnimation(facing, duration);
+        BeginProxy();
+        float elapsed = 0f;
+        var wait = new WaitForFixedUpdate();
+        while (actor != null && elapsed < duration)
+        {
+            yield return wait;
+            if (actor == null) break;
+            elapsed += Time.fixedDeltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            SetJumpPosition(Vector2.Lerp(start, landing, t));
+            if (lookTarget != null)
+            {
+                Vector2 look = PositionOf(lookTarget) - PositionOf(actor);
+                if (usingJumpAnimator) actor.UpdateJumpFacing(look);
+                else if (look.sqrMagnitude > .001f) actor.UpdateAnimations(look.normalized * .5f);
+            }
+            else if (!usingJumpAnimator) actor.UpdateAnimations(facing.normalized * .5f);
+            jumpHeight = Mathf.Sin(t * Mathf.PI) * Mathf.Max(0f, actor.characterData.battleJumpHeight);
+            SyncProxy();
+        }
+        if (actor == null || !BattleApproachPlanner.CanLand(actor, landing, obstacles, bodyOffset, bodyRadius))
+        { StopRoutePresentation(); yield break; }
+        if (!FinishJump(landing)) { StopRoutePresentation(); yield break; }
+        traveled.Add(PositionOf(actor));
+        routeCompleted = true;
+        StopRoutePresentation();
+    }
+
+    private void SetJumpPosition(Vector2 position)
+    {
+        if (actor == null) return;
+        if (actor.CurrentType == CharacterType.Player && actor.rb != null) actor.rb.position = position;
+        else
+        {
+            Vector3 p = actor.transform.position;
+            actor.transform.position = new Vector3(position.x, position.y, p.z);
+        }
+    }
+
+    private bool FinishJump(Vector2 destination)
+    {
+        if (!jumpInFlight) return true;
+        if (jumpAgent != null && jumpAgent.isActiveAndEnabled)
+        {
+            if (!jumpAgent.Warp(new Vector3(destination.x, destination.y, actor != null ? actor.transform.position.z : 0f)))
+                return false;
+            jumpAgent.updatePosition = jumpAgentUpdatePosition;
+            if (jumpAgent.isOnNavMesh) jumpAgent.isStopped = jumpAgentStopped;
+        }
+        SetJumpPosition(destination);
+        foreach (var collider in jumpColliders) if (collider != null) collider.enabled = true;
+        jumpColliders.Clear();
+        if (actor != null) CharacterBodyCollisions.RestoreIgnoredPairs(actor);
+        jumpAgent = null;
+        jumpInFlight = false;
+        return true;
+    }
+
+    private void StopRoutePresentation()
+    {
+        if (jumpInFlight && !FinishJump(jumpStart))
+        {
+            // Si la malla cambió durante el salto, restaura igualmente los componentes.
+            if (jumpAgent != null && jumpAgent.isActiveAndEnabled) jumpAgent.updatePosition = jumpAgentUpdatePosition;
+            SetJumpPosition(jumpStart);
+            foreach (var collider in jumpColliders) if (collider != null) collider.enabled = true;
+            jumpColliders.Clear();
+            if (actor != null) CharacterBodyCollisions.RestoreIgnoredPairs(actor);
+            jumpAgent = null;
+            jumpInFlight = false;
+        }
+        if (usingJumpAnimator && actor != null) actor.StopActionAnimation();
+        usingJumpAnimator = false;
         StopActorMovement();
         EndProxy();
     }
 
-    private IEnumerator ReturnHome(List<Vector2> traveled, LayerMask obstacles, bool jump)
+    private IEnumerator ReturnHome(List<Vector2> traveled, LayerMask obstacles, bool jump, BaseCharacter target)
     {
         if (actor == null || traveled.Count < 2) yield break;
         var reverse = new List<Vector2>(traveled);
         reverse.Reverse();
         reverse[0] = PositionOf(actor);
-        yield return MoveRoute(reverse, obstacles, jump, new List<Vector2>());
+        yield return MoveRoute(reverse, obstacles, jump, new List<Vector2>(), jump ? target : null);
         if (!routeCompleted && actor != null)
             Debug.LogWarning("El regreso del combate quedó bloqueado para " + actor.name);
     }
@@ -239,7 +361,7 @@ public class WorldBattleMotion : MonoBehaviour
 
     public void StopPresentation()
     {
-        StopActorMovement();
+        StopRoutePresentation();
         if (usingActorAnimator && actor != null) actor.StopActionAnimation();
         usingActorAnimator = false;
         EndProxy();

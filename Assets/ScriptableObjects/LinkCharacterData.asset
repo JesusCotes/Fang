@@ -36,6 +36,9 @@ MonoBehaviour:
     count: 1
   battleVisuals: {fileID: 11400000, guid: b3ef956aa01a6e64f968b928020465bb, type: 2}
   battleApproachSpeed: 5
+  battleJumpMinDistance: 5
+  battleJumpSpeed: 10
+  battleJumpHeight: 0.8
   walkSpeed: 9
   runSpeed: 7
   characterRadius: 0.25

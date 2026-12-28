@@ -46,6 +46,15 @@ internal static class CharacterBodyCollisions
         }
     }
 
+    // Al reactivar los colliders tras un salto, recupera las exclusiones entre personajes.
+    public static void RestoreIgnoredPairs(BaseCharacter character)
+    {
+        foreach (var pair in Pairs)
+            if ((pair.First == character || pair.Second == character) &&
+                pair.A != null && pair.B != null && pair.A.isActiveAndEnabled && pair.B.isActiveAndEnabled)
+                Physics2D.IgnoreCollision(pair.A, pair.B, true);
+    }
+
     private static List<Collider2D> Bodies(BaseCharacter character)
     {
         var bodies = new List<Collider2D>();

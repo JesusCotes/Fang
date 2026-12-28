@@ -26,6 +26,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c1d46ea48f4d1874ba648f3e11d87fe5, type: 2}
   startingItems: []
   battleVisuals: {fileID: 11400000, guid: 13b47677e6ba6e5479598434060d73eb, type: 2}
+  battleApproachSpeed: 5
   walkSpeed: 3
   runSpeed: 5
   characterRadius: 0.1
