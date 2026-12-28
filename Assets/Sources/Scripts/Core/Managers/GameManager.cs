@@ -28,7 +28,7 @@ public class GameManager : Singleton<GameManager>
 
     private void Start()
     {
-        ChangeState(GameState.Exploration);
+        ChangeState(SaveService.IsLoading ? GameState.Menu : GameState.Exploration);
     }
 
     public void ChangeState(GameState newState) => ChangeState(newState, true);
@@ -57,7 +57,7 @@ public class GameManager : Singleton<GameManager>
     // Método puente para iniciar el combate desde el EnemyAI
     public void EnterBattle(BaseCharacter enemy) // Ahora acepta BaseCharacter
     {
-        if (currentState != GameState.Exploration || BattleManager.Instance == null ||
+        if (SaveService.IsLoading || currentState != GameState.Exploration || BattleManager.Instance == null ||
             !BattleManager.Instance.CanStartBattle(enemy)) return;
         
         ChangeState(GameState.Battle);

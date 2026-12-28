@@ -132,6 +132,13 @@ public class PlayerMovementController : MonoBehaviour
     // aplica la velocidad final al Rigidbody2D, y delega a TickRoll() mientras el Roll está en curso.
     public void Tick()
     {
+        if (SaveService.IsLoading || GameManager.Instance != null && (GameManager.Instance.currentState == GameState.Dialogue ||
+            GameManager.Instance.currentState == GameState.Menu))
+        {
+            rb.linearVelocity = Vector2.zero;
+            characterAnimator.UpdateAnimations(Vector2.zero);
+            return;
+        }
         if (inputLocked || transitionLocked)
         {
             rb.linearVelocity = Vector2.zero;

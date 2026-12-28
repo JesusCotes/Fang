@@ -4043,6 +4043,1106 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_172
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e7f65cf145796144991bdd18262a284
+      internalID: 1527223245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_173
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 715741d212500f54c9ae7cf64f7b35a6
+      internalID: 1660177906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_174
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78de581546c76b844aa7de5efab51dc5
+      internalID: 725618436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_175
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8ca51fb9fda6af40ac37cc214a50d0c
+      internalID: -1598253461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_176
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9dd4860946f6838448ed6751efadc824
+      internalID: 2127948843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_177
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea9f222db0888bd4e9c5a6fab56b4af8
+      internalID: 1474917920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_178
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3536138b51f2e2419b75b4397d2c589
+      internalID: 1672968056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_179
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69c8e83a65e62284ea0c00eaef621812
+      internalID: -51551952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_180
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2fb165c1c69a6c4895a65b18ac83f54
+      internalID: -645241541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_181
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df73316d6205bba45854dd03e09b7262
+      internalID: 1916089840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_182
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2db5b012d06f68e478faf9e83e17656d
+      internalID: 54417071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_183
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09fb1646ab5db014b9d8cef948a70b25
+      internalID: -821372639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_184
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f820772bc9c50304aa0085c9be1c8d0d
+      internalID: 1776393678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_185
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d9f74837999c514095bb200a166fd2a
+      internalID: 1412297357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_186
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc02a2efa45ec5948b523a9e7150b9b9
+      internalID: 371941310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_187
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c9b96b2b3feca34e8366ea23794d27d
+      internalID: -1578117211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_188
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 779dc727a2d1fe347ae090ae95c6b8ec
+      internalID: -934258981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_189
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1eb3b3f5bb1b9cd4aa57b2bb0667683c
+      internalID: 2067960324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_190
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0ef0987d2cf95647adb971f3f9f8303
+      internalID: -559759100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_191
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45bd4fdc42d9d8741b28b6bd8c219f91
+      internalID: 936944981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_192
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9266f124bc9a2384c83eb49aeca9fb6c
+      internalID: -1447740916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_193
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cb77da4132e28d4f966ca861602f302
+      internalID: 165682518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_194
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d85654d2a3660945878e46a08c8cd9b
+      internalID: -122341974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_195
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: edd117df4afa22a42b30c4d62624e603
+      internalID: -1226501302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_196
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8928c57b59c14df489f29b2c59a68c1b
+      internalID: -926010360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_197
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5961b10c00be47e44baa297c8c94a0a4
+      internalID: 306410141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_198
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8579ca6a060b6ad46b81c0d678fe603a
+      internalID: 1639403441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_199
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 217eee93cae110e4cb434a22ab27a234
+      internalID: -1819238608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_200
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02fbb7ea01f29e2488fc5577b3256db0
+      internalID: 1234196515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_201
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca1b364052814374d814f0dc712181ec
+      internalID: -367095489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_202
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1f59a6db721312418d04b9a5103c1a4
+      internalID: -875521225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_203
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 812
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dec2cd7876f70b84889f60c8095ab14d
+      internalID: 1577186454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_204
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b127aaa7c0dc1c84b82a95fe6e8df98a
+      internalID: 1733361258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_205
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8822cb3891833164ea5a9b7424e1948b
+      internalID: 408237877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_206
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5abeccffd1e86d848aa759143c38e4e7
+      internalID: 317326551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_207
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff8e38f06980eeb4fa43bc9ee0bb6bdb
+      internalID: 360227128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_208
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34cdac49d1accb146bf97be39ddb7be2
+      internalID: -327480083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_209
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10c8dd01bed16434695be5ff1dc847a2
+      internalID: -1671348087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_210
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a51472240497a9449dd93fba0bfda7e
+      internalID: 1515072226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_211
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd1e10a92d62786499ff2de7d25bd7bf
+      internalID: 1237889821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_212
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c78ad5c3f98b85f4f827e3bb38eade10
+      internalID: 1013739739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_213
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e15e0f5228847324d95eabb8afd08b9c
+      internalID: -1625081873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_214
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48bc8b8526566df4393ae700d52a6816
+      internalID: 1420444468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_215
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00199bcfdd0c78743a7aa3fe8b595cf6
+      internalID: -1850448406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_216
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea5d2ed44b0c35440805e857fa43cd70
+      internalID: -638872931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_217
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce9113e9bfc01554397ce435a11168ee
+      internalID: 1132948402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_218
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03eb7a6475359584bb128dcd5281e978
+      internalID: 478215141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_219
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c904b4f0afb0b5429f35c87d9881b05
+      internalID: 79514813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_220
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: deffd9e32d0add546bf4f79d92f97660
+      internalID: -1772809924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: link-minishcap-spritesheet_221
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 780
+        width: 32
+        height: 32
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83094d350a7d0694bb3682da46523903
+      internalID: 647996835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -4141,12 +5241,62 @@ TextureImporter:
       link-minishcap-spritesheet_17: 1905461589
       link-minishcap-spritesheet_170: 958909197
       link-minishcap-spritesheet_171: -705086906
+      link-minishcap-spritesheet_172: 1527223245
+      link-minishcap-spritesheet_173: 1660177906
+      link-minishcap-spritesheet_174: 725618436
+      link-minishcap-spritesheet_175: -1598253461
+      link-minishcap-spritesheet_176: 2127948843
+      link-minishcap-spritesheet_177: 1474917920
+      link-minishcap-spritesheet_178: 1672968056
+      link-minishcap-spritesheet_179: -51551952
       link-minishcap-spritesheet_18: 697734708
+      link-minishcap-spritesheet_180: -645241541
+      link-minishcap-spritesheet_181: 1916089840
+      link-minishcap-spritesheet_182: 54417071
+      link-minishcap-spritesheet_183: -821372639
+      link-minishcap-spritesheet_184: 1776393678
+      link-minishcap-spritesheet_185: 1412297357
+      link-minishcap-spritesheet_186: 371941310
+      link-minishcap-spritesheet_187: -1578117211
+      link-minishcap-spritesheet_188: -934258981
+      link-minishcap-spritesheet_189: 2067960324
       link-minishcap-spritesheet_19: -224469944
+      link-minishcap-spritesheet_190: -559759100
+      link-minishcap-spritesheet_191: 936944981
+      link-minishcap-spritesheet_192: -1447740916
+      link-minishcap-spritesheet_193: 165682518
+      link-minishcap-spritesheet_194: -122341974
+      link-minishcap-spritesheet_195: -1226501302
+      link-minishcap-spritesheet_196: -926010360
+      link-minishcap-spritesheet_197: 306410141
+      link-minishcap-spritesheet_198: 1639403441
+      link-minishcap-spritesheet_199: -1819238608
       link-minishcap-spritesheet_2: 243178034
       link-minishcap-spritesheet_20: 917330074
+      link-minishcap-spritesheet_200: 1234196515
+      link-minishcap-spritesheet_201: -367095489
+      link-minishcap-spritesheet_202: -875521225
+      link-minishcap-spritesheet_203: 1577186454
+      link-minishcap-spritesheet_204: 1733361258
+      link-minishcap-spritesheet_205: 408237877
+      link-minishcap-spritesheet_206: 317326551
+      link-minishcap-spritesheet_207: 360227128
+      link-minishcap-spritesheet_208: -327480083
+      link-minishcap-spritesheet_209: -1671348087
       link-minishcap-spritesheet_21: 2056701147
+      link-minishcap-spritesheet_210: 1515072226
+      link-minishcap-spritesheet_211: 1237889821
+      link-minishcap-spritesheet_212: 1013739739
+      link-minishcap-spritesheet_213: -1625081873
+      link-minishcap-spritesheet_214: 1420444468
+      link-minishcap-spritesheet_215: -1850448406
+      link-minishcap-spritesheet_216: -638872931
+      link-minishcap-spritesheet_217: 1132948402
+      link-minishcap-spritesheet_218: 478215141
+      link-minishcap-spritesheet_219: 79514813
       link-minishcap-spritesheet_22: -241512361
+      link-minishcap-spritesheet_220: -1772809924
+      link-minishcap-spritesheet_221: 647996835
       link-minishcap-spritesheet_23: 1758266369
       link-minishcap-spritesheet_24: 28275569
       link-minishcap-spritesheet_25: 102985015

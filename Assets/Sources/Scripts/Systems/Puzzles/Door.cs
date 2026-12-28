@@ -6,6 +6,8 @@ using UnityEngine;
 public class Door : MonoBehaviour
 {
     [Header("Señal")]
+    [Tooltip("La apertura se controla con una llave mediante KeyDoorInteractable.")]
+    [SerializeField] private bool keyControlled;
     [Tooltip("Canal del puzle que escucha esta puerta.")]
     [PuzzleSignalId]
     [SerializeField] private string signalId = "puerta";
@@ -27,6 +29,7 @@ public class Door : MonoBehaviour
     private bool pendingClose;
 
     public bool IsOpen => isOpen;
+    public bool CanUnlockWithKey => keyControlled && !isOpen;
 
     private void Awake()
     {
@@ -38,15 +41,31 @@ public class Door : MonoBehaviour
 
     private void OnEnable()
     {
+        SaveService.TraceSceneStep("Door.OnEnable begin " + name);
+        if (keyControlled) return;
+        if (openOnce && WorldSaveState.DoorLatched(this)) ApplySignal(true, true);
         PuzzleSignalBus.Subscribe(signalId, OnSignalChanged);
 
         // Si la placa ya estaba pulsada antes de que esta puerta existiera, arranca abierta.
         ApplySignal(PuzzleSignalBus.GetSignal(signalId), true);
+        SaveService.TraceSceneStep("Door.OnEnable end " + name);
     }
 
     private void OnDisable()
     {
+        if (keyControlled) return;
         PuzzleSignalBus.Unsubscribe(signalId, OnSignalChanged);
+    }
+
+    public void UnlockWithKey()
+    {
+        if (keyControlled && !isOpen) ApplySignal(true, false);
+    }
+
+    public void RestoreWorldState()
+    {
+        if (!keyControlled && openOnce && WorldSaveState.DoorLatched(this))
+            ApplySignal(true, true);
     }
 
     private void OnSignalChanged(bool value)
@@ -66,10 +85,15 @@ public class Door : MonoBehaviour
         }
 
         isOpen = open;
+        if (open && openOnce && !keyControlled) WorldSaveState.LatchDoor(this);
 
         if (blockingCollider != null) blockingCollider.enabled = !open;
 
-        if (instant) progress = open ? 1f : 0f;
+        if (instant)
+        {
+            progress = open ? 1f : 0f;
+            visual.localPosition = closedPosition + (Vector3)(openOffset * progress);
+        }
     }
 
     private void Update()

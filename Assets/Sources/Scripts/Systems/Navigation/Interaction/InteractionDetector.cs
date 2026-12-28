@@ -56,6 +56,14 @@ public class InteractionDetector : MonoBehaviour
     private void Update()
     {
         if (character == null || character.CurrentType != CharacterType.Player) return;
+        if (Time.frameCount == DialogueRunner.ClosedFrame) return;
+
+        if (SaveService.IsLoading || GameManager.Instance != null && GameManager.Instance.currentState != GameState.Exploration)
+        {
+            if (current != null) ClearTarget();
+            TickLock();
+            return;
+        }
 
         if (character.characterState == CharacterState.Battle)
         {

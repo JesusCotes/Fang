@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21ef3e22f0e11a143ad7096c8755a1c3, type: 3}
+  m_Name: RutaCorredorPrueba
+  m_EditorClassIdentifier: Assembly-CSharp::QuestDefinition
+  questId: ruta_corredor_prueba
+  displayName: Ruta del corredor (prueba)
+  description: Activa la placa, derrota a Magus y alcanza la zona marcada para recibir
+    una insignia.
+  objectives:
+  - type: 4
+    targetId: placa_corredor
+    description: "Activa la placa de presi\xF3n."
+    required: 1
+  - type: 3
+    targetId: Entrance/Magus
+    description: Derrota a Magus.
+    required: 1
+  - type: 5
+    targetId: meta_corredor
+    description: Llega a la zona marcada.
+    required: 1
+  itemRewards:
+  - item: {fileID: 11400000, guid: c00d32cda5c2d8c4c95814ff36df348b, type: 2}
+    amount: 1
+  completionFlags:
+  - ruta_corredor_prueba_completa

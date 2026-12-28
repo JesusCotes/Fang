@@ -131,7 +131,7 @@ public class PartyFollower : MonoBehaviour
 
     private void Update()
     {
-        if (character == null || party == null || character.characterState != CharacterState.Exploration) return;
+        if (SaveService.IsLoading || character == null || party == null || character.characterState != CharacterState.Exploration) return;
         var player = BaseCharacter.PlayerInstance;
         var agent = character.agent;
         if (agent == null || !agent.isActiveAndEnabled) return;

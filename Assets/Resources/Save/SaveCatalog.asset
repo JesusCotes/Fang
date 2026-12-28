@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9c64a3d928e68941a7ebe62a1c3074f, type: 3}
+  m_Name: SaveCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::SaveCatalog
+  entries:
+  - id: 4b4b734b0089b6a4596f4a702f68bc86
+    asset: {fileID: 11400000, guid: 4b4b734b0089b6a4596f4a702f68bc86, type: 2}
+  - id: 91aeb64bddfc5cc4b9f23821519fb5c0
+    asset: {fileID: 11400000, guid: 91aeb64bddfc5cc4b9f23821519fb5c0, type: 2}
+  - id: a6a11a34002814649944a113cfd442c4
+    asset: {fileID: 11400000, guid: a6a11a34002814649944a113cfd442c4, type: 2}
+  - id: a69deca0e448c7b48afa4980b90f0b2b
+    asset: {fileID: 11400000, guid: a69deca0e448c7b48afa4980b90f0b2b, type: 2}
+  - id: fbc1209a05600b4489dfab94ed1eca6f
+    asset: {fileID: 11400000, guid: fbc1209a05600b4489dfab94ed1eca6f, type: 2}
+  - id: fabf027f04a60254aa132b6b3b11e81c
+    asset: {fileID: 11400000, guid: fabf027f04a60254aa132b6b3b11e81c, type: 2}
+  - id: b250565115eb4e74aa21916cc2da0b6e
+    asset: {fileID: 11400000, guid: b250565115eb4e74aa21916cc2da0b6e, type: 2}
+  - id: 204efb9299e1d264ebee3d72d2b08d59
+    asset: {fileID: 11400000, guid: 204efb9299e1d264ebee3d72d2b08d59, type: 2}
+  - id: c00d32cda5c2d8c4c95814ff36df348b
+    asset: {fileID: 11400000, guid: c00d32cda5c2d8c4c95814ff36df348b, type: 2}
+  - id: e064390d20beba24d9b0195b0715dec6
+    asset: {fileID: 11400000, guid: e064390d20beba24d9b0195b0715dec6, type: 2}
+  - id: 211472f4bffb3f24ab13d99bff2cf430
+    asset: {fileID: 7405329125688189784, guid: 211472f4bffb3f24ab13d99bff2cf430, type: 3}
+  - id: c2d7165b434d23d45b0cab821d7f2e15
+    asset: {fileID: 1015881017991440334, guid: c2d7165b434d23d45b0cab821d7f2e15, type: 3}
+  - id: 0611b960c427b1949b3e7b7a023cc0e2
+    asset: {fileID: 7405329125688189784, guid: 0611b960c427b1949b3e7b7a023cc0e2, type: 3}

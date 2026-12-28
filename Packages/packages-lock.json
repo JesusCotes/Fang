@@ -24,6 +24,13 @@
       "dependencies": {},
       "hash": "53de7d5c64d880781d5df5162f584eff1888368e"
     },
+    "com.inkle.ink-unity-integration": {
+      "version": "https://github.com/inkle/ink-unity-integration.git#upm",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "73cc147969899710843f473fdb06cea0e4d50fed"
+    },
     "com.ramenvr.aura-unity": {
       "version": "https://github.com/ramenvr/AuraForUnityPlugin.git",
       "depth": 0,

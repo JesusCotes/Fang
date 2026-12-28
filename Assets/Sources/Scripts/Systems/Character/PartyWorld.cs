@@ -55,6 +55,15 @@ public class PartyWorld : MonoBehaviour
         foreach (var pair in characters)
             if (pair.Value != null) pair.Key.SaveResources(pair.Value);
     }
+    public void ResetForLoad()
+    {
+        var old = new List<BaseCharacter>(characters.Values);
+        characters.Clear();
+        trail.Clear();
+        foreach (var character in old) if (character != null) Destroy(character.gameObject);
+        nextSync = 0;
+        wasInBattle = false;
+    }
 
     public void SaveCharacterResources(BaseCharacter character)
     {
@@ -135,6 +144,7 @@ public class PartyWorld : MonoBehaviour
 
     private void Update()
     {
+        if (SaveService.IsLoading) return;
         var player = BaseCharacter.PlayerInstance;
         if (player == null || player.characterData == null || Time.frameCount < readyFrame) return;
         if (player.characterState != CharacterState.Exploration)

@@ -1,0 +1,32 @@
+2026-12-28T00:27:49.1970978Z frame=15704 load: validate
+2026-12-28T00:27:49.1970978Z frame=15704 load: validation completed
+2026-12-28T00:27:49.2045094Z frame=15705 before battle cleanup
+2026-12-28T00:27:49.2045094Z frame=15705 after battle cleanup
+2026-12-28T00:27:49.2055139Z frame=15705 before fade
+2026-12-28T00:27:49.2065141Z frame=15705 after fade
+2026-12-28T00:27:49.2070177Z frame=15705 after party cleanup
+2026-12-28T00:27:49.2070177Z frame=15705 after roster restore
+2026-12-28T00:27:49.2070177Z frame=15705 after session restore
+2026-12-28T00:27:49.2143037Z frame=15706 before scene load
+2026-12-28T00:27:49.2153042Z frame=15706 scene load returned
+2026-12-28T00:27:49.2158077Z frame=15706 waiting progress=0,000 allowSceneActivation=True
+2026-12-28T00:27:49.2326311Z frame=15707 waiting progress=0,900 allowSceneActivation=True
+2026-12-28T00:27:49.2521736Z frame=15708 event sceneUnloaded Assets/Scenes/Entrance.unity
+2026-12-28T00:27:49.2617338Z frame=15708 EnemyCombatTrigger.Awake begin Magus
+2026-12-28T00:27:49.2617338Z frame=15708 EnemyCombatTrigger.Awake end Magus
+2026-12-28T00:27:49.2632372Z frame=15708 PlayerSpawnPoint.Awake PlayerSpawn
+2026-12-28T00:27:49.2632372Z frame=15708 EnemyCombatTrigger.Awake begin Link
+2026-12-28T00:27:49.2632372Z frame=15708 EnemyCombatTrigger.Awake end Link
+2026-12-28T00:27:49.2643081Z frame=15708 BaseCharacter.Awake begin Link
+2026-12-28T00:27:49.2643081Z frame=15708 BaseCharacter.Awake end Link
+2026-12-28T00:27:49.6481511Z frame=15708 PushableObject.Awake begin Caja
+2026-12-28T00:27:49.6486631Z frame=15708 PushableObject.Awake end Caja
+2026-12-28T00:27:49.6486631Z frame=15708 Door.OnEnable begin Puerta_Principal
+2026-12-28T00:27:49.6496734Z frame=15708 Door.OnEnable end Puerta_Principal
+2026-12-28T00:27:49.6496734Z frame=15708 event sceneLoaded Assets/Scenes/Entrance.unity mode=Single
+2026-12-28T00:27:49.6506794Z frame=15708 event operation.completed isDone=True
+2026-12-28T00:27:49.6516831Z frame=15708 BaseCharacter.Start begin Link
+2026-12-28T00:27:49.6526847Z frame=15708 scene loaded
+2026-12-28T00:27:49.7344793Z frame=15710 before player restore
+2026-12-28T00:27:49.7354831Z frame=15710 after player and party restore
+2026-12-28T00:27:50.6833241Z frame=15767 completed

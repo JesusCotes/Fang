@@ -33,6 +33,7 @@ public class BaseCharacter : MonoBehaviour
 
     protected virtual void Awake()
     {
+        SaveService.TraceSceneStep("BaseCharacter.Awake begin " + name);
         if (rb == null) rb = GetComponent<Rigidbody2D>();
         if (anim == null) anim = GetComponent<Animator>();
         if (agent == null) agent = GetComponent<NavMeshAgent>();
@@ -46,10 +47,12 @@ public class BaseCharacter : MonoBehaviour
             agent.updateRotation = false;
             agent.updateUpAxis = false;
         }
+        SaveService.TraceSceneStep("BaseCharacter.Awake end " + name);
     }
 
     protected virtual void Start()
     {
+        SaveService.TraceSceneStep("BaseCharacter.Start begin " + name);
         if (initializedForBattle) return;
         if (characterData != null && characterData.characterType == CharacterType.Player &&
             PlayerInstance != null && PlayerInstance != this)
@@ -58,6 +61,7 @@ public class BaseCharacter : MonoBehaviour
             return;
         }
         if (characterData != null) InitCharacter();
+        SaveService.TraceSceneStep("BaseCharacter.Start end " + name);
     }
 
     // Inicializa una sola vez al compañero que acompañará al jugador.

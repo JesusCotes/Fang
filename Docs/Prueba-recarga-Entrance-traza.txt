@@ -1,0 +1,30 @@
+2026-12-28T00:18:19.2214923Z frame=5228 load: validate
+2026-12-28T00:18:19.2214923Z frame=5228 load: validation completed
+2026-12-28T00:18:19.2278097Z frame=5229 before battle cleanup
+2026-12-28T00:18:19.2313154Z frame=5229 after battle cleanup
+2026-12-28T00:18:19.2318186Z frame=5229 before fade
+2026-12-28T00:18:19.2323205Z frame=5229 after fade
+2026-12-28T00:18:19.2338265Z frame=5229 after party cleanup
+2026-12-28T00:18:19.2338265Z frame=5229 after roster restore
+2026-12-28T00:18:19.2343382Z frame=5229 after session restore
+2026-12-28T00:18:19.2434434Z frame=5230 before scene load
+2026-12-28T00:18:19.2439582Z frame=5230 scene load returned
+2026-12-28T00:18:19.2439582Z frame=5230 waiting progress=0,000 allowSceneActivation=True
+2026-12-28T00:18:19.2616165Z frame=5231 waiting progress=0,900 allowSceneActivation=True
+2026-12-28T00:18:19.2767990Z frame=5232 event sceneUnloaded Assets/Scenes/Entrance.unity
+2026-12-28T00:18:19.2858586Z frame=5232 EnemyCombatTrigger.Awake begin Magus
+2026-12-28T00:18:19.2858586Z frame=5232 EnemyCombatTrigger.Awake end Magus
+2026-12-28T00:18:19.2870526Z frame=5232 BaseCharacter.Awake begin Magus
+2026-12-28T00:18:19.2870526Z frame=5232 BaseCharacter.Awake end Magus
+2026-12-28T00:18:19.2870526Z frame=5232 PlayerSpawnPoint.Awake PlayerSpawn
+2026-12-28T00:18:19.2881282Z frame=5232 EnemyCombatTrigger.Awake begin Link
+2026-12-28T00:18:19.2881282Z frame=5232 EnemyCombatTrigger.Awake end Link
+2026-12-28T00:18:19.2881282Z frame=5232 BaseCharacter.Awake begin Link
+2026-12-28T00:18:19.2896323Z frame=5232 BaseCharacter.Awake end Link
+2026-12-28T00:18:19.6669871Z frame=5232 event sceneLoaded Assets/Scenes/Entrance.unity mode=Single
+2026-12-28T00:18:19.6679876Z frame=5232 event operation.completed isDone=True
+2026-12-28T00:18:19.6684915Z frame=5232 BaseCharacter.Start begin Link
+2026-12-28T00:18:19.6696755Z frame=5232 scene loaded
+2026-12-28T00:18:19.7433973Z frame=5234 before player restore
+2026-12-28T00:18:19.7444007Z frame=5234 after player and party restore
+2026-12-28T00:18:20.6885220Z frame=5291 completed

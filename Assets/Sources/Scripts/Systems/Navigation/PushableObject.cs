@@ -26,14 +26,17 @@ public class PushableObject : MonoBehaviour
 
     private void Awake()
     {
+        SaveService.TraceSceneStep("PushableObject.Awake begin " + name);
         rb = GetComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Kinematic;
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
         rb.linearVelocity = Vector2.zero;
+        RestoreWorldState();
 
         blockingFilter = new ContactFilter2D { useTriggers = false };
         blockingFilter.SetLayerMask(blockingLayers);
+        SaveService.TraceSceneStep("PushableObject.Awake end " + name);
     }
 
     // Comprueba con los colliders del propio objeto si puede avanzar 'distance' en 'direction' (se ignora a sí mismo).
@@ -43,4 +46,19 @@ public class PushableObject : MonoBehaviour
     }
 
     public void SetVelocity(Vector2 velocity) => rb.linearVelocity = velocity;
+
+    public void RestoreWorldState()
+    {
+        if (!WorldSaveState.TryBox(this, out var position)) return;
+        if (rb == null) rb = GetComponent<Rigidbody2D>();
+        transform.position = position;
+        rb.position = position;
+        rb.linearVelocity = Vector2.zero;
+    }
+
+    private void OnDisable()
+    {
+        if (Application.isPlaying && !SaveService.IsLoading && gameObject.scene.IsValid())
+            WorldSaveState.RememberBox(this);
+    }
 }

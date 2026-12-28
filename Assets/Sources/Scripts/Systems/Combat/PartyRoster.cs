@@ -40,6 +40,18 @@ public static class PartyRoster
             Health = Mathf.Clamp(health, 0, data.maxHealth);
             Mana = Mathf.Clamp(mana, 0, data.maxMana);
         }
+        internal SaveVitals Capture(SaveCatalog catalog)
+        {
+            string id = catalog.Id(Prefab.gameObject);
+            if (id == null) throw new System.InvalidOperationException("Aliado sin catálogo: " + Prefab.name);
+            return new SaveVitals { characterId = id, health = Health, mana = Mana,
+                items = SaveSerialization.Items(inventory, catalog) };
+        }
+        internal void Restore(SaveVitals data, SaveCatalog catalog)
+        {
+            SetVitals(data.health, data.mana);
+            inventory = SaveSerialization.Items(data.items, catalog);
+        }
     }
 
     private static readonly List<Member> members = new List<Member>();
@@ -51,6 +63,26 @@ public static class PartyRoster
     {
         members.Clear();
         startingGroupInitialized = false;
+    }
+    public static void Capture(SaveGameData data, SaveCatalog catalog)
+    {
+        PartyWorld.Current?.PrepareForSceneChange();
+        foreach (var member in members) data.companions.Add(member.Capture(catalog));
+    }
+    public static void Restore(SaveGameData data, SaveCatalog catalog)
+    {
+        members.Clear();
+        startingGroupInitialized = true;
+        if (data.companions == null) return;
+        foreach (var entry in data.companions)
+        {
+            var go = catalog.Resolve<GameObject>(entry.characterId);
+            var prefab = go != null ? go.GetComponent<BaseCharacter>() : null;
+            if (prefab == null || prefab.characterData == null || members.Count >= MaxCompanions) continue;
+            var member = new Member(prefab);
+            member.Restore(entry, catalog);
+            members.Add(member);
+        }
     }
 
     public static void InitializeStarting(IEnumerable<BaseCharacter> prefabs)

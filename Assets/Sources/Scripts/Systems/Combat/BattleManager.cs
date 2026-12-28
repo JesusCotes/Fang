@@ -724,6 +724,13 @@ public class BattleManager : Singleton<BattleManager>
         StartTurns();
     }
 
+    public void PrepareForSaveLoad()
+    {
+        if (player != null || hud != null) RestoreExploration(false, false);
+    }
+
+    public void LoadLastSave() => SaveService.LoadLast();
+
     private void RestoreExploration(bool victory, bool restoreCamera = true)
     {
         parryActive = parryOpen = false;

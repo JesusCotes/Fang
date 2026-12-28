@@ -1329,6 +1329,85 @@ RectTransform:
     type: 3}
   m_PrefabInstance: {fileID: 3684056234020650876}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &343943959
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1390419814}
+    m_Modifications:
+    - target: {fileID: 3763385806391075361, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+        type: 3}
+      propertyPath: encounterId
+      value: Throne/Magus
+      objectReference: {fileID: 0}
+    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 10.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7405329125688189784, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+        type: 3}
+      propertyPath: m_Name
+      value: Magus
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0611b960c427b1949b3e7b7a023cc0e2, type: 3}
+--- !u!4 &343943960 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+    type: 3}
+  m_PrefabInstance: {fileID: 343943959}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &360513212
 GameObject:
   m_ObjectHideFlags: 0
@@ -2163,6 +2242,21 @@ PrefabInstance:
         type: 3}
       propertyPath: sceneToLoad
       value: Room
+      objectReference: {fileID: 0}
+    - target: {fileID: 5622743154601478593, guid: 94dbe185e61314d4cac0e7e0184a64e9,
+        type: 3}
+      propertyPath: lockedMessage
+      value: Completa la ruta y derrota a Magus antes de entrar.
+      objectReference: {fileID: 0}
+    - target: {fileID: 5622743154601478593, guid: 94dbe185e61314d4cac0e7e0184a64e9,
+        type: 3}
+      propertyPath: requiredQuestId
+      value: ruta_corredor
+      objectReference: {fileID: 0}
+    - target: {fileID: 5622743154601478593, guid: 94dbe185e61314d4cac0e7e0184a64e9,
+        type: 3}
+      propertyPath: requiredQuestStage
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 5622743154601478593, guid: 94dbe185e61314d4cac0e7e0184a64e9,
         type: 3}
@@ -4827,6 +4921,38 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1067044093}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1390419813
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1390419814}
+  m_Layer: 0
+  m_Name: Ruta del corredor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1390419814
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1390419813}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 343943960}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1402078329
 GameObject:
@@ -21369,3 +21495,4 @@ SceneRoots:
   - {fileID: 528603867}
   - {fileID: 2018785855}
   - {fileID: 893577848}
+  - {fileID: 1390419814}

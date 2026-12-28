@@ -8,24 +8,40 @@ public class EnemyCombatTrigger : MonoBehaviour
     [SerializeField, Min(0.1f)] private float encounterRadius = 1.5f;
     [Tooltip("Identificador único del enemigo en el mapa. Vacío permite que reaparezca al cargar la escena.")]
     [SerializeField] private string encounterId;
+    [Tooltip("Identificador de tipo para misiones. Vacío usa Encounter Id.")]
+    [SerializeField] private string questTargetId;
     private static readonly HashSet<string> defeatedEncounters = new HashSet<string>();
+    private string transientQuestOccurrence;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetSession() => defeatedEncounters.Clear();
+    public static List<string> CaptureDefeated() => new List<string>(defeatedEncounters);
+    public static void RestoreDefeated(IEnumerable<string> ids)
+    {
+        defeatedEncounters.Clear();
+        if (ids != null) foreach (var id in ids) defeatedEncounters.Add(id);
+    }
 
     public void MarkDefeated()
     {
         if (!string.IsNullOrEmpty(encounterId)) defeatedEncounters.Add(encounterId);
+        string target = string.IsNullOrWhiteSpace(questTargetId) ? encounterId : questTargetId;
+        if (string.IsNullOrWhiteSpace(encounterId) && transientQuestOccurrence == null)
+            transientQuestOccurrence = System.Guid.NewGuid().ToString("N");
+        string occurrence = string.IsNullOrWhiteSpace(encounterId) ? transientQuestOccurrence : encounterId;
+        QuestJournal.ReportEvent(QuestObjectiveType.Defeat, target, occurrence);
     }
     private BaseCharacter baseCharacter;
     private NPCMovementAI npcMovementAI;
 
     private void Awake()
     {
+        SaveService.TraceSceneStep("EnemyCombatTrigger.Awake begin " + name);
         baseCharacter = GetComponent<BaseCharacter>();
         npcMovementAI = GetComponent<NPCMovementAI>();
         if (!string.IsNullOrEmpty(encounterId) && defeatedEncounters.Contains(encounterId))
             gameObject.SetActive(false);
+        SaveService.TraceSceneStep("EnemyCombatTrigger.Awake end " + name);
     }
 
     private void Start() => RefreshEncounterRange();

@@ -11,6 +11,8 @@ public class PlayerSpawnPoint : MonoBehaviour
 
     private void Awake()
     {
+        SaveService.TraceSceneStep("PlayerSpawnPoint.Awake " + name);
+        if (SaveService.IsLoading) return;
         incomingTransition = SceneManagement.Instance != null && !string.IsNullOrEmpty(SceneManagement.Instance.sceneTransitionName);
         // Usamos una Corrutina para esperar un frame y asegurar que el sistema de 
         // SceneManagement y otros Singletons se hayan inicializado correctamente.

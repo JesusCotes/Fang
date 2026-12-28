@@ -1,0 +1,29 @@
+2026-12-28T00:31:46.0792466Z frame=2878 load: validate
+2026-12-28T00:31:46.0807528Z frame=2878 load: validation completed
+2026-12-28T00:31:46.0859492Z frame=2879 before battle cleanup
+2026-12-28T00:31:46.0869555Z frame=2879 after battle cleanup
+2026-12-28T00:31:46.0869555Z frame=2879 before fade
+2026-12-28T00:31:46.0879607Z frame=2879 after fade
+2026-12-28T00:31:46.0879607Z frame=2879 after party cleanup
+2026-12-28T00:31:46.0879607Z frame=2879 after roster restore
+2026-12-28T00:31:46.0894652Z frame=2879 after session restore
+2026-12-28T00:31:46.0965299Z frame=2880 before scene load
+2026-12-28T00:31:46.0965299Z frame=2880 scene load returned
+2026-12-28T00:31:46.0975367Z frame=2880 waiting progress=0,000 allowSceneActivation=True
+2026-12-28T00:31:46.1135747Z frame=2881 waiting progress=0,900 allowSceneActivation=True
+2026-12-28T00:31:46.1313315Z frame=2882 event sceneUnloaded Assets/Scenes/Entrance.unity
+2026-12-28T00:31:46.1405517Z frame=2882 EnemyCombatTrigger.Awake begin Magus
+2026-12-28T00:31:46.1405517Z frame=2882 EnemyCombatTrigger.Awake end Magus
+2026-12-28T00:31:46.1420557Z frame=2882 PlayerSpawnPoint.Awake PlayerSpawn
+2026-12-28T00:31:46.1420557Z frame=2882 EnemyCombatTrigger.Awake begin Link
+2026-12-28T00:31:46.1430652Z frame=2882 EnemyCombatTrigger.Awake end Link
+2026-12-28T00:31:46.1430652Z frame=2882 BaseCharacter.Awake begin Link
+2026-12-28T00:31:46.1430652Z frame=2882 BaseCharacter.Awake end Link
+2026-12-28T00:31:46.5308980Z frame=2882 event sceneLoaded Assets/Scenes/Entrance.unity mode=Single
+2026-12-28T00:31:46.5308980Z frame=2882 event operation.completed isDone=True
+2026-12-28T00:31:46.5318986Z frame=2882 BaseCharacter.Start begin Link
+2026-12-28T00:31:46.5324025Z frame=2882 scene loaded
+2026-12-28T00:31:46.6130444Z frame=2884 after world restore
+2026-12-28T00:31:46.6130444Z frame=2884 before player restore
+2026-12-28T00:31:46.6145483Z frame=2884 after player and party restore
+2026-12-28T00:31:47.5589607Z frame=2941 completed

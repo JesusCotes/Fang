@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21ef3e22f0e11a143ad7096c8755a1c3, type: 3}
+  m_Name: RutaCorredor
+  m_EditorClassIdentifier: Assembly-CSharp::QuestDefinition
+  questId: ruta_corredor
+  displayName: Ruta del corredor
+  description: Abre la entrada con la llave, resuelve la placa, derrota al eco y
+    a Magus, y llega a la sala.
+  objectives:
+  - type: 0
+    targetId: llave_guardia
+    description: Recoge la llave del guardia en Entrance.
+    required: 1
+  - type: 1
+    targetId: puerta_guardia
+    description: Abre la puerta de la entrada.
+    required: 1
+  - type: 4
+    targetId: placa_corredor
+    description: Empuja la caja sobre la placa del corredor.
+    required: 1
+  - type: 3
+    targetId: Corridors/eco
+    description: Derrota al eco del corredor.
+    required: 1
+    parallelGroup: combates_ruta
+  - type: 3
+    targetId: Throne/Magus
+    description: Derrota a Magus en el trono.
+    required: 1
+    parallelGroup: combates_ruta
+  - type: 5
+    targetId: meta_corredor
+    description: Llega a la marca de la sala.
+    required: 1
+  itemRewards:
+  - item: {fileID: 11400000, guid: c00d32cda5c2d8c4c95814ff36df348b, type: 2}
+    amount: 1
+  completionFlags:
+  - ruta_corredor_completa

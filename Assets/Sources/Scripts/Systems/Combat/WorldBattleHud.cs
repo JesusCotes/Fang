@@ -256,7 +256,10 @@ public class WorldBattleHud : MonoBehaviour
                 }
                 break;
             case Page.Won: ButtonAt("Continuar", 0, -72, manager.ContinueAfterVictory); break;
-            case Page.Lost: ButtonAt("Reintentar", 0, -72, manager.RetryBattle); break;
+            case Page.Lost:
+                if (SaveService.HasSave) ButtonAt("Cargar partida", 0, -72, manager.LoadLastSave);
+                else ButtonAt("Reintentar", 0, -72, manager.RetryBattle);
+                break;
         }
     }
 

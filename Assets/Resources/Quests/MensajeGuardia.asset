@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21ef3e22f0e11a143ad7096c8755a1c3, type: 3}
+  m_Name: MensajeGuardia
+  m_EditorClassIdentifier: Assembly-CSharp::QuestDefinition
+  questId: mensaje_guardia
+  displayName: La puerta del guardia
+  description: "El guardia necesita que abras el paso al corredor. Busca su llave
+    y vuelve a hablar con \xE9l."
+  objectives:
+  - type: 0
+    targetId: llave_guardia
+    description: Encuentra la llave del guardia.
+    required: 1
+  - type: 1
+    targetId: puerta_guardia
+    description: Abre la puerta del corredor con la llave.
+    required: 1
+  - type: 2
+    targetId: guardia
+    description: Regresa con el guardia.
+    required: 1
