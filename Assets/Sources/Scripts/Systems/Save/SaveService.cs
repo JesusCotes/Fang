@@ -182,9 +182,6 @@ public class SaveService : MonoBehaviour
             // Sal de OnGUI o del callback del editor antes de modificar la escena.
             yield return null;
             Time.timeScale = 1;
-            TraceLoad("before battle cleanup");
-            BattleManager.Instance?.PrepareForSaveLoad();
-            TraceLoad("after battle cleanup");
             GameManager.Instance?.ChangeState(GameState.Menu, false);
             TraceLoad("before fade");
             if (UIFade.Instance != null)
@@ -199,6 +196,9 @@ public class SaveService : MonoBehaviour
                 }
             }
             TraceLoad("after fade");
+            TraceLoad("before battle cleanup");
+            BattleManager.Instance?.PrepareForSaveLoad();
+            TraceLoad("after battle cleanup");
             PartyWorld.Current?.ResetForLoad();
             TraceLoad("after party cleanup");
             PartyRoster.Restore(data, catalog);
@@ -265,6 +265,7 @@ public class SaveService : MonoBehaviour
                 }
                 player.characterState = CharacterState.Exploration;
                 SaveSerialization.Apply(player, data.player, catalog);
+                player.ResetDefeatAnimation();
                 Physics2D.SyncTransforms();
                 CameraController.Instance?.SnapToPlayer(delta);
                 CameraController.Instance?.SetPlayerCameraFollow();

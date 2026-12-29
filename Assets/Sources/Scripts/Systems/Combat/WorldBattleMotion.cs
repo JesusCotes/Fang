@@ -78,18 +78,20 @@ public class WorldBattleMotion : MonoBehaviour
             attacker.FaceBattleTarget(facing);
         }
 
+        // Deja que se lea la posición antes de iniciar la acción.
+        if (traveled.Count > 1) yield return new WaitForSeconds(.18f);
         if (castEffect.HasValue) ShowCast(attacker, castEffect.Value);
         var profile = attacker.characterData.battleVisuals;
-        float recovery = attacker == target ? 0f : traveled.Count > 1 ? .16f : .42f;
+        float recovery = attacker == target ? .15f : traveled.Count > 1 ? .32f : .42f;
         usingActorAnimator = attacker.PlayActionAnimation(casting, facing, windupSeconds + recovery);
         if (!usingActorAnimator)
         {
             sampler = new BattleSpriteSampler(profile != null ? profile.ActionClip(casting, facing) : null);
             BeginProxy();
         }
-        yield return AnimateProgress(windupSeconds, 0f, .35f, windupProgress);
+        yield return AnimateProgress(windupSeconds, 0f, .6f, windupProgress);
         impact();
-        if (recovery > 0f) yield return AnimateProgress(recovery, .35f, 1f);
+        if (recovery > 0f) yield return AnimateProgress(recovery, .6f, 1f);
         if (usingActorAnimator) attacker.StopActionAnimation();
         usingActorAnimator = false;
         EndProxy();
@@ -348,7 +350,7 @@ public class WorldBattleMotion : MonoBehaviour
         if (target == null) return;
         var go = new GameObject("Battle feedback");
         go.transform.SetParent(transform, false);
-        go.AddComponent<BattleImpactVisual>().Initialize(target, effect, amount, defeated, facing, reaction, false, periodic);
+        go.AddComponent<BattleImpactVisual>().Initialize(target, effect, amount, defeated, facing, reaction, false, periodic, null, GetComponent<BattleManager>()?.ImpactSettings);
     }
 
     public void ShowCast(BaseCharacter caster, BattleEffect effect, Vector3? visualPosition = null)
@@ -356,7 +358,7 @@ public class WorldBattleMotion : MonoBehaviour
         if (caster == null) return;
         var go = new GameObject("Battle cast");
         go.transform.SetParent(transform, false);
-        go.AddComponent<BattleImpactVisual>().Initialize(caster, effect, 0, false, Vector2.down, false, true, false, visualPosition);
+        go.AddComponent<BattleImpactVisual>().Initialize(caster, effect, 0, false, Vector2.down, false, true, false, visualPosition, GetComponent<BattleManager>()?.ImpactSettings);
     }
 
     public void StopPresentation()

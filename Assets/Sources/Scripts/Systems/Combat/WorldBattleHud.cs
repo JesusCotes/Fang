@@ -258,7 +258,11 @@ public class WorldBattleHud : MonoBehaviour
             case Page.Won: ButtonAt("Continuar", 0, -72, manager.ContinueAfterVictory); break;
             case Page.Lost:
                 if (SaveService.HasSave) ButtonAt("Cargar partida", 0, -72, manager.LoadLastSave);
-                else ButtonAt("Reintentar", 0, -72, manager.RetryBattle);
+                else
+                {
+                    status.text = "DERROTA · No hay una partida guardada";
+                    ButtonAt("Salir del juego", 0, -72, manager.ExitAfterDefeat);
+                }
                 break;
         }
     }
@@ -367,6 +371,11 @@ public class WorldBattleHud : MonoBehaviour
         foreach (var card in actorCards)
         {
             if (card.Character == null || !card.Character.gameObject.activeInHierarchy)
+            {
+                SetCardVisible(card, false);
+                continue;
+            }
+            if (manager != null && manager.ActionVisualActor == card.Character)
             {
                 SetCardVisible(card, false);
                 continue;

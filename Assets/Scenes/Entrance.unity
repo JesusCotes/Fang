@@ -1825,6 +1825,16 @@ MonoBehaviour:
   battleSpacing: 5
   positioningResult: 
   showEnemyCombatantUI: 0
+  impactSettings:
+    flashMaterial: {fileID: 2100000, guid: 62cfd85745f780c42ab5b552f583d1bf, type: 2}
+    damageTint: {r: 1, g: 0.13, b: 0.08, a: 1}
+    sparkColor: {r: 1, g: 0.19, b: 0.12, a: 1}
+    flashColor: {r: 1, g: 0.94, b: 0.75, a: 1}
+    damageNumberColor: {r: 1, g: 0.82, b: 0.65, a: 1}
+    duration: 0.58
+    tintDuration: 0.5
+    tintIntensity: 0.16
+    flashWhiteness: 0.06
   atbFillSeconds: 4
   atbReferenceSpeed: 3
   waitWhileSelecting: 0

@@ -17,7 +17,11 @@ public class BattleManager : Singleton<BattleManager>
     [SerializeField] private string positioningResult;
     [Header("Interfaz de combate")]
     [SerializeField] private bool showEnemyCombatantUI;
+    [Header("Impacto de combate")]
+    [SerializeField] private BattleImpactSettings impactSettings = new BattleImpactSettings();
+    public BattleImpactSettings ImpactSettings => impactSettings;
     public bool ShowEnemyCombatantUI => showEnemyCombatantUI;
+    public BaseCharacter ActionVisualActor { get; private set; }
     [Header("Active Time Battle")]
     [SerializeField, Min(.1f)] private float atbFillSeconds = 4f;
     [SerializeField, Min(1f)] private float atbReferenceSpeed = 3f;
@@ -62,6 +66,7 @@ public class BattleManager : Singleton<BattleManager>
     }
     private void OnDisable()
     {
+        ActionVisualActor = null;
         parryActive = parryOpen = false;
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
         SceneManager.sceneLoaded -= OnSceneLoaded;
@@ -342,6 +347,7 @@ public class BattleManager : Singleton<BattleManager>
             {
                 pair.Value.currentHealth = pair.Key.CurrentHealth;
                 pair.Value.currentMana = pair.Key.CurrentMana;
+                if (pair.Key.IsDefeated) pair.Value.PlayDefeatAnimation();
             }
     }
 
@@ -673,13 +679,18 @@ public class BattleManager : Singleton<BattleManager>
         };
         LayerMask obstacles = obstacleLayer | attacker.characterData.obstacleLayer | target.characterData.obstacleLayer;
         float windup = Mathf.Max(.25f, parryWindupSeconds);
+        ActionVisualActor = attacker;
+        try
+        {
         yield return motion.Play(attacker, target, obstacles, actionAbility != null || actionItem != null, impact,
-            canParry ? windup : .22f, canParry ? (System.Action<float>)(progress =>
+            canParry ? windup : .55f, canParry ? (System.Action<float>)(progress =>
             {
                 parryOpen = progress >= 1 - Mathf.Clamp(parryWindowSeconds / windup, .01f, 1);
                 if (!parryAttempted) hud?.SetParryCue(parryOpen ? 2 : 1);
             }) : null, actionAbility == null && actionItem == null || actionAbility != null && actionAbility.range == BattleActionRange.Melee,
             actionAbility != null || actionItem != null ? (BattleEffect?)sequence.CurrentEffect : null);
+        }
+        finally { ActionVisualActor = null; }
         if (!motion.LastApproachSucceeded)
         {
             if (actionAbility != null) sequence.CurrentActor.RestoreMana(actionAbility.manaCost);
@@ -717,29 +728,29 @@ public class BattleManager : Singleton<BattleManager>
     {
         if (state == BattleState.Won) RestoreExploration(true);
     }
-    public void RetryBattle()
+    public void ExitAfterDefeat()
     {
-        if (state != BattleState.Lost || player == null) return;
-        foreach (var pair in entryVitals)
-            if (pair.Key != null)
-            {
-                pair.Key.currentHealth = pair.Value.x;
-                pair.Key.currentMana = pair.Value.y;
-                if (pair.Key != player) pair.Key.gameObject.SetActive(true);
-            }
-        if (entryItems != null) player.BattleInventory?.Restore(entryItems);
-        StartTurns();
+        if (state != BattleState.Lost) return;
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     public void PrepareForSaveLoad()
     {
-        if (player != null || hud != null) RestoreExploration(false, false);
+        if (player != null || hud != null) RestoreExploration(false, false, true);
     }
 
     public void LoadLastSave() => SaveService.LoadLast();
 
-    private void RestoreExploration(bool victory, bool restoreCamera = true)
+    private void RestoreExploration(bool victory, bool restoreCamera = true, bool preserveDefeat = false)
     {
+        ActionVisualActor = null;
+        if (!preserveDefeat)
+            foreach (var character in actors.Values)
+                if (character != null) character.ResetDefeatAnimation();
         parryActive = parryOpen = false;
         hud?.SetParryCue(0);
         if (routine != null) StopCoroutine(routine);

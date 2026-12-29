@@ -27,6 +27,8 @@ public class CharacterAnimator : MonoBehaviour
     private bool actionActive;
     private bool supportsActions;
     private bool supportsJump;
+    private AnimatorCullingMode defeatPreviousCulling;
+    public bool DefeatActive { get; private set; }
 
     private void Awake()
     {
@@ -66,7 +68,7 @@ public class CharacterAnimator : MonoBehaviour
 
     public void UpdateAnimations(Vector2 velocity = default)
     {
-        if (anim == null) return;
+        if (anim == null || DefeatActive) return;
         RefreshControllerParameters();
 
         bool isMoving = velocity.sqrMagnitude > 0.01f;
@@ -95,7 +97,7 @@ public class CharacterAnimator : MonoBehaviour
     // Durante la marcha se usa UpdateAnimations para conservar las transiciones.
     public void FaceBattleDirection(Vector2 direction)
     {
-        if (direction.sqrMagnitude <= 0.001f) return;
+        if (DefeatActive || direction.sqrMagnitude <= 0.001f) return;
         UpdateAnimations(Vector2.zero);
         SetFacingDirection(direction);
         if (anim == null || supportsDirectionalBlendTrees || anim.layerCount == 0) return;
@@ -120,7 +122,7 @@ public class CharacterAnimator : MonoBehaviour
     // La duración opcional permite sincronizar la presentación con el impacto del combate.
     public bool PlayAction(bool casting, Vector2 direction, float duration = 0f)
     {
-        if (anim == null || !anim.isActiveAndEnabled || !supportsActions || character == null ||
+        if (DefeatActive || anim == null || !anim.isActiveAndEnabled || !supportsActions || character == null ||
             character.characterData == null || character.characterData.battleVisuals == null) return false;
         if (direction.sqrMagnitude <= .001f) direction = facingDirection;
         direction = ToCardinalDirection(direction);
@@ -154,7 +156,7 @@ public class CharacterAnimator : MonoBehaviour
 
     public bool PlayJump(Vector2 direction, float duration)
     {
-        if (anim == null || !anim.isActiveAndEnabled || !supportsJump) return false;
+        if (DefeatActive || anim == null || !anim.isActiveAndEnabled || !supportsJump) return false;
         if (direction.sqrMagnitude <= .001f) direction = facingDirection;
         direction = ToCardinalDirection(direction);
         string side = direction == Vector2.left ? "Left" : direction == Vector2.right ? "Right" :
@@ -202,6 +204,37 @@ public class CharacterAnimator : MonoBehaviour
     private bool IsActionState() => anim != null && anim.layerCount > 0 &&
         (anim.GetCurrentAnimatorStateInfo(0).fullPathHash == actionStateHash ||
          (anim.IsInTransition(0) && anim.GetNextAnimatorStateInfo(0).fullPathHash == actionStateHash));
+
+    public bool PlayDefeat()
+    {
+        if (DefeatActive) return true;
+        if (anim == null || !anim.isActiveAndEnabled) return false;
+        int state = Animator.StringToHash("Base Layer.Dead");
+        if (!anim.HasState(0, state)) state = Animator.StringToHash("Base Layer.Link_Dead");
+        if (!anim.HasState(0, state)) return false;
+        StopAction();
+        DefeatActive = true;
+        defeatPreviousCulling = anim.cullingMode;
+        anim.SetFloat("Speed", 0f);
+        if (supportsActions) { anim.ResetTrigger("AttackAction"); anim.ResetTrigger("CastAction"); }
+        if (supportsJump) anim.ResetTrigger("JumpAction");
+        anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        anim.Play(state, 0, 0f);
+        anim.Update(0f);
+        return true;
+    }
+
+    public void ResetDefeat()
+    {
+        if (!DefeatActive) return;
+        DefeatActive = false;
+        if (anim != null && anim.isActiveAndEnabled)
+        {
+            anim.cullingMode = defeatPreviousCulling;
+            int idle = Animator.StringToHash("Base Layer.Locomotion.Idle");
+            if (anim.HasState(0, idle)) anim.Play(idle, 0, 0f);
+        }
+    }
 
     public void StopAction()
     {

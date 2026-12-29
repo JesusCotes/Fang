@@ -193,4 +193,8 @@ public class BaseCharacter : MonoBehaviour
         characterAnimator != null && characterAnimator.PlayJump(direction, duration);
 
     public void UpdateJumpFacing(Vector2 direction) => characterAnimator?.UpdateJumpFacing(direction);
+
+    public bool PlayDefeatAnimation() => characterAnimator != null && characterAnimator.PlayDefeat();
+    public bool IsDefeatAnimationActive => characterAnimator != null && characterAnimator.DefeatActive;
+    public void ResetDefeatAnimation() => characterAnimator?.ResetDefeat();
 }
