@@ -15,6 +15,7 @@ MonoBehaviour:
   displayName: "Rayo umbr\xEDo"
   manaCost: 2
   effect: 0
+  hitReaction: 1
   target: 0
   power: 4
   durationTurns: 3

@@ -1,6 +1,7 @@
 using UnityEngine;
 
 public enum BattleEffect { Damage, Heal, Mana, Poison, Regeneration, Stun, Slow, Haste }
+public enum BattleHitReaction { Standard, Electric }
 public enum BattleTargetMode { Enemy, AllEnemies, Self, Ally, AllAllies }
 public enum BattleActionRange { Ranged, Melee }
 
@@ -10,6 +11,8 @@ public class BattleAbility : ScriptableObject
     public string displayName;
     [Min(0)] public int manaCost;
     public BattleEffect effect;
+    [Tooltip("Reacción visual al causar daño. Se puede cambiar por habilidad.")]
+    public BattleHitReaction hitReaction = BattleHitReaction.Standard;
     public BattleTargetMode target;
     [Tooltip("Cuerpo a cuerpo acerca al personaje a su objetivo antes de ejecutar la habilidad.")]
     public BattleActionRange range = BattleActionRange.Ranged;

@@ -673,7 +673,8 @@ public class BattleManager : Singleton<BattleManager>
                 if (!actors.TryGetValue(participant, out var affected) || affected == null) continue;
                 Vector2 facing = (Vector2)(attacker.transform.position - affected.transform.position);
                 motion.ShowImpact(affected, sequence.CurrentEffect, amounts[i], participant.IsDefeated, facing,
-                    !BattleStatusRules.IsStatus(sequence.CurrentEffect));
+                    !BattleStatusRules.IsStatus(sequence.CurrentEffect), false,
+                    actionAbility != null ? actionAbility.hitReaction : BattleHitReaction.Standard);
             }
             Show(WorldBattleHud.Page.Waiting, $"{action} · {string.Join(" / ", amounts.ConvertAll(n => n.ToString("0.##")))}");
         };

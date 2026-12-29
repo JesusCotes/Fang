@@ -23,10 +23,11 @@ MonoBehaviour:
     left: {fileID: 7400000, guid: 74ae45f33eeceab478ede56dc029c0df, type: 2}
     right: {fileID: 7400000, guid: 37580d9904369744897f25041761e44c, type: 2}
   hurt:
-    front: {fileID: 0}
-    back: {fileID: 0}
-    left: {fileID: 0}
-    right: {fileID: 0}
+    front: {fileID: 7400000, guid: e5a45c845fc4f97489b81548bddf0c0c, type: 2}
+    back: {fileID: 7400000, guid: e22b97fd135651e4ca77460e4d87e11a, type: 2}
+    left: {fileID: 7400000, guid: 2e51c5607b4e3104b91d180401e453cd, type: 2}
+    right: {fileID: 7400000, guid: 0061af48524cdff47bcaf661a8ce9dca, type: 2}
+  splitHurtElectricFrames: 1
   heal:
     front: {fileID: 0}
     back: {fileID: 0}

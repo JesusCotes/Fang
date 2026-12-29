@@ -20,6 +20,10 @@ public class BattleVisualProfile : ScriptableObject
     public BattleDirectionalClips attack = new BattleDirectionalClips();
     public BattleDirectionalClips cast = new BattleDirectionalClips();
     public BattleDirectionalClips hurt = new BattleDirectionalClips();
+    [Tooltip("Actívalo si el primer fotograma de Hurt es el golpe y los siguientes son eléctricos.")]
+    public bool splitHurtElectricFrames;
+    [Tooltip("Opcional. Si falta, se usa Hurt con el destello eléctrico superpuesto.")]
+    public BattleDirectionalClips electricHurt = new BattleDirectionalClips();
     public BattleDirectionalClips heal = new BattleDirectionalClips();
     public BattleDirectionalClips defeat = new BattleDirectionalClips();
 
@@ -29,8 +33,13 @@ public class BattleVisualProfile : ScriptableObject
         return clips?.ForDirection(direction);
     }
 
-    public AnimationClip ReactionClip(BattleEffect effect, bool defeated, Vector2 direction)
+    public AnimationClip ReactionClip(BattleEffect effect, bool defeated, Vector2 direction, BattleHitReaction reaction = BattleHitReaction.Standard)
     {
+        if (!defeated && effect == BattleEffect.Damage && reaction == BattleHitReaction.Electric)
+        {
+            var electric = electricHurt?.ForDirection(direction);
+            if (electric != null) return electric;
+        }
         var clips = defeated ? defeat : effect == BattleEffect.Heal || effect == BattleEffect.Mana ||
             effect == BattleEffect.Regeneration ? heal : hurt;
         return clips?.ForDirection(direction);
@@ -57,9 +66,21 @@ public sealed class BattleSpriteSampler : IDisposable
 
     public Sprite Sample(float progress, Sprite fallback)
     {
+        if (clip != null)
+        {
+            var library = BattleSpriteFrameLibrary.Load();
+            if (library != null && library.TrySample(clip, progress, out Sprite frame)) return frame;
+        }
         if (clip == null || sampleObject == null) return fallback;
         clip.SampleAnimation(sampleObject, Mathf.Clamp01(progress) * clip.length);
         return renderer.sprite != null ? renderer.sprite : fallback;
+    }
+
+    public bool TryGetMirror(out bool mirror)
+    {
+        mirror = false;
+        var library = BattleSpriteFrameLibrary.Load();
+        return library != null && library.TryGetMirror(clip, out mirror);
     }
 
     public void Dispose()

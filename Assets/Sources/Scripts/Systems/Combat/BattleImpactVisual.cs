@@ -5,11 +5,17 @@ public class BattleImpactSettings
 {
     public Material flashMaterial;
     public Color damageTint = new Color(1f, .13f, .08f);
+    public Color electricTint = new Color(.35f, .8f, 1f);
     public Color sparkColor = new Color(1f, .19f, .12f);
     public Color flashColor = new Color(1f, .94f, .75f);
     public Color damageNumberColor = new Color(1f, .82f, .65f);
     [Min(.05f)] public float duration = .58f;
     [Min(.01f)] public float tintDuration = .23f;
+    [Min(.03f)] public float hurtAnimationDuration = .14f;
+    [Min(0f)] public float hitRecoilDistance = .12f;
+    [Min(0f)] public float electricRecoilDistance = .035f;
+    [Min(.05f)] public float electricAnimationDuration = .48f;
+    [Range(1, 8)] public int electricRepetitions = 3;
     [Range(0f, 1f)] public float tintIntensity = 1f;
     [Range(0f, 1f)] public float flashWhiteness = .65f;
 }
@@ -21,6 +27,7 @@ public class BattleImpactVisual : MonoBehaviour
     private BattleSpriteSampler sampler;
     private SpriteRenderer[] ring, sparks;
     private SpriteRenderer[] flash;
+    private SpriteRenderer[] bolts;
     private TextMesh number;
     private TextMesh numberShadow;
     private Vector3 origin;
@@ -29,6 +36,10 @@ public class BattleImpactVisual : MonoBehaviour
     private bool defeated;
     private bool casting;
     private bool damage;
+    private bool electric;
+    private bool firstHurtFrame;
+    private Vector2 recoilDirection;
+    private float reactionDuration;
     private BattleImpactSettings settings;
     private static Sprite pixel;
     private static Material flashMaterial;
@@ -36,13 +47,19 @@ public class BattleImpactVisual : MonoBehaviour
     private static readonly int FlashColorId = Shader.PropertyToID("_FlashColor");
     private static readonly int FlashAmountId = Shader.PropertyToID("_FlashAmount");
 
-    public void Initialize(BaseCharacter target, BattleEffect effect, float amount, bool isDefeated, Vector2 facing, bool reaction, bool isCast = false, bool periodic = false, Vector3? visualPosition = null, BattleImpactSettings impactSettings = null)
+    public void Initialize(BaseCharacter target, BattleEffect effect, float amount, bool isDefeated, Vector2 facing, bool reaction, bool isCast = false, bool periodic = false, Vector3? visualPosition = null, BattleImpactSettings impactSettings = null, BattleHitReaction hitReaction = BattleHitReaction.Standard)
     {
         settings = impactSettings ?? new BattleImpactSettings();
         defeated = isDefeated;
         casting = isCast;
         damage = effect == BattleEffect.Damage && !casting;
-        color = damage ? settings.sparkColor : BattleStatusRules.ColorFor(effect);
+        electric = damage && hitReaction == BattleHitReaction.Electric;
+        reactionDuration = electric ? Mathf.Max(.05f, settings.electricAnimationDuration) :
+            Mathf.Max(.03f, settings.hurtAnimationDuration);
+        var visualProfile = target.characterData != null ? target.characterData.battleVisuals : null;
+        firstHurtFrame = damage && !electric && !defeated && visualProfile != null && visualProfile.splitHurtElectricFrames;
+        recoilDirection = facing.sqrMagnitude > .001f ? facing.normalized : Vector2.down;
+        color = electric ? settings.electricTint : damage ? settings.sparkColor : BattleStatusRules.ColorFor(effect);
         source = target.GetComponentInChildren<SpriteRenderer>();
         int layer = source != null ? source.sortingLayerID : 0;
         int order = source != null ? source.sortingOrder : 0;
@@ -85,7 +102,7 @@ public class BattleImpactVisual : MonoBehaviour
                 }
             }
             var profile = target.characterData.battleVisuals;
-            sampler = new BattleSpriteSampler(profile != null ? profile.ReactionClip(effect, defeated, facing) : null);
+            sampler = new BattleSpriteSampler(profile != null ? profile.ReactionClip(effect, defeated, facing, hitReaction) : null);
         }
         ring = new SpriteRenderer[16];
         sparks = new SpriteRenderer[8];
@@ -95,6 +112,11 @@ public class BattleImpactVisual : MonoBehaviour
         {
             flash = new SpriteRenderer[2];
             for (int i = 0; i < flash.Length; i++) flash[i] = Shape("Impact flash", layer, order + 12);
+        }
+        if (electric)
+        {
+            bolts = new SpriteRenderer[12];
+            for (int i = 0; i < bolts.Length; i++) bolts[i] = Shape("Electric arc", layer, order + 13);
         }
         if (casting)
         {
@@ -148,13 +170,16 @@ public class BattleImpactVisual : MonoBehaviour
     {
         if (ring == null) return;
         elapsed += Time.deltaTime;
-        float t = Mathf.Clamp01(elapsed / Mathf.Max(.05f, settings.duration));
+        float totalDuration = Mathf.Max(Mathf.Max(.05f, settings.duration), damage ? reactionDuration : 0f);
+        float t = Mathf.Clamp01(elapsed / totalDuration);
         RenderFrame(t);
         if (t >= 1) Destroy(gameObject);
     }
 
     private void RenderFrame(float t)
     {
+        if (damage && source != null && elapsed >= reactionDuration)
+            EndReaction();
         float radius = Mathf.Lerp(.18f, damage ? 1.25f : .95f, Mathf.SmoothStep(0, 1, casting ? 1 - t : t));
         Color fade = color;
         fade.a = 1f - t;
@@ -182,14 +207,39 @@ public class BattleImpactVisual : MonoBehaviour
         }
         if (source != null && proxy != null)
         {
-            proxy.sprite = sampler != null ? sampler.Sample(t, source.sprite) : source.sprite;
+            // Los clips Hurt de Link contienen la pose de impacto y después la eléctrica.
+            // Un golpe normal conserva la primera pose durante el retroceso.
+            float reactionProgress = Mathf.Clamp01(elapsed / reactionDuration);
+            float sampleProgress = electric
+                ? Mathf.Repeat(reactionProgress * Mathf.Clamp(settings.electricRepetitions, 1, 8), 1f)
+                : reactionProgress;
+            proxy.sprite = sampler != null ? sampler.Sample(firstHurtFrame ? 0f : sampleProgress, source.sprite) : source.sprite;
+            if (damage && !defeated)
+            {
+                // El retroceso visual es común a todos los personajes, tengan o no clips Hurt.
+                float impulse = Mathf.Sin(reactionProgress * Mathf.PI);
+                Vector2 offset = -recoilDirection * (settings.hitRecoilDistance * impulse);
+                if (electric)
+                {
+                    Vector2 sideways = new Vector2(-recoilDirection.y, recoilDirection.x);
+                    float vibration = Mathf.Sin(reactionProgress * Mathf.PI * 2f *
+                        Mathf.Clamp(settings.electricRepetitions, 1, 8));
+                    offset += sideways * (settings.electricRecoilDistance * vibration * (1f - reactionProgress));
+                }
+                proxy.transform.position = source.transform.position + (Vector3)offset;
+            }
             proxy.flipX = source.flipX;
+            if (sampler != null && sampler.TryGetMirror(out bool mirror))
+                proxy.flipX = mirror ^ (source.transform.lossyScale.x < 0f);
             proxy.flipY = source.flipY;
             Color tint = Color.Lerp(color, originalColor, Mathf.Clamp01(t * 3));
             if (damage && flashProperties != null)
             {
-                float strength = settings.tintIntensity * (1f - Mathf.Clamp01(elapsed / Mathf.Max(.01f, settings.tintDuration)));
-                flashProperties.SetColor(FlashColorId, Color.Lerp(settings.damageTint, Color.white, settings.flashWhiteness));
+                float fadeDuration = electric ? reactionDuration : Mathf.Min(reactionDuration, Mathf.Max(.01f, settings.tintDuration));
+                float strength = settings.tintIntensity * (1f - Mathf.Clamp01(elapsed / fadeDuration));
+                Color hitColor = electric ? settings.electricTint : settings.damageTint;
+                if (electric) strength *= .65f + .35f * Mathf.Cos(sampleProgress * Mathf.PI * 2f);
+                flashProperties.SetColor(FlashColorId, Color.Lerp(hitColor, Color.white, settings.flashWhiteness));
                 flashProperties.SetFloat(FlashAmountId, strength);
                 flashOverlay.sprite = proxy.sprite;
                 flashOverlay.flipX = proxy.flipX;
@@ -200,13 +250,33 @@ public class BattleImpactVisual : MonoBehaviour
             }
             else if (damage)
             {
-                Color hitTint = settings.damageTint;
+                Color hitTint = electric ? settings.electricTint : settings.damageTint;
                 hitTint.a = originalColor.a;
-                float strength = settings.tintIntensity * (1f - Mathf.Clamp01(elapsed / Mathf.Max(.01f, settings.tintDuration)));
+                float fadeDuration = electric ? reactionDuration : Mathf.Min(reactionDuration, Mathf.Max(.01f, settings.tintDuration));
+                float strength = settings.tintIntensity * (1f - Mathf.Clamp01(elapsed / fadeDuration));
                 tint = Color.Lerp(originalColor, hitTint, strength);
             }
             if (defeated) tint.a = originalColor.a * (1 - t);
             proxy.color = tint;
+        }
+        if (bolts != null)
+        {
+            float alpha = 1f - Mathf.Clamp01(elapsed / reactionDuration);
+            for (int i = 0; i < bolts.Length; i++)
+            {
+                int arc = i / 3, segment = i % 3;
+                float side = arc % 2 == 0 ? -1f : 1f;
+                float y = -.45f + arc * .32f;
+                float jitter = Mathf.Sin(elapsed * 28f + arc * 2f) * .07f;
+                Vector2 a = new Vector2(side * (.18f + segment * .13f), y + (segment % 2 == 0 ? 0 : .15f) + jitter);
+                Vector2 b = new Vector2(side * (.18f + (segment + 1) * .13f), y + (segment % 2 == 0 ? .15f : 0) + jitter);
+                var r = bolts[i];
+                r.transform.position = origin + (Vector3)((a + b) * .5f);
+                r.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg);
+                r.transform.localScale = new Vector3(Vector2.Distance(a, b), .035f * alpha, 1);
+                r.color = new Color(.8f, .95f, 1f, alpha);
+                r.enabled = true;
+            }
         }
         if (flash != null)
         {
@@ -237,6 +307,20 @@ public class BattleImpactVisual : MonoBehaviour
                 numberShadow.color = new Color(.18f, .025f, .02f, c.a);
             }
         }
+    }
+
+    private void EndReaction()
+    {
+        BattleSpriteVisibility.Release(source);
+        source = null;
+        if (proxy != null)
+        {
+            proxy.gameObject.SetActive(false);
+            Destroy(proxy.gameObject);
+        }
+        proxy = flashOverlay = null;
+        sampler?.Dispose();
+        sampler = null;
     }
 
     private void OnDestroy()

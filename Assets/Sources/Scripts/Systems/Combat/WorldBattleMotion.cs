@@ -345,12 +345,12 @@ public class WorldBattleMotion : MonoBehaviour
         jumpHeight = 0f;
     }
 
-    public void ShowImpact(BaseCharacter target, BattleEffect effect, float amount, bool defeated, Vector2 facing, bool reaction = true, bool periodic = false)
+    public void ShowImpact(BaseCharacter target, BattleEffect effect, float amount, bool defeated, Vector2 facing, bool reaction = true, bool periodic = false, BattleHitReaction hitReaction = BattleHitReaction.Standard)
     {
         if (target == null) return;
         var go = new GameObject("Battle feedback");
         go.transform.SetParent(transform, false);
-        go.AddComponent<BattleImpactVisual>().Initialize(target, effect, amount, defeated, facing, reaction, false, periodic, null, GetComponent<BattleManager>()?.ImpactSettings);
+        go.AddComponent<BattleImpactVisual>().Initialize(target, effect, amount, defeated, facing, reaction, false, periodic, null, GetComponent<BattleManager>()?.ImpactSettings, hitReaction);
     }
 
     public void ShowCast(BaseCharacter caster, BattleEffect effect, Vector3? visualPosition = null)
