@@ -21,6 +21,14 @@ public class CharacterData : ScriptableObject
 
     [Header("Combat resources")]
     [Min(0)] public float maxMana = 10f;
+    [Header("Aguante")]
+    [Tooltip("Permite que este personaje pierda aguante y entre en ruptura cuando el sistema está habilitado para su grupo.")]
+    public bool useStamina = true;
+    [Min(0)] public float maxStamina = 3f;
+    [Min(1)] public float brokenDamageMultiplier = 1.25f;
+    [Min(0)] public float basicStaminaDamage = 1f;
+    [Min(0)] public float guardStaminaRestore = 1f;
+    [Min(0)] public float parryStaminaRestore = 1f;
     public List<BattleAbility> abilities = new List<BattleAbility>();
     public List<BattleItemStack> startingItems = new List<BattleItemStack>();
     public BattleVisualProfile battleVisuals;

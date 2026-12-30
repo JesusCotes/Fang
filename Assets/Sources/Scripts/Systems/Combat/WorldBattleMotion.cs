@@ -26,14 +26,16 @@ public class WorldBattleMotion : MonoBehaviour
     public bool LastApproachSucceeded { get; private set; } = true;
 
     public IEnumerator Play(BaseCharacter attacker, BaseCharacter target, LayerMask obstacles, bool casting, Action impact,
-        float windupSeconds = .22f, Action<float> windupProgress = null, bool melee = true, BattleEffect? castEffect = null)
+        float windupSeconds = .22f, Action<float> windupProgress = null, bool melee = true, BattleEffect? castEffect = null,
+        Func<bool> followUpReady = null, Action followUpImpact = null, Vector2? aimPosition = null)
     {
         StopPresentation();
         LastApproachSucceeded = true;
         if (attacker == null || target == null) { LastApproachSucceeded = false; yield break; }
         actor = attacker;
         Vector2 home = PositionOf(attacker);
-        Vector2 facing = ((Vector2)(target.transform.position - attacker.transform.position)).normalized;
+        Vector2 facing = (aimPosition ?? (Vector2)target.transform.position) - (Vector2)attacker.transform.position;
+        facing.Normalize();
         if (facing.sqrMagnitude < .01f) facing = Vector2.down;
         homeFacing = facing;
         attacker.FaceBattleTarget(facing);
@@ -95,6 +97,23 @@ public class WorldBattleMotion : MonoBehaviour
         if (usingActorAnimator) attacker.StopActionAnimation();
         usingActorAnimator = false;
         EndProxy();
+        if (attacker != null && target != null && followUpImpact != null && followUpReady != null && followUpReady())
+        {
+            // El segundo ataque se anima en el mismo lugar antes del regreso.
+            const float secondWindup = .16f, secondRecovery = .20f;
+            usingActorAnimator = attacker.PlayActionAnimation(false, facing, secondWindup + secondRecovery);
+            if (!usingActorAnimator)
+            {
+                sampler = new BattleSpriteSampler(profile != null ? profile.ActionClip(false, facing) : null);
+                BeginProxy();
+            }
+            yield return AnimateProgress(secondWindup, 0f, .6f);
+            if (target != null) followUpImpact();
+            yield return AnimateProgress(secondRecovery, .6f, 1f);
+            if (usingActorAnimator && attacker != null) attacker.StopActionAnimation();
+            usingActorAnimator = false;
+            EndProxy();
+        }
         // Después de atacar, vuelve de un salto aunque se haya acercado caminando.
         if (traveled.Count > 1) yield return ReturnHome(traveled, obstacles, true, target);
         StopPresentation();
@@ -375,6 +394,15 @@ public class WorldBattleMotion : MonoBehaviour
         var go = new GameObject("Battle cast");
         go.transform.SetParent(transform, false);
         go.AddComponent<BattleImpactVisual>().Initialize(caster, effect, 0, false, Vector2.down, false, true, false, visualPosition, GetComponent<BattleManager>()?.ImpactSettings);
+    }
+
+    public void ShowNotice(BaseCharacter target, string label)
+    {
+        if (target == null) return;
+        var go = new GameObject("Battle notice");
+        go.transform.SetParent(transform, false);
+        go.AddComponent<BattleImpactVisual>().Initialize(target, BattleEffect.Stun, 0, false, Vector2.down, false,
+            false, false, target.transform.position + Vector3.up * .9f, GetComponent<BattleManager>()?.ImpactSettings, BattleHitReaction.Standard, label);
     }
 
     public void StopPresentation()

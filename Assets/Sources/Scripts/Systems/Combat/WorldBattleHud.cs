@@ -7,7 +7,7 @@ using UnityEngine.UI;
 [DefaultExecutionOrder(10000)]
 public class WorldBattleHud : MonoBehaviour
 {
-    public enum Page { Positioning, Actions, Abilities, Items, Target, Waiting, Won, Lost }
+    public enum Page { Positioning, Actions, Abilities, Items, Target, Waiting, Won, Lost, Environment, EnvironmentConfirm }
 
     private BattleManager manager;
     private Font font;
@@ -18,6 +18,7 @@ public class WorldBattleHud : MonoBehaviour
     private int listPage;
     private readonly List<ActorCard> actorCards = new List<ActorCard>();
     private RectTransform parryPanel;
+    private RectTransform environmentMarker;
     private Text parryLabel;
     private int parryCue;
 
@@ -29,8 +30,11 @@ public class WorldBattleHud : MonoBehaviour
         public BaseCharacter Character;
         public SpriteRenderer Sprite;
         public RectTransform Root, TimeRoot, TimeFill;
+        public RectTransform StaminaRoot, StaminaFill;
         public Image TimeImage;
+        public Image StaminaImage;
         public Text TimeLabel;
+        public Text StaminaLabel;
         public GameObject FocusFrame;
         public int GaugeState = -1, NameState = -1;
         public float LastProgress = -1;
@@ -62,6 +66,12 @@ public class WorldBattleHud : MonoBehaviour
         controls = Panel(transform, "Controls", new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 24), new Vector2(680, 214));
         controls.GetComponent<Image>().raycastTarget = false;
         status = Label(controls, "", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -8), new Vector2(656, 36), 20);
+        environmentMarker = Panel(transform, "Objetivo de entorno", new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(112, 25));
+        environmentMarker.GetComponent<Image>().color = new Color(1f, .79f, .25f);
+        environmentMarker.GetComponent<Image>().raycastTarget = false;
+        var markerLabel = Label(environmentMarker, "OBJETIVO", new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(108, 25), 15);
+        markerLabel.color = new Color(.12f, .12f, .1f);
+        environmentMarker.gameObject.SetActive(false);
         if (EventSystem.current == null)
         {
             var events = new GameObject("Battle EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
@@ -76,6 +86,7 @@ public class WorldBattleHud : MonoBehaviour
             card.Highlight?.Dispose();
             if (card.Root != null) Destroy(card.Root.gameObject);
             if (card.TimeRoot != null) Destroy(card.TimeRoot.gameObject);
+            if (card.StaminaRoot != null) Destroy(card.StaminaRoot.gameObject);
         }
         actorCards.Clear();
         if (participants == null) return;
@@ -106,9 +117,24 @@ public class WorldBattleHud : MonoBehaviour
             var timeLabel = Label(timeRoot, "", new Vector2(.5f, 1), new Vector2(.5f, 1),
                 new Vector2(0, -10), new Vector2(124, 18), 13);
             timeLabel.gameObject.SetActive(false);
+            RectTransform staminaRoot = null, staminaFill = null;
+            Image staminaImage = null;
+            Text staminaLabel = null;
+            if (actor.MaxStamina > 0)
+            {
+                staminaRoot = Panel(transform, "Aguante " + actor.Data.characterName,
+                    new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(124, 24));
+                staminaRoot.GetComponent<Image>().color = Color.clear;
+                staminaRoot.GetComponent<Image>().raycastTarget = false;
+                staminaFill = SmallTrack(staminaRoot, -3, 6, new Color(.95f, .68f, .22f), out staminaImage);
+                staminaLabel = Label(staminaRoot, "RUPTURA", new Vector2(.5f, 1), new Vector2(.5f, 1),
+                    new Vector2(0, -10), new Vector2(124, 18), 13);
+                staminaLabel.gameObject.SetActive(false);
+            }
             actorCards.Add(new ActorCard { Actor = actor, IsFriendly = ally, Character = character,
                 Sprite = character.GetComponentInChildren<SpriteRenderer>(), Root = root, View = view,
                 TimeRoot = timeRoot, TimeFill = time, TimeImage = timeImage, TimeLabel = timeLabel,
+                StaminaRoot = staminaRoot, StaminaFill = staminaFill, StaminaImage = staminaImage, StaminaLabel = staminaLabel,
                 FocusFrame = focusFrame });
         }
         RefreshTimeGauges();
@@ -163,6 +189,12 @@ public class WorldBattleHud : MonoBehaviour
         foreach (var card in actorCards)
         {
             var actor = card.Actor;
+            if (card.StaminaFill != null)
+            {
+                card.StaminaFill.anchorMax = new Vector2(actor.MaxStamina > 0 ? Mathf.Clamp01(actor.Stamina / actor.MaxStamina) : 0, 1);
+                card.StaminaImage.color = actor.IsBroken ? new Color(1f, .35f, .18f) : new Color(.95f, .68f, .22f);
+                card.StaminaLabel.gameObject.SetActive(actor.IsBroken);
+            }
             bool ready = manager.TimeGauge.IsReady(actor);
             card.View.SetVitals(actor.CurrentHealth, actor.Data.maxHealth, actor.CurrentMana, actor.Data.maxMana);
             card.View.SetEffects(actor.Statuses);
@@ -178,7 +210,7 @@ public class WorldBattleHud : MonoBehaviour
                 card.GaugeState = gaugeState;
                 card.TimeImage.color = gaugeState == 3 ? Color.gray :
                     gaugeState == 2 ? new Color(.65f, .55f, .3f) :
-                    gaugeState == 1 ? new Color(.95f, .77f, .35f) : new Color(.26f, .72f, .84f);
+                    gaugeState == 1 ? new Color(.45f, .9f, 1f) : new Color(.26f, .72f, .84f);
                 card.TimeLabel.text = gaugeState == 3 ? "KO" : gaugeState == 2 ? "ATURDIDO" : gaugeState == 1 ? "ATB LISTO" : "";
                 card.TimeLabel.gameObject.SetActive(gaugeState != 0);
             }
@@ -212,7 +244,7 @@ public class WorldBattleHud : MonoBehaviour
                 new Vector2(0, 92), new Vector2(340, 44));
             var button = parryPanel.gameObject.AddComponent<Button>();
             button.targetGraphic = parryPanel.GetComponent<Image>();
-            button.onClick.AddListener(manager.TryParry);
+            button.onClick.AddListener(manager.TryCombatTiming);
             parryLabel = Label(parryPanel, "", new Vector2(.5f, .5f), new Vector2(.5f, .5f),
                 Vector2.zero, new Vector2(330, 42), 19);
         }
@@ -221,12 +253,18 @@ public class WorldBattleHud : MonoBehaviour
         parryLabel.text = cue == 2 ? "¡PARRY! · Espacio" : cue == 3 ? "Demasiado pronto" : "Prepárate · Parry";
     }
 
+    public void SetTimedHitCue(bool visible)
+    {
+        SetParryCue(visible ? 2 : 0);
+        if (visible && parryLabel != null) parryLabel.text = "¡Golpe doble! · Espacio";
+    }
+
     public void Show(Page page, string message, BaseCharacter player, BaseCharacter enemy, bool guarding)
     {
         if (currentPage != page) listPage = 0;
         currentPage = page;
         controls.sizeDelta = new Vector2(680,
-            page == Page.Abilities || page == Page.Items ? 214 :
+            page == Page.Abilities || page == Page.Items || page == Page.Environment ? 214 :
             page == Page.Waiting || page == Page.Positioning ? 54 : 110);
         status.text = message;
         BringTargetToFront(page == Page.Target ? enemy : null);
@@ -235,13 +273,29 @@ public class WorldBattleHud : MonoBehaviour
         switch (page)
         {
             case Page.Actions:
-                ButtonAt("Atacar", -246, -72, manager.SelectAttack);
-                ButtonAt("Habilidades", -82, -72, manager.OpenAbilities);
-                ButtonAt("Objetos", 82, -72, manager.OpenItems);
-                ButtonAt("Defender", 246, -72, manager.Defend);
+                if (manager.EnvironmentOptions.Count > 0)
+                {
+                    ButtonAt("Atacar", -272, -72, manager.SelectAttack, 128);
+                    ButtonAt("Habilidades", -136, -72, manager.OpenAbilities, 128);
+                    ButtonAt("Objetos", 0, -72, manager.OpenItems, 128);
+                    ButtonAt("Defender", 136, -72, manager.Defend, 128);
+                    ButtonAt("Entorno", 272, -72, manager.OpenEnvironment, 128);
+                }
+                else
+                {
+                    ButtonAt("Atacar", -246, -72, manager.SelectAttack);
+                    ButtonAt("Habilidades", -82, -72, manager.OpenAbilities);
+                    ButtonAt("Objetos", 82, -72, manager.OpenItems);
+                    ButtonAt("Defender", 246, -72, manager.Defend);
+                }
                 break;
             case Page.Abilities:
-            case Page.Items: BuildList(); break;
+            case Page.Items:
+            case Page.Environment: BuildList(); break;
+            case Page.EnvironmentConfirm:
+                ButtonAt("Activar", -82, -72, manager.ConfirmEnvironment);
+                ButtonAt("Cancelar", 82, -72, manager.BackToActions);
+                break;
             case Page.Target:
                 if (manager.CanCycle)
                 {
@@ -286,18 +340,25 @@ public class WorldBattleHud : MonoBehaviour
     private void BuildList()
     {
         bool abilities = currentPage == Page.Abilities;
+        bool environment = currentPage == Page.Environment;
         var skills = manager.Abilities;
         var items = manager.Items;
-        int count = abilities ? (skills?.Count ?? 0) : items.Count;
+        var elements = manager.EnvironmentOptions;
+        int count = environment ? elements.Count : abilities ? (skills?.Count ?? 0) : items.Count;
         int pages = Mathf.Max(1, (count + 3) / 4);
         listPage = Mathf.Clamp(listPage, 0, pages - 1);
-        if (count == 0) Label(controls, abilities ? "Sin habilidades" : "Sin objetos", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -85), new Vector2(400, 36), 18).gameObject.name = "Empty list";
+        if (count == 0) Label(controls, environment ? "Sin elementos disponibles" : abilities ? "Sin habilidades" : "Sin objetos", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -85), new Vector2(400, 36), 18).gameObject.name = "Empty list";
         for (int i = 0; i < 4 && listPage * 4 + i < count; i++)
         {
             int index = listPage * 4 + i;
             float x = i % 2 == 0 ? -164 : 164;
             float y = i < 2 ? -62 : -112;
-            if (abilities)
+            if (environment)
+            {
+                var element = elements[index];
+                ButtonAt(element.displayName, x, y, () => manager.SelectEnvironment(element), 310);
+            }
+            else if (abilities)
             {
                 var ability = skills[index];
                 if (ability != null)
@@ -357,6 +418,7 @@ public class WorldBattleHud : MonoBehaviour
             card.Highlight?.Update(card.Sprite, card.Character, show);
         }
         var camera = Camera.main;
+        UpdateEnvironmentMarker(camera);
         if (camera == null)
         {
             foreach (var card in actorCards) SetCardVisible(card, false);
@@ -388,8 +450,9 @@ public class WorldBattleHud : MonoBehaviour
             }
             if (!card.IsFriendly && !manager.ShowEnemyCombatantUI)
             {
-                SetCardVisible(card, false);
-                continue;
+                card.Root.gameObject.SetActive(false);
+                card.TimeRoot.gameObject.SetActive(false);
+                if (!manager.ShowEnemyStamina || card.StaminaRoot == null || card.Actor.IsDefeated) continue;
             }
             projectedActors.Add(new ProjectedActor { Card = card, Bounds = bounds });
         }
@@ -397,6 +460,21 @@ public class WorldBattleHud : MonoBehaviour
         foreach (var actor in projectedActors)
         {
             var card = actor.Card;
+            bool showCard = card.IsFriendly || manager.ShowEnemyCombatantUI;
+            bool showStamina = (card.IsFriendly ? manager.ShowPartyStamina : manager.ShowEnemyStamina) &&
+                card.StaminaRoot != null && !card.Actor.IsDefeated;
+            if (card.StaminaRoot != null) card.StaminaRoot.gameObject.SetActive(false);
+            if (!showCard)
+            {
+                if (showStamina && actor.Bounds.yMin - 28 > screen.yMin)
+                {
+                    Vector2 p = ClampToScreen(new Vector2(actor.Bounds.center.x, actor.Bounds.yMin - 16), card.StaminaRoot.sizeDelta, screen);
+                    card.StaminaRoot.anchoredPosition = p;
+                    card.StaminaRoot.gameObject.SetActive(true);
+                    occupiedCards.Add(new Rect(p - card.StaminaRoot.sizeDelta * .5f, card.StaminaRoot.sizeDelta));
+                }
+                continue;
+            }
             Vector2 size = card.TimeRoot.sizeDelta;
             Vector2 preferred = new Vector2(actor.Bounds.center.x, actor.Bounds.yMin - 4 - size.y * .5f);
             // Si los pies están fuera de pantalla no se muestra una barra sobre el personaje.
@@ -408,6 +486,17 @@ public class WorldBattleHud : MonoBehaviour
             Vector2 position = ClampToScreen(preferred, size, screen);
             card.TimeRoot.anchoredPosition = position;
             card.TimeRoot.gameObject.SetActive(true);
+            // La etiqueta de ATB ocupa espacio debajo de su barra cuando está lista.
+            float staminaOffset = card.TimeLabel.gameObject.activeSelf ? 32f : 14f;
+            if (showStamina && position.y - staminaOffset - 16 > screen.yMin)
+            {
+                Vector2 staminaPosition = position + new Vector2(0, -staminaOffset);
+                card.StaminaRoot.anchoredPosition = staminaPosition;
+                card.StaminaRoot.gameObject.SetActive(true);
+                var staminaBounds = card.StaminaRoot.sizeDelta;
+                if (card.StaminaLabel.gameObject.activeSelf) staminaBounds.y += 8;
+                occupiedCards.Add(new Rect(staminaPosition - staminaBounds * .5f, staminaBounds));
+            }
             float visibleHeight = card.TimeLabel.gameObject.activeSelf ? size.y : 12;
             occupiedCards.Add(new Rect(position.x - size.x * .5f, position.y + size.y * .5f - visibleHeight,
                 size.x, visibleHeight));
@@ -417,6 +506,7 @@ public class WorldBattleHud : MonoBehaviour
         foreach (var actor in projectedActors)
         {
             var card = actor.Card;
+            if (!card.IsFriendly && !manager.ShowEnemyCombatantUI) continue;
             bool focused = frontTarget != null && card.Character == frontTarget;
             if (focused != (pass == 0)) continue;
             Vector2 size = card.Root.sizeDelta;
@@ -429,10 +519,34 @@ public class WorldBattleHud : MonoBehaviour
         }
     }
 
+    private void UpdateEnvironmentMarker(Camera camera)
+    {
+        if (environmentMarker == null) return;
+        var element = manager != null ? manager.HighlightedEnvironment : null;
+        if (camera == null || element == null)
+        {
+            environmentMarker.gameObject.SetActive(false);
+            return;
+        }
+        Vector3 screenPoint = camera.WorldToScreenPoint(element.transform.position);
+        var canvas = (RectTransform)transform;
+        if (screenPoint.z <= 0 || !RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, screenPoint, null, out Vector2 point) ||
+            !canvas.rect.Contains(point))
+        {
+            environmentMarker.gameObject.SetActive(false);
+            return;
+        }
+        point.y += 30;
+        environmentMarker.anchoredPosition = ClampToScreen(point, environmentMarker.sizeDelta, canvas.rect);
+        environmentMarker.SetAsLastSibling();
+        environmentMarker.gameObject.SetActive(true);
+    }
+
     private static void SetCardVisible(ActorCard card, bool visible)
     {
         card.Root.gameObject.SetActive(visible);
         card.TimeRoot.gameObject.SetActive(visible);
+        if (card.StaminaRoot != null) card.StaminaRoot.gameObject.SetActive(visible);
     }
 
     private static bool TryProjectBounds(Camera camera, RectTransform canvas, ActorCard card, out Rect result)

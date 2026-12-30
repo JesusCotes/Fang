@@ -87,6 +87,13 @@ public sealed class BattleTimeGauge
         return true;
     }
 
+    public void ResetAfterRevive(BattleParticipant actor)
+    {
+        if (actor == null || !charge.ContainsKey(actor)) return;
+        charge[actor] = 0;
+        ready.Remove(actor);
+    }
+
     public void Clear()
     {
         participants.Clear();

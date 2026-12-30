@@ -18,6 +18,7 @@ MonoBehaviour:
   hitReaction: 1
   target: 0
   power: 4
+  staminaDamage: 1
   durationTurns: 3
   durationSeconds: 6
   tickInterval: 2

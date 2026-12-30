@@ -100,7 +100,12 @@ public class BattleLabTurns : MonoBehaviour
             var enemy = gauge.NextEnemy(sequence.Player);
             if (!waiting && Time.deltaTime > 0 && enemy != null && Activate(enemy))
             {
-                if (sequence.BeginAttack(BattleState.EnemyTurn))
+                if (sequence.SkipBrokenTurn())
+                {
+                    view.ShowParticipants(sequence.Player, sequence.Enemy);
+                    PresentReady();
+                }
+                else if (sequence.BeginAttack(BattleState.EnemyTurn))
                 {
                     resolving = true;
                     ShowControls(false, false);

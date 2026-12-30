@@ -8,6 +8,10 @@ public sealed class BattleParticipant
     public float CurrentMana { get; private set; }
     public bool IsDefeated => CurrentHealth <= 0f;
     public bool IsGuarding { get; private set; }
+    public float MaxStamina { get; private set; }
+    public float Stamina { get; private set; }
+    public bool IsBroken => MaxStamina > 0 && Stamina <= 0;
+    public bool BreakRecoveryProtected { get; private set; }
     private readonly List<BattleStatus> statuses = new List<BattleStatus>();
     public IReadOnlyList<BattleStatus> Statuses => statuses;
     public bool IsStunned => HasStatus(BattleEffect.Stun);
@@ -44,11 +48,40 @@ public sealed class BattleParticipant
 
     public float TakeDamage(float damage, bool ignoreGuard = false)
     {
+        if (IsBroken && damage > 0f) damage *= Mathf.Max(1f, Data.brokenDamageMultiplier);
         if (!ignoreGuard && damage > 0f && ConsumeGuard()) damage *= .5f;
         float applied = Mathf.Min(CurrentHealth, Mathf.Max(0f, damage));
         CurrentHealth -= applied;
         return applied;
     }
+
+    internal void InitializeStamina(bool enabled)
+    {
+        MaxStamina = enabled && Data.useStamina ? Mathf.Max(0f, Data.maxStamina) : 0f;
+        Stamina = MaxStamina;
+        BreakRecoveryProtected = false;
+    }
+
+    internal void DamageStamina(float amount, bool guarded = false)
+    {
+        if (MaxStamina <= 0 || IsDefeated || IsBroken || BreakRecoveryProtected || guarded || amount <= 0) return;
+        Stamina = Mathf.Max(0f, Stamina - amount);
+    }
+
+    public void RestoreStamina(float amount)
+    {
+        if (MaxStamina <= 0 || IsDefeated || IsBroken) return;
+        Stamina = Mathf.Min(MaxStamina, Stamina + Mathf.Max(0f, amount));
+    }
+
+    internal void RecoverFromBreak()
+    {
+        if (!IsBroken) return;
+        Stamina = MaxStamina;
+        BreakRecoveryProtected = true;
+    }
+
+    internal void CommitAction() => BreakRecoveryProtected = false;
 
     public float Heal(float amount)
     {
@@ -57,6 +90,19 @@ public sealed class BattleParticipant
         CurrentHealth += applied;
         return applied;
     }
+
+    public float Revive(float health)
+    {
+        if (!IsDefeated || Data.maxHealth <= 0) return 0;
+        CurrentHealth = Mathf.Clamp(health, 1f, Mathf.Max(1f, Data.maxHealth));
+        statuses.Clear();
+        IsGuarding = false;
+        Stamina = MaxStamina;
+        BreakRecoveryProtected = false;
+        return CurrentHealth;
+    }
+
+    public bool CanReceiveFriendlyEffect(BattleEffect effect) => effect == BattleEffect.Revive ? IsDefeated : !IsDefeated;
 
     public float RestoreMana(float amount)
     {
@@ -72,7 +118,11 @@ public sealed class BattleParticipant
         return true;
     }
 
-    public void Guard() => IsGuarding = true;
+    public void Guard()
+    {
+        IsGuarding = true;
+        RestoreStamina(Data.guardStaminaRestore);
+    }
 
     public bool ConsumeGuard()
     {
@@ -114,7 +164,7 @@ public sealed class BattleParticipant
 
 public sealed class BattleTurnSequence
 {
-    private const float BasicAttackMana = 1f;
+    public const float BasicAttackMana = 1f;
     private const float ParryMana = 1f;
 
     public struct StatusTick
@@ -145,9 +195,10 @@ public sealed class BattleTurnSequence
     private bool impactApplied;
     private bool timed;
     private bool basicAttack;
+    private bool followUpApplied;
     private BattleEffect effect;
     private float power;
-    private float statusSeconds, tickInterval, speedMultiplier;
+    private float statusSeconds, tickInterval, speedMultiplier, staminaDamage;
 
     public bool StartBattle(CharacterData player, CharacterData enemy, float? playerHealth = null, float? enemyHealth = null)
     {
@@ -156,7 +207,7 @@ public sealed class BattleTurnSequence
             new List<BattleParticipant> { new BattleParticipant(enemy, enemyHealth) });
     }
 
-    public bool StartBattle(BattleParticipant player, IList<BattleParticipant> opponents)
+    public bool StartBattle(BattleParticipant player, IList<BattleParticipant> opponents, bool enablePartyStamina = false)
     {
         Player = null;
         allies.Clear();
@@ -170,6 +221,7 @@ public sealed class BattleTurnSequence
         impactApplied = false;
         timed = false;
         if (player == null || player.Data == null || player.IsDefeated || opponents == null) return false;
+        player.InitializeStamina(enablePartyStamina);
         foreach (var opponent in opponents)
             if (opponent != null && opponent.Data != null && !opponent.IsDefeated && opponent != player && !enemies.Contains(opponent))
                 enemies.Add(opponent);
@@ -180,6 +232,7 @@ public sealed class BattleTurnSequence
         // Inserción estable para que el jugador gane los empates.
         foreach (var opponent in enemies)
         {
+            opponent.InitializeStamina(true);
             int at = order.FindIndex(p => p.Data.speed < opponent.Data.speed);
             if (at < 0) order.Add(opponent);
             else order.Insert(at, opponent);
@@ -188,23 +241,24 @@ public sealed class BattleTurnSequence
         return true;
     }
 
-    public bool StartTimedBattle(BattleParticipant player, IList<BattleParticipant> opponents)
+    public bool StartTimedBattle(BattleParticipant player, IList<BattleParticipant> opponents, bool enablePartyStamina = false)
     {
-        if (!StartBattle(player, opponents)) return false;
+        if (!StartBattle(player, opponents, enablePartyStamina)) return false;
         timed = true;
         State = BattleState.Charging;
         return true;
     }
 
     public bool StartTimedBattle(BattleParticipant player, IList<BattleParticipant> companions,
-        IList<BattleParticipant> opponents)
+        IList<BattleParticipant> opponents, bool enablePartyStamina = false)
     {
-        if (!StartTimedBattle(player, opponents)) return false;
+        if (!StartTimedBattle(player, opponents, enablePartyStamina)) return false;
         if (companions != null)
             foreach (var ally in companions)
             {
-                if (ally == null || ally.Data == null || ally.IsDefeated || allies.Contains(ally) || enemies.Contains(ally)) continue;
+                if (ally == null || ally.Data == null || allies.Contains(ally) || enemies.Contains(ally)) continue;
                 allies.Add(ally);
+                ally.InitializeStamina(enablePartyStamina);
                 order.Add(ally);
             }
         return true;
@@ -245,38 +299,64 @@ public sealed class BattleTurnSequence
 
     public bool BeginAttack(BattleState side) => BeginCommand(side, null, null, null);
 
+    public bool BeginEnvironmentAction(BattleEnvironmentObject source, BattleAbility triggerAbility = null)
+    {
+        if (State != BattleState.PlayerTurn || CurrentActor == null || source == null) return false;
+        bool healing = source.effect == BattleEnvironmentObject.Effect.HealAllies;
+        targets.Clear();
+        targets.AddRange((healing ? allies : enemies).FindAll(a => !a.IsDefeated));
+        if (targets.Count == 0 || (triggerAbility != null && !CurrentActor.SpendMana(triggerAbility.manaCost))) return false;
+        CurrentActor.CommitAction();
+        basicAttack = followUpApplied = impactApplied = false;
+        effect = healing ? BattleEffect.Heal : BattleEffect.Damage;
+        power = Mathf.Max(1f, source.power);
+        staminaDamage = healing ? 0f : Mathf.Max(0f, source.staminaDamage);
+        State = BattleState.Busy;
+        return true;
+    }
+
     public bool BeginCommand(BattleState side, BattleAbility ability, BattleItem item, BattleParticipant target)
     {
         if (State != side || (side != BattleState.PlayerTurn && side != BattleState.EnemyTurn) ||
             CurrentActor == null || (ability != null && item != null)) return false;
         var actor = CurrentActor;
-        var mode = ability != null ? ability.target : item != null ? BattleTargetMode.Self : BattleTargetMode.Enemy;
+        var mode = ability != null ? ability.target : item != null ? item.target : BattleTargetMode.Enemy;
+        var commandEffect = ability != null ? ability.effect : item != null ? item.effect : BattleEffect.Damage;
         targets.Clear();
         bool friendly = IsAlly(actor);
-        if (mode == BattleTargetMode.Self) targets.Add(actor);
+        var friends = friendly ? allies : enemies;
+        if (mode == BattleTargetMode.Self)
+        {
+            if (actor.CanReceiveFriendlyEffect(commandEffect)) targets.Add(actor);
+        }
         else if (mode == BattleTargetMode.Ally)
         {
-            if (target != null && !target.IsDefeated && (friendly ? allies.Contains(target) : enemies.Contains(target))) targets.Add(target);
+            if (target != null && friends.Contains(target) && target.CanReceiveFriendlyEffect(commandEffect)) targets.Add(target);
         }
         else if (mode == BattleTargetMode.AllAllies)
-            targets.AddRange((friendly ? allies : enemies).FindAll(a => !a.IsDefeated));
+            targets.AddRange(friends.FindAll(a => a.CanReceiveFriendlyEffect(commandEffect)));
         else if (mode == BattleTargetMode.AllEnemies)
         {
-            targets.AddRange((friendly ? enemies : allies).FindAll(e => !e.IsDefeated));
+            if (commandEffect != BattleEffect.Revive) targets.AddRange((friendly ? enemies : allies).FindAll(e => !e.IsDefeated));
         }
         else
         {
+            if (commandEffect == BattleEffect.Revive) return false;
             if (target == null) target = (friendly ? enemies : allies).Find(a => !a.IsDefeated);
             if (target != null && !target.IsDefeated &&
                 (friendly ? enemies.Contains(target) : allies.Contains(target))) targets.Add(target);
         }
         if (targets.Count == 0 || (ability != null && !actor.SpendMana(ability.manaCost))) return false;
+        actor.CommitAction();
         basicAttack = ability == null && item == null;
+        followUpApplied = false;
         effect = ability != null ? ability.effect : item != null ? item.effect : BattleEffect.Damage;
         power = ability != null ? ability.power : item != null ? item.power : -1f;
         statusSeconds = ability != null ? ability.durationSeconds : item != null ? item.durationSeconds : 0;
         tickInterval = ability != null ? ability.tickInterval : item != null ? item.tickInterval : 2;
         speedMultiplier = ability != null ? ability.speedMultiplier : item != null ? item.speedMultiplier : 1;
+        staminaDamage = ability != null ? Mathf.Max(0f, ability.staminaDamage) :
+            item == null ? Mathf.Max(0f, actor.Data.basicStaminaDamage) : 0f;
         impactApplied = false;
         State = BattleState.Busy;
         return true;
@@ -296,6 +376,7 @@ public sealed class BattleTurnSequence
         impactApplied = true;
         var defender = targets[0];
         defender.RestoreMana(defender.ConsumeGuard() ? ParryMana * 2f : ParryMana);
+        defender.RestoreStamina(defender.Data.parryStaminaRestore);
         return true;
     }
 
@@ -310,6 +391,7 @@ public sealed class BattleTurnSequence
             switch (effect)
             {
                 case BattleEffect.Heal: amount = target.Heal(power); break;
+                case BattleEffect.Revive: amount = target.Revive(power); break;
                 case BattleEffect.Mana: amount = target.RestoreMana(power); break;
                 case BattleEffect.Poison:
                 case BattleEffect.Regeneration:
@@ -320,7 +402,10 @@ public sealed class BattleTurnSequence
                     amount = power;
                     break;
                 default:
+                    bool guarded = target.IsGuarding;
                     amount = target.TakeDamage(Mathf.Max(1f, (power < 0 ? CurrentActor.Data.attackPower : power) - target.Data.defense));
+                    if (effect == BattleEffect.Damage && amount > 0f && IsAlly(CurrentActor) != IsAlly(target))
+                        target.DamageStamina(staminaDamage, guarded);
                     break;
             }
             results.Add(amount);
@@ -329,9 +414,37 @@ public sealed class BattleTurnSequence
         return results;
     }
 
+    // El segundo golpe pertenece al mismo comando y conserva su objetivo.
+    public float ApplyBasicFollowUp()
+    {
+        if (State != BattleState.Busy || !basicAttack || !impactApplied || followUpApplied ||
+            CurrentActor == null || CurrentActor.IsDefeated || targets.Count != 1 || targets[0].IsDefeated) return 0f;
+        followUpApplied = true;
+        bool guarded = targets[0].IsGuarding;
+        float amount = targets[0].TakeDamage(Mathf.Max(1f, CurrentActor.Data.attackPower - targets[0].Data.defense));
+        if (amount > 0f)
+        {
+            CurrentActor.RestoreMana(BasicAttackMana);
+            if (IsAlly(CurrentActor) != IsAlly(targets[0]))
+                targets[0].DamageStamina(CurrentActor.Data.basicStaminaDamage, guarded);
+        }
+        return amount;
+    }
+
+    // La ruptura consume la próxima acción del personaje y restaura su aguante.
+    public bool SkipBrokenTurn()
+    {
+        if ((State != BattleState.EnemyTurn && State != BattleState.PlayerTurn) || CurrentActor == null || !CurrentActor.IsBroken) return false;
+        CurrentActor.RecoverFromBreak();
+        CompletedTurns++;
+        if (!CheckEnd()) State = BattleState.Charging;
+        return true;
+    }
+
     public bool Defend()
     {
         if (State != BattleState.PlayerTurn) return false;
+        CurrentActor.CommitAction();
         CurrentActor.Guard();
         if (timed) FinishTimedTurn();
         else Advance();
@@ -378,6 +491,12 @@ public sealed class BattleTurnSequence
             index++;
             if (index >= order.Count) { index = 0; Round++; }
             if (CurrentActor.IsDefeated) continue;
+            if (CurrentActor.IsBroken)
+            {
+                CurrentActor.RecoverFromBreak();
+                CompletedTurns++;
+                continue;
+            }
             CurrentActor.AdvanceStatuses(2f, statusTicks);
             if (CheckEnd()) return;
             if (CurrentActor.IsDefeated) continue;

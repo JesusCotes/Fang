@@ -40,7 +40,7 @@ public class BattleVisualProfile : ScriptableObject
             var electric = electricHurt?.ForDirection(direction);
             if (electric != null) return electric;
         }
-        var clips = defeated ? defeat : effect == BattleEffect.Heal || effect == BattleEffect.Mana ||
+        var clips = defeated ? defeat : effect == BattleEffect.Heal || effect == BattleEffect.Revive || effect == BattleEffect.Mana ||
             effect == BattleEffect.Regeneration ? heal : hurt;
         return clips?.ForDirection(direction);
     }

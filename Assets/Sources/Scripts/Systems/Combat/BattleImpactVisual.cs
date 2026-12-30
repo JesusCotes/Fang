@@ -47,7 +47,7 @@ public class BattleImpactVisual : MonoBehaviour
     private static readonly int FlashColorId = Shader.PropertyToID("_FlashColor");
     private static readonly int FlashAmountId = Shader.PropertyToID("_FlashAmount");
 
-    public void Initialize(BaseCharacter target, BattleEffect effect, float amount, bool isDefeated, Vector2 facing, bool reaction, bool isCast = false, bool periodic = false, Vector3? visualPosition = null, BattleImpactSettings impactSettings = null, BattleHitReaction hitReaction = BattleHitReaction.Standard)
+    public void Initialize(BaseCharacter target, BattleEffect effect, float amount, bool isDefeated, Vector2 facing, bool reaction, bool isCast = false, bool periodic = false, Vector3? visualPosition = null, BattleImpactSettings impactSettings = null, BattleHitReaction hitReaction = BattleHitReaction.Standard, string label = null)
     {
         settings = impactSettings ?? new BattleImpactSettings();
         defeated = isDefeated;
@@ -129,14 +129,14 @@ public class BattleImpactVisual : MonoBehaviour
         number.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         number.GetComponent<MeshRenderer>().sharedMaterial = number.font.material;
         number.GetComponent<MeshRenderer>().sortingLayerID = layer;
-        number.GetComponent<MeshRenderer>().sortingOrder = order + 20;
+        number.GetComponent<MeshRenderer>().sortingOrder = order + (label != null ? 100 : 20);
         number.anchor = TextAnchor.MiddleCenter;
         number.alignment = TextAlignment.Center;
         number.fontSize = 48;
         number.characterSize = .1f;
         number.fontStyle = FontStyle.Bold;
-        number.text = BattleStatusRules.IsStatus(effect) && !periodic ? BattleStatusRules.Name(effect) :
-            (effect == BattleEffect.Heal || effect == BattleEffect.Mana || effect == BattleEffect.Regeneration ? "+" : "−") + amount.ToString("0.##");
+        number.text = label ?? (effect == BattleEffect.Revive ? "¡Resucitado!" : BattleStatusRules.IsStatus(effect) && !periodic ? BattleStatusRules.Name(effect) :
+            (effect == BattleEffect.Heal || effect == BattleEffect.Mana || effect == BattleEffect.Regeneration ? "+" : "−") + amount.ToString("0.##"));
         number.color = color;
         if (damage)
         {

@@ -19,7 +19,16 @@ Los objetos añadidos están agrupados bajo `Ruta del corredor` en cada escena. 
 
 La salida de entrada exige la bandera de la puerta y la salida del corredor exige la bandera del puzle. La salida del trono comprueba el progreso de la misión. Los accesos sin condiciones siguen funcionando como antes.
 
-El antiguo Magus de `Entrance` queda desactivado y el encuentro de la ruta está en `Throne`. La apariencia del eco reutiliza el prefab de Magus con un color distinto y sus propios datos de combate. La Exploradora, llave y marca usan arte provisional.
+El antiguo Magus de `Entrance` queda desactivado y el encuentro de la ruta está en `Throne`. La apariencia del eco reutiliza el prefab de Magus con un color distinto y sus propios datos de combate. Los sprites de la ruta están en `Assets/Resources/UI/Icons`.
+
+## Herramientas de edición
+
+- `Tools/Fang/Route Art/Generate Missing Assets` crea únicamente los PNG ausentes. Conserva los existentes y no abre ni guarda escenas.
+- `Tools/Fang/Route Art/Regenerate Existing Sprites` sobrescribe los cuatro PNG tras confirmar. Conserva sus referencias e importación. Los objetos que usen esos sprites mostrarán el arte actualizado.
+- `Tools/Fang/Route Art/Assign Item Icons` configura los iconos de las definiciones de llave e insignia. Guarda solo esos recursos cuando cambian.
+- `Tools/Fang/Build Corridor Route in Game Scenes` es una herramienta de montaje inicial. Crea objetos y configura la misión en las cuatro escenas, que guarda explícitamente. Rechaza una ruta ya existente para evitar duplicados. Para cambios cotidianos se editan los objetos y recursos desde el Inspector.
+
+El material `IndicadoresRuta.mat` se mantiene como recurso compartido. La herramienta de montaje lo referencia junto con los sprites, el diálogo y las definiciones de misión. `QuestGiverMarker` controla en ejecución la visibilidad y animación del indicador mediante el identificador de misión.
 
 ## Verificación
 

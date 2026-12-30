@@ -68,6 +68,7 @@ public static class BattleStatusRules
         switch (effect)
         {
             case BattleEffect.Heal:
+            case BattleEffect.Revive:
             case BattleEffect.Regeneration: return new Color(.3f, 1f, .55f);
             case BattleEffect.Mana: return new Color(.35f, .7f, 1f);
             case BattleEffect.Poison: return new Color(.75f, .38f, 1f);
