@@ -9,8 +9,9 @@ public sealed class BattleStatus
     public float SpeedMultiplier { get; private set; }
     private float interval;
     private float untilPulse;
-    public float TimeToEvent => Effect == BattleEffect.Poison || Effect == BattleEffect.Regeneration
+    public float TimeToEvent => IsPeriodic
         ? Mathf.Min(Remaining, untilPulse) : Remaining;
+    private bool IsPeriodic => Effect == BattleEffect.Poison || Effect == BattleEffect.Regeneration || Effect == BattleEffect.Burn;
 
     public BattleStatus(BattleEffect effect, float power, float seconds, float tickInterval, float multiplier)
     {
@@ -32,7 +33,7 @@ public sealed class BattleStatus
     {
         float step = Mathf.Min(Mathf.Max(0, delta), Remaining);
         Remaining = Mathf.Max(0, Remaining - step);
-        if (Effect != BattleEffect.Poison && Effect != BattleEffect.Regeneration) return 0;
+        if (!IsPeriodic) return 0;
         untilPulse -= step;
         int count = 0;
         while (untilPulse <= .0001f)
@@ -48,7 +49,7 @@ public static class BattleStatusRules
 {
     public static bool IsStatus(BattleEffect effect) =>
         effect == BattleEffect.Poison || effect == BattleEffect.Regeneration || effect == BattleEffect.Stun ||
-        effect == BattleEffect.Slow || effect == BattleEffect.Haste;
+        effect == BattleEffect.Slow || effect == BattleEffect.Haste || effect == BattleEffect.Burn || effect == BattleEffect.AccuracyDown;
 
     public static string Name(BattleEffect effect)
     {
@@ -59,6 +60,8 @@ public static class BattleStatusRules
             case BattleEffect.Stun: return "Aturdimiento";
             case BattleEffect.Slow: return "Lentitud";
             case BattleEffect.Haste: return "Prisa";
+            case BattleEffect.Burn: return "Quemadura";
+            case BattleEffect.AccuracyDown: return "Precisión reducida";
             default: return "";
         }
     }
@@ -72,6 +75,8 @@ public static class BattleStatusRules
             case BattleEffect.Regeneration: return new Color(.3f, 1f, .55f);
             case BattleEffect.Mana: return new Color(.35f, .7f, 1f);
             case BattleEffect.Poison: return new Color(.75f, .38f, 1f);
+            case BattleEffect.Burn: return new Color(1f, .36f, .12f);
+            case BattleEffect.AccuracyDown: return new Color(.76f, .66f, .45f);
             case BattleEffect.Stun: return new Color(1f, .86f, .3f);
             case BattleEffect.Slow: return new Color(.35f, .65f, 1f);
             case BattleEffect.Haste: return new Color(.3f, 1f, .85f);

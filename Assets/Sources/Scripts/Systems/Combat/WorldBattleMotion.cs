@@ -27,7 +27,8 @@ public class WorldBattleMotion : MonoBehaviour
 
     public IEnumerator Play(BaseCharacter attacker, BaseCharacter target, LayerMask obstacles, bool casting, Action impact,
         float windupSeconds = .22f, Action<float> windupProgress = null, bool melee = true, BattleEffect? castEffect = null,
-        Func<bool> followUpReady = null, Action followUpImpact = null, Vector2? aimPosition = null)
+        Func<bool> followUpReady = null, Action followUpImpact = null, Vector2? aimPosition = null,
+        BattleDirectionalClips actionClips = null)
     {
         StopPresentation();
         LastApproachSucceeded = true;
@@ -85,10 +86,11 @@ public class WorldBattleMotion : MonoBehaviour
         if (castEffect.HasValue) ShowCast(attacker, castEffect.Value);
         var profile = attacker.characterData.battleVisuals;
         float recovery = attacker == target ? .15f : traveled.Count > 1 ? .32f : .42f;
-        usingActorAnimator = attacker.PlayActionAnimation(casting, facing, windupSeconds + recovery);
+        var customClip = actionClips?.ForDirection(facing);
+        usingActorAnimator = customClip == null && attacker.PlayActionAnimation(casting, facing, windupSeconds + recovery);
         if (!usingActorAnimator)
         {
-            sampler = new BattleSpriteSampler(profile != null ? profile.ActionClip(casting, facing) : null);
+            sampler = new BattleSpriteSampler(customClip != null ? customClip : profile != null ? profile.ActionClip(casting, facing) : null);
             BeginProxy();
         }
         yield return AnimateProgress(windupSeconds, 0f, .6f, windupProgress);

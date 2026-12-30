@@ -41,6 +41,21 @@ public class BattleManager : Singleton<BattleManager>
     [Header("Ataques temporizados")]
     [SerializeField] private bool enableTimedBasicHits = true;
     [SerializeField, Min(.05f)] private float timedHitWindowSeconds = .18f;
+    [Header("Combo compartido")]
+    [SerializeField, Min(1)] private int comboCapacity = 5;
+    [SerializeField, Min(0)] private int initialComboPoints;
+    [SerializeField, Min(0)] private int basicComboGain = 1;
+    [SerializeField, Min(0)] private int abilityComboGain = 1;
+    [SerializeField, Min(0)] private int parryComboGain = 1;
+    [SerializeField, Min(0)] private int doubleHitComboBonus = 1;
+    private readonly BattleComboMeter comboMeter = new BattleComboMeter();
+    public int ComboPoints => comboMeter.Points;
+    public int ComboCapacity => comboMeter.Capacity;
+    [Header("Contraposición elemental")]
+    [SerializeField] private BattleElementSettings elementSettings = new BattleElementSettings();
+    [SerializeField] private BattleTerrainSettings terrainSettings = new BattleTerrainSettings();
+    private readonly BattleTerrainSystem terrain = new BattleTerrainSystem();
+    private readonly List<BattleParticipant> terrainActors = new List<BattleParticipant>();
     private bool timedHitActive, timedHitOpen, timedHitAttempted, timedHitSucceeded;
 
     private readonly BattleTurnSequence sequence = new BattleTurnSequence();
@@ -72,6 +87,7 @@ public class BattleManager : Singleton<BattleManager>
     private int targetIndex;
     private BattleAbility selectedAbility;
     private BattleItem selectedItem;
+    private int comboAvailability;
     private BattleEnvironmentObject selectedEnvironment;
     private readonly List<BattleEnvironmentObject> environmentObjects = new List<BattleEnvironmentObject>();
     private readonly HashSet<BattleEnvironmentObject> usedEnvironment = new HashSet<BattleEnvironmentObject>();
@@ -87,6 +103,7 @@ public class BattleManager : Singleton<BattleManager>
     }
     private void OnDisable()
     {
+        terrain.End();
         ActionVisualActor = null;
         parryActive = parryOpen = false;
         SceneManager.sceneUnloaded -= OnSceneUnloaded;
@@ -124,6 +141,7 @@ public class BattleManager : Singleton<BattleManager>
             if (element.gameObject.scene == enemy.gameObject.scene && element.IsInRange(encounterCenter))
                 environmentObjects.Add(element);
         environmentObjects.Sort((a, b) => string.CompareOrdinal(a.displayName, b.displayName));
+        terrain.Begin(environmentObjects, terrainSettings);
         playerParty.Add(player);
         enemyParty.Add(enemy);
         var group = enemy.GetComponentInParent<BattleEncounterGroup>();
@@ -353,6 +371,8 @@ public class BattleManager : Singleton<BattleManager>
 
     private void StartTurns()
     {
+        comboMeter.Reset(comboCapacity, initialComboPoints);
+        sequence.ConfigureElements(elementSettings);
         selectingTarget = false;
         commandActor = null;
         actors.Clear();
@@ -374,6 +394,9 @@ public class BattleManager : Singleton<BattleManager>
             actors[participant] = member;
         }
         if (!sequence.StartTimedBattle(p, allies, opponents, enablePartyStamina)) { RestoreExploration(false); return; }
+        terrainActors.Clear();
+        terrainActors.AddRange(sequence.Allies);
+        terrainActors.AddRange(sequence.Enemies);
         timeGauge.Initialize(sequence.Allies, sequence.Enemies, atbFillSeconds, atbReferenceSpeed);
         menuPage = WorldBattleHud.Page.Actions;
         hud?.BuildTimeGauges(timeGauge.Participants);
@@ -522,7 +545,7 @@ public class BattleManager : Singleton<BattleManager>
             Random.value < actor.Data.basicAttackChance) return null;
         var candidates = new List<BattleAbility>();
         foreach (var ability in actor.Data.abilities)
-            if (ability != null && ability.target != BattleTargetMode.Self && ability.manaCost <= actor.CurrentMana &&
+            if (ability != null && !(ability is BattleComboAbility) && ability.target != BattleTargetMode.Self && ability.manaCost <= actor.CurrentMana &&
                 (ability.effect == BattleEffect.Damage ||
                  (BattleStatusRules.IsStatus(ability.effect) && !target.HasStatus(ability.effect))))
                 candidates.Add(ability);
@@ -531,8 +554,57 @@ public class BattleManager : Singleton<BattleManager>
 
     public BaseCharacter CommandingCharacter => commandActor != null ? CommandCharacter : null;
     public bool IsFriendly(BaseCharacter character) => character != null && playerParty.Contains(character);
-    public IReadOnlyList<BattleAbility> Abilities => commandActor != null ? commandActor.Data.abilities : null;
+    public IReadOnlyList<BattleAbility> Abilities
+    {
+        get
+        {
+            var result = new List<BattleAbility>();
+            if (commandActor?.Data.abilities == null) return result;
+            foreach (var ability in commandActor.Data.abilities)
+                if (ability != null && (!(ability is BattleComboAbility combo) || FindComboPartner(combo) != null)) result.Add(ability);
+            return result;
+        }
+    }
     public float PlayerMana => commandActor != null ? commandActor.CurrentMana : 0f;
+
+    private BattleParticipant FindComboPartner(BattleComboAbility combo)
+    {
+        if (combo == null || combo.partner == null || commandActor == null || commandActor.Data == combo.partner) return null;
+        BattleParticipant found = null;
+        foreach (var ally in sequence.Allies)
+        {
+            if (ally == commandActor || ally.Data != combo.partner || ally.Data.abilities == null || !ally.Data.abilities.Contains(combo)) continue;
+            if (IsComboPartnerReady(ally, combo)) return ally;
+            if (found == null) found = ally;
+        }
+        return found;
+    }
+
+    private bool IsComboPartnerReady(BattleParticipant ally, BattleComboAbility combo) => ally != null &&
+        !ally.IsDefeated && !ally.IsStunned && !ally.IsBroken && timeGauge.IsReady(ally) && ally.CurrentMana >= combo.partnerManaCost;
+
+    public bool CanSelectAbility(BattleAbility ability) => ability != null && commandActor != null &&
+        ability.manaCost <= PlayerMana && (!(ability is BattleComboAbility combo) ||
+        comboMeter.CanSpend(combo.comboCost) && IsComboPartnerReady(FindComboPartner(combo), combo));
+
+    public string AbilityButtonLabel(BattleAbility ability)
+    {
+        if (!(ability is BattleComboAbility combo)) return $"{ability.displayName} · {ability.manaCost} MP" +
+            (ability.element != BattleElement.None ? $" · {BattleElementNames.Name(ability.element)}" : "");
+        var partner = FindComboPartner(combo);
+        string status = !comboMeter.CanSpend(combo.comboCost) ? "Falta combo" : PlayerMana < combo.manaCost ? "Sin MP" : partner == null ? "Sin compañero" : partner.IsDefeated ? "KO" : partner.IsStunned ? "Aturdido" :
+            partner.IsBroken ? "Ruptura" : partner.CurrentMana < combo.partnerManaCost ? "Sin MP" : !timeGauge.IsReady(partner) ? "Cargando" : "Listo";
+        return $"{ability.displayName} · {combo.comboCost} combo\n{combo.manaCost}+{combo.partnerManaCost} MP · {status}";
+    }
+
+    private int ComboAvailability()
+    {
+        int hash = 17;
+        if (commandActor?.Data.abilities == null) return hash;
+        foreach (var ability in commandActor.Data.abilities)
+            if (ability is BattleComboAbility) hash = unchecked(hash * 31 + AbilityButtonLabel(ability).GetHashCode() + (CanSelectAbility(ability) ? 1 : 0));
+        return hash;
+    }
     public string StatusSummary(BaseCharacter character)
     {
         if (character == null) return "";
@@ -560,11 +632,14 @@ public class BattleManager : Singleton<BattleManager>
     public int ItemCount(BattleItem item) => player?.BattleInventory?.Count(item) ?? 0;
 
     private bool CanUseEnvironment(BattleEnvironmentObject element) => element != null && element.isActiveAndEnabled &&
-        (!element.oncePerBattle || !usedEnvironment.Contains(element));
+        (element.IsElementalSurface || !element.oncePerBattle || !usedEnvironment.Contains(element));
+
+    private bool CanTargetEnvironment(BattleEnvironmentObject element, BattleAbility ability) => CanUseEnvironment(element) &&
+        element.CanTarget(ability) && (!element.IsElementalSurface || terrain.CanReact(element, ability.element));
 
     public List<BattleEnvironmentObject> EnvironmentOptions
     {
-        get { return environmentObjects.FindAll(e => CanUseEnvironment(e) && e.requiredAbility == null); }
+        get { return environmentObjects.FindAll(e => CanUseEnvironment(e) && !e.IsElementalSurface && e.requiredAbility == null); }
     }
     public BattleEnvironmentObject SelectedEnvironment => selectedEnvironment;
 
@@ -577,7 +652,7 @@ public class BattleManager : Singleton<BattleManager>
 
     public void SelectEnvironment(BattleEnvironmentObject element)
     {
-        if (state != BattleState.PlayerTurn || !CanUseEnvironment(element) || element.requiredAbility != null || !environmentObjects.Contains(element)) return;
+        if (state != BattleState.PlayerTurn || !CanUseEnvironment(element) || element.IsElementalSurface || element.requiredAbility != null || !environmentObjects.Contains(element)) return;
         selectedEnvironment = element;
         menuPage = WorldBattleHud.Page.EnvironmentConfirm;
         Show(menuPage, "Activar · " + element.displayName);
@@ -586,7 +661,7 @@ public class BattleManager : Singleton<BattleManager>
     public void ConfirmEnvironment()
     {
         var element = selectedEnvironment;
-        if (state != BattleState.PlayerTurn || !CanUseEnvironment(element) || element.requiredAbility != null || !environmentObjects.Contains(element))
+        if (state != BattleState.PlayerTurn || !CanUseEnvironment(element) || element.IsElementalSurface || element.requiredAbility != null || !environmentObjects.Contains(element))
         {
             BackToActions();
             return;
@@ -614,6 +689,8 @@ public class BattleManager : Singleton<BattleManager>
                 var amounts = sequence.ApplyCommand();
                 applied = true;
                 if (direct && triggerAbility == null) sequence.CurrentActor.RestoreMana(BattleTurnSequence.BasicAttackMana);
+                if (direct && sequence.IsAlly(sequence.CurrentActor) && amounts.Exists(n => n > 0))
+                    comboMeter.Add(triggerAbility == null ? basicComboGain : abilityComboGain);
                 if (element.oncePerBattle) usedEnvironment.Add(element);
                 SyncVitals();
                 for (int i = 0; i < amounts.Count; i++)
@@ -652,6 +729,7 @@ public class BattleManager : Singleton<BattleManager>
         if (state == BattleState.PlayerTurn && !selectingTarget)
         {
             menuPage = WorldBattleHud.Page.Abilities;
+            comboAvailability = ComboAvailability();
             Show(menuPage, "Elige una habilidad");
         }
     }
@@ -678,7 +756,7 @@ public class BattleManager : Singleton<BattleManager>
     public void SelectAttack() => SelectCommand(null, null);
     public void SelectAbility(BattleAbility ability)
     {
-        if (ability != null && Abilities != null && ContainsAbility(ability) && ability.manaCost <= PlayerMana)
+        if (CanSelectAbility(ability) && ContainsAbility(ability))
             SelectCommand(ability, null);
     }
     private bool ContainsAbility(BattleAbility ability)
@@ -742,10 +820,10 @@ public class BattleManager : Singleton<BattleManager>
         {
             foreach (var opponent in sequence.Enemies)
                 if (!opponent.IsDefeated) targets.Add(actors[opponent]);
-            if (selectedItem == null && (selectedAbility == null ||
+            if (selectedItem == null && !(selectedAbility is BattleComboAbility) && (selectedAbility == null ||
                 (selectedAbility.target == BattleTargetMode.Enemy && selectedAbility.effect == BattleEffect.Damage)))
                 foreach (var element in environmentObjects)
-                    if (CanUseEnvironment(element) && element.CanTarget(selectedAbility)) environmentTargets.Add(element);
+                    if (CanTargetEnvironment(element, selectedAbility)) environmentTargets.Add(element);
         }
         int previousIndex = previous != null ? targets.IndexOf(previous) : -1;
         if (previousEnvironment != null && environmentTargets.Contains(previousEnvironment))
@@ -788,19 +866,34 @@ public class BattleManager : Singleton<BattleManager>
     public void CancelAttack() => BackToActions();
     public void ConfirmAttack()
     {
-        if (state != BattleState.PlayerTurn || !selectingTarget || targets.Count == 0 ||
-            (selectedItem != null && ItemCount(selectedItem) <= 0) ||
-            (selectedAbility != null && selectedAbility.manaCost > PlayerMana)) return;
+        if (state != BattleState.PlayerTurn || !selectingTarget || targets.Count == 0) return;
+        if ((selectedItem != null && ItemCount(selectedItem) <= 0) ||
+            (selectedAbility != null && (!CanSelectAbility(selectedAbility) || !ContainsAbility(selectedAbility))))
+        {
+            BackToActions();
+            Show(menuPage, "La acción ya no está disponible");
+            return;
+        }
         var environment = SelectedEnvironmentTarget;
         if (environment != null)
         {
-            if (!CanUseEnvironment(environment) || !environment.CanTarget(selectedAbility))
+            if (!CanTargetEnvironment(environment, selectedAbility))
             {
                 RefreshTargets();
                 if (selectingTarget) ShowTarget();
                 return;
             }
             var ability = selectedAbility;
+            if (environment.IsElementalSurface)
+            {
+                if (!ActivateReady(commandActor) || !sequence.BeginTerrainAction(ability)) return;
+                selectingTarget = false;
+                ClearEnvironmentTargets();
+                menuPage = WorldBattleHud.Page.Actions;
+                state = BattleState.Busy;
+                routine = StartCoroutine(ResolveTerrain(environment, CommandCharacter, ability));
+                return;
+            }
             if (!ActivateReady(commandActor) || !sequence.BeginEnvironmentAction(environment, ability)) return;
             selectingTarget = false;
             ClearEnvironmentTargets();
@@ -811,15 +904,42 @@ public class BattleManager : Singleton<BattleManager>
         }
         BattleParticipant target = null;
         foreach (var pair in actors) if (pair.Value == targets[targetIndex]) { target = pair.Key; break; }
+        var combo = selectedAbility as BattleComboAbility;
+        var partner = combo != null ? FindComboPartner(combo) : null;
         if (target == null || (SelectedEffect == BattleEffect.Revive ? !target.IsDefeated : target.IsDefeated) || !ActivateReady(commandActor)) return;
-        if (!sequence.BeginCommand(BattleState.PlayerTurn, selectedAbility, selectedItem, target)) return;
+        if (combo != null)
+        {
+            bool reserved = timeGauge.Consume(partner);
+            if (!reserved || !partner.SpendMana(combo.partnerManaCost))
+            {
+                if (reserved) timeGauge.RefundReady(partner);
+                timeGauge.RefundReady(commandActor);
+                sequence.ReleaseTimedActor();
+                PresentTurn();
+                return;
+            }
+        }
+        if (!sequence.BeginCommand(BattleState.PlayerTurn, selectedAbility, selectedItem, target))
+        {
+            if (combo != null)
+            {
+                partner.RestoreMana(combo.partnerManaCost);
+                timeGauge.RefundReady(partner);
+            }
+            timeGauge.RefundReady(commandActor);
+            sequence.ReleaseTimedActor();
+            BackToActions();
+            PresentTurn();
+            return;
+        }
+        if (combo != null) comboMeter.Spend(combo.comboCost);
         if (selectedItem != null) player.BattleInventory.Consume(selectedItem);
         if (enemyParty.Contains(targets[targetIndex])) enemy = targets[targetIndex];
         selectingTarget = false;
         ClearEnvironmentTargets();
         menuPage = WorldBattleHud.Page.Actions;
         state = BattleState.Busy;
-        routine = StartCoroutine(ResolveAction(CommandCharacter, targets[targetIndex], true, selectedAbility, selectedItem));
+        routine = StartCoroutine(ResolveAction(CommandCharacter, targets[targetIndex], true, selectedAbility, selectedItem, partner));
     }
 
     public void Defend()
@@ -838,17 +958,82 @@ public class BattleManager : Singleton<BattleManager>
         PresentTurn();
     }
 
+    private IEnumerator ResolveTerrain(BattleEnvironmentObject surface, BaseCharacter actor, BattleAbility ability)
+    {
+        EnsureMotion();
+        bool applied = false;
+        Show(WorldBattleHud.Page.Waiting, ability.displayName + " · " + surface.displayName);
+        if (actor != null && surface != null)
+        {
+            ActionVisualActor = actor;
+            try
+            {
+                yield return motion.Play(actor, actor, obstacleLayer, true, () =>
+                {
+                    if (!CanTargetEnvironment(surface, ability) || !terrain.React(surface, ability.element, out string reaction)) return;
+                    applied = sequence.ApplyTerrainAction();
+                    if (applied && sequence.IsAlly(sequence.CurrentActor)) comboMeter.Add(abilityComboGain);
+                    Show(WorldBattleHud.Page.Waiting, reaction);
+                }, .55f, null, false, ability.effect, null, null, surface.transform.position);
+            }
+            finally { ActionVisualActor = null; }
+        }
+        if (!applied)
+        {
+            sequence.CurrentActor.RestoreMana(ability.manaCost);
+            sequence.CancelCommand();
+            Show(WorldBattleHud.Page.Waiting, "Superficie no disponible");
+        }
+        SyncVitals();
+        yield return new WaitForSeconds(.3f);
+        sequence.FinishAttack();
+        routine = null;
+        PresentTurn();
+    }
+
     private IEnumerator ResolveAction(BaseCharacter attacker, BaseCharacter target, bool playerAttacks,
-        BattleAbility actionAbility, BattleItem actionItem)
+        BattleAbility actionAbility, BattleItem actionItem, BattleParticipant comboPartner = null)
     {
         if (!playerAttacks) yield return new WaitForSeconds(.3f);
+        var combo = actionAbility as BattleComboAbility;
+        if (combo != null && (attacker == null || target == null || CharacterFor(comboPartner) == null))
+        {
+            RefundCombo(combo, comboPartner);
+            sequence.CurrentActor.RestoreMana(combo.manaCost);
+            sequence.CancelCommand();
+            sequence.FinishAttack();
+            routine = null;
+            PresentTurn();
+            yield break;
+        }
         if (attacker == null || target == null) yield break;
         string action = actionAbility != null ? actionAbility.displayName : actionItem != null ? actionItem.displayName : "Ataque";
         Show(WorldBattleHud.Page.Waiting, $"{attacker.characterData.characterName} · {action}");
         EnsureMotion();
-        bool canParry = enableParry && !playerAttacks && playerParty.Contains(target) &&
+        if (combo != null)
+        {
+            var partnerView = CharacterFor(comboPartner);
+            ActionVisualActor = partnerView;
+            try
+            {
+                yield return motion.Play(partnerView, target, obstacleLayer, true, () => { }, .4f, null, false,
+                    sequence.CurrentEffect, null, null, null, combo.partnerClips);
+            }
+            finally { ActionVisualActor = null; }
+            if (!motion.LastApproachSucceeded)
+            {
+                RefundCombo(combo, comboPartner);
+                sequence.CurrentActor.RestoreMana(combo.manaCost);
+                sequence.CancelCommand();
+                sequence.FinishAttack();
+                routine = null;
+                PresentTurn();
+                yield break;
+            }
+        }
+        bool canParry = enableParry && !sequence.LastActionMissed && !playerAttacks && playerParty.Contains(target) &&
             sequence.Targets.Count == 1 && sequence.CurrentEffect == BattleEffect.Damage;
-        bool canTimeHit = enableTimedBasicHits && playerAttacks && actionAbility == null && actionItem == null;
+        bool canTimeHit = enableTimedBasicHits && !sequence.LastActionMissed && playerAttacks && actionAbility == null && actionItem == null;
         timedHitActive = timedHitOpen = timedHitAttempted = timedHitSucceeded = false;
         if (canParry)
         {
@@ -872,6 +1057,7 @@ public class BattleManager : Singleton<BattleManager>
                 float staminaBeforeParry = defender.Stamina;
                 if (parrySucceeded && sequence.ParryCommand())
                 {
+                    int comboGain = comboMeter.Add(parryComboGain);
                     SyncVitals();
                     float restoredMana = defender.CurrentMana - manaBeforeParry;
                     float restoredStamina = defender.Stamina - staminaBeforeParry;
@@ -879,7 +1065,8 @@ public class BattleManager : Singleton<BattleManager>
                     if (restoredStamina > 0) motion.ShowNotice(target, $"+{restoredStamina:0.##} aguante");
                     Show(WorldBattleHud.Page.Waiting, "¡Parry!" +
                         (restoredMana > 0 ? $" · +{restoredMana:0.##} MP" : "") +
-                        (restoredStamina > 0 ? $" · +{restoredStamina:0.##} aguante" : ""));
+                        (restoredStamina > 0 ? $" · +{restoredStamina:0.##} aguante" : "") +
+                        (comboGain > 0 ? $" · +{comboGain} combo" : ""));
                     return;
                 }
             }
@@ -889,6 +1076,15 @@ public class BattleManager : Singleton<BattleManager>
             var previouslyBroken = new HashSet<BattleParticipant>();
             foreach (var participant in sequence.Targets) if (participant.IsBroken) previouslyBroken.Add(participant);
             var amounts = sequence.ApplyCommand();
+            if (sequence.LastActionMissed)
+            {
+                foreach (var participant in sequence.Targets)
+                    if (actors.TryGetValue(participant, out var missed) && missed != null) motion.ShowNotice(missed, "Fallo");
+                Show(WorldBattleHud.Page.Waiting, "¡Ataque fallido!");
+                return;
+            }
+            int earnedCombo = playerAttacks && combo == null && actionItem == null && amounts.Exists(n => n > 0)
+                ? comboMeter.Add(actionAbility == null ? basicComboGain : abilityComboGain) : 0;
             SyncVitals();
             bool brokeStamina = false;
             for (int i = 0; i < amounts.Count && i < sequence.Targets.Count; i++)
@@ -899,11 +1095,23 @@ public class BattleManager : Singleton<BattleManager>
                 motion.ShowImpact(affected, sequence.CurrentEffect, amounts[i], participant.IsDefeated, facing,
                     !BattleStatusRules.IsStatus(sequence.CurrentEffect), false,
                     actionAbility != null ? actionAbility.hitReaction : BattleHitReaction.Standard);
+                if (combo != null && combo.impactPrefab != null)
+                {
+                    var visual = Instantiate(combo.impactPrefab, affected.transform.position, Quaternion.identity);
+                    Destroy(visual, combo.impactLifetime);
+                }
                 if (participant.IsBroken && !previouslyBroken.Contains(participant))
                 {
                     brokeStamina = true;
                     motion.ShowNotice(affected, "¡Ruptura!");
                 }
+            }
+            foreach (var reaction in sequence.ElementEvents)
+            {
+                if (!actors.TryGetValue(reaction.Target, out var affected) || affected == null) continue;
+                motion.ShowNotice(affected, reaction.Name);
+                if (reaction.Amount > 0)
+                    motion.ShowImpact(affected, reaction.Effect, reaction.Amount, reaction.Target.IsDefeated, Vector2.down, false);
             }
             float attackMana = actionAbility == null && actionItem == null ? actor.CurrentMana - manaBeforeImpact : 0f;
             if (attackMana > 0f)
@@ -911,7 +1119,8 @@ public class BattleManager : Singleton<BattleManager>
             string defenseMessage = guarded ? " · Guardia" : "";
             if (canParry && parryAttempted) defenseMessage = " · Parry fallido" + defenseMessage;
             Show(WorldBattleHud.Page.Waiting, $"{action} · {string.Join(" / ", amounts.ConvertAll(n => n.ToString("0.##")))}" +
-                defenseMessage + (brokeStamina ? " · ¡Ruptura!" : "") + (attackMana > 0f ? $" · +{attackMana:0.##} MP" : ""));
+                defenseMessage + (brokeStamina ? " · ¡Ruptura!" : "") + (attackMana > 0f ? $" · +{attackMana:0.##} MP" : "") +
+                (earnedCombo > 0 ? $" · +{earnedCombo} combo" : ""));
         };
         LayerMask obstacles = obstacleLayer | attacker.characterData.obstacleLayer | target.characterData.obstacleLayer;
         float windup = Mathf.Max(.25f, parryWindupSeconds);
@@ -941,12 +1150,14 @@ public class BattleManager : Singleton<BattleManager>
             SyncVitals();
             if (amount > 0f)
             {
+                int earnedCombo = comboMeter.Add(doubleHitComboBonus);
                 motion.ShowImpact(target, BattleEffect.Damage, amount, sequence.Targets[0].IsDefeated,
                     (Vector2)(attacker.transform.position - target.transform.position));
                 if (!wasBroken && sequence.Targets[0].IsBroken) motion.ShowNotice(target, "¡Ruptura!");
                 float mana = actor.CurrentMana - before;
                 if (mana > 0f) motion.ShowImpact(attacker, BattleEffect.Mana, mana, false, Vector2.down, false);
-                Show(WorldBattleHud.Page.Waiting, "¡Golpe doble! · " + amount.ToString("0.##") + (mana > 0 ? " · +" + mana.ToString("0.##") + " MP" : ""));
+                Show(WorldBattleHud.Page.Waiting, "¡Golpe doble! · " + amount.ToString("0.##") + (mana > 0 ? " · +" + mana.ToString("0.##") + " MP" : "") +
+                    (earnedCombo > 0 ? $" · +{earnedCombo} combo" : ""));
             }
         }) : null;
         ActionVisualActor = attacker;
@@ -955,7 +1166,8 @@ public class BattleManager : Singleton<BattleManager>
         yield return motion.Play(attacker, target, obstacles, actionAbility != null || actionItem != null, impact,
             canParry ? windup : .55f, timingProgress,
             actionAbility == null && actionItem == null || actionAbility != null && actionAbility.range == BattleActionRange.Melee,
-            actionAbility != null || actionItem != null ? (BattleEffect?)sequence.CurrentEffect : null, followUpReady, followUpImpact);
+            actionAbility != null || actionItem != null ? (BattleEffect?)sequence.CurrentEffect : null, followUpReady, followUpImpact,
+            null, combo != null ? combo.initiatorClips : null);
         }
         finally { ActionVisualActor = null; }
         timedHitActive = timedHitOpen = false;
@@ -965,6 +1177,7 @@ public class BattleManager : Singleton<BattleManager>
             parryActive = parryOpen = false;
             hud?.SetParryCue(0);
             if (actionAbility != null) sequence.CurrentActor.RestoreMana(actionAbility.manaCost);
+            if (combo != null) RefundCombo(combo, comboPartner);
             sequence.CancelCommand();
             SyncVitals();
             Show(WorldBattleHud.Page.Waiting, "No se pudo alcanzar el objetivo");
@@ -974,6 +1187,15 @@ public class BattleManager : Singleton<BattleManager>
         sequence.FinishAttack();
         routine = null;
         PresentTurn();
+    }
+
+    private void RefundCombo(BattleComboAbility combo, BattleParticipant partner)
+    {
+        if (combo == null) return;
+        comboMeter.Add(combo.comboCost);
+        if (partner == null) return;
+        partner.RestoreMana(combo.partnerManaCost);
+        timeGauge.RefundReady(partner);
     }
 
     private void EnsureMotion()
@@ -1023,6 +1245,8 @@ public class BattleManager : Singleton<BattleManager>
 
     private void RestoreExploration(bool victory, bool restoreCamera = true, bool preserveDefeat = false)
     {
+        terrain.End();
+        terrainActors.Clear();
         ClearEnvironmentTargets();
         ActionVisualActor = null;
         if (!preserveDefeat)
@@ -1143,6 +1367,16 @@ public class BattleManager : Singleton<BattleManager>
             bool waiting = waitWhileSelecting && state == BattleState.PlayerTurn && menuPage != WorldBattleHud.Page.Actions;
             if (!waiting && Time.deltaTime > 0)
             {
+                terrain.Advance(Time.deltaTime, terrainActors, TerrainPosition);
+                if (terrain.DamageTicks.Count > 0)
+                {
+                    EnsureMotion();
+                    foreach (var tick in terrain.DamageTicks)
+                        if (actors.TryGetValue(tick.Target, out var affected) && affected != null)
+                            motion.ShowImpact(affected, BattleEffect.Burn, tick.Amount, tick.Target.IsDefeated, Vector2.down, false, true);
+                    SyncVitals();
+                    if (sequence.CheckTerrainOutcome()) { PresentTurn(); return; }
+                }
                 if (sequence.AdvanceTime(Time.deltaTime, timeGauge))
                 {
                     PresentTurn();
@@ -1154,10 +1388,21 @@ public class BattleManager : Singleton<BattleManager>
             if (!waiting && Time.deltaTime > 0 && next != null) StartReadyEnemy(next);
         }
         hud?.RefreshTimeGauges();
+        if (state == BattleState.PlayerTurn && menuPage == WorldBattleHud.Page.Abilities)
+        {
+            int availability = ComboAvailability();
+            if (availability != comboAvailability)
+            {
+                comboAvailability = availability;
+                Show(menuPage, "Elige una habilidad");
+            }
+        }
         if (state != BattleState.PlayerTurn || !selectingTarget) return;
         if (Input.GetKeyDown(KeyCode.Escape)) CancelAttack();
         else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) ConfirmAttack();
     }
+    private Vector2? TerrainPosition(BattleParticipant actor) =>
+        actors.TryGetValue(actor, out var character) && character != null ? (Vector2?)character.transform.position : null;
     private void OnSceneUnloaded(Scene scene)
     {
         if (hud != null && (player == null || enemy == null))

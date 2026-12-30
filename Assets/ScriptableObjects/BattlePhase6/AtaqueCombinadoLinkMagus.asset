@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bffc668528a1a144caeaaa977fd77f56, type: 3}
+  m_Name: AtaqueCombinadoLinkMagus
+  m_EditorClassIdentifier: Assembly-CSharp::BattleComboAbility
+  displayName: Ataque combinado
+  manaCost: 3
+  effect: 0
+  hitReaction: 0
+  target: 0
+  range: 0
+  power: 6
+  staminaDamage: 1
+  durationTurns: 3
+  durationSeconds: 6
+  tickInterval: 2
+  speedMultiplier: 1
+  partner: {fileID: 11400000, guid: 4b4b734b0089b6a4596f4a702f68bc86, type: 2}
+  partnerManaCost: 2
+  comboCost: 3
+  initiatorClips:
+    front: {fileID: 0}
+    back: {fileID: 0}
+    left: {fileID: 0}
+    right: {fileID: 0}
+  partnerClips:
+    front: {fileID: 0}
+    back: {fileID: 0}
+    left: {fileID: 0}
+    right: {fileID: 0}
+  impactPrefab: {fileID: 0}
+  impactLifetime: 2

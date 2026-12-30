@@ -13,6 +13,8 @@ public class WorldBattleHud : MonoBehaviour
     private Font font;
     private Text status;
     private RectTransform controls;
+    private RectTransform comboPanel, comboFill;
+    private Text comboLabel;
     private BaseCharacter frontTarget;
     private Page currentPage;
     private int listPage;
@@ -31,6 +33,8 @@ public class WorldBattleHud : MonoBehaviour
         public SpriteRenderer Sprite;
         public RectTransform Root, TimeRoot, TimeFill;
         public RectTransform StaminaRoot, StaminaFill;
+        public RectTransform ElementRoot;
+        public Text ElementLabel;
         public Image TimeImage;
         public Image StaminaImage;
         public Text TimeLabel;
@@ -66,6 +70,21 @@ public class WorldBattleHud : MonoBehaviour
         controls = Panel(transform, "Controls", new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 24), new Vector2(680, 214));
         controls.GetComponent<Image>().raycastTarget = false;
         status = Label(controls, "", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -8), new Vector2(656, 36), 20);
+        comboPanel = Panel(transform, "Combo del grupo", new Vector2(.5f, 1), new Vector2(.5f, 1),
+            new Vector2(0, -12), new Vector2(230, 48));
+        comboPanel.GetComponent<Image>().raycastTarget = false;
+        comboLabel = Label(comboPanel, "", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -2), new Vector2(220, 25), 17);
+        var comboTrack = Panel(comboPanel, "Barra de combo", new Vector2(.5f, 1), new Vector2(.5f, 1),
+            new Vector2(0, -31), new Vector2(204, 10));
+        comboTrack.GetComponent<Image>().raycastTarget = false;
+        var fillObject = new GameObject("Puntos de combo", typeof(RectTransform), typeof(Image));
+        comboFill = fillObject.GetComponent<RectTransform>();
+        comboFill.SetParent(comboTrack, false);
+        comboFill.anchorMin = Vector2.zero;
+        comboFill.anchorMax = Vector2.one;
+        comboFill.offsetMin = comboFill.offsetMax = Vector2.zero;
+        fillObject.GetComponent<Image>().color = new Color(.96f, .66f, .22f);
+        fillObject.GetComponent<Image>().raycastTarget = false;
         environmentMarker = Panel(transform, "Objetivo de entorno", new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(112, 25));
         environmentMarker.GetComponent<Image>().color = new Color(1f, .79f, .25f);
         environmentMarker.GetComponent<Image>().raycastTarget = false;
@@ -87,6 +106,7 @@ public class WorldBattleHud : MonoBehaviour
             if (card.Root != null) Destroy(card.Root.gameObject);
             if (card.TimeRoot != null) Destroy(card.TimeRoot.gameObject);
             if (card.StaminaRoot != null) Destroy(card.StaminaRoot.gameObject);
+            if (card.ElementRoot != null) Destroy(card.ElementRoot.gameObject);
         }
         actorCards.Clear();
         if (participants == null) return;
@@ -131,11 +151,17 @@ public class WorldBattleHud : MonoBehaviour
                     new Vector2(0, -10), new Vector2(124, 18), 13);
                 staminaLabel.gameObject.SetActive(false);
             }
+            var elementRoot = Panel(transform, "Elemento " + actor.Data.characterName, new Vector2(.5f, .5f),
+                new Vector2(.5f, .5f), Vector2.zero, new Vector2(172, 36));
+            elementRoot.GetComponent<Image>().raycastTarget = false;
+            var elementLabel = Label(elementRoot, "", new Vector2(.5f, .5f), new Vector2(.5f, .5f),
+                Vector2.zero, new Vector2(168, 34), 14);
+            elementRoot.gameObject.SetActive(false);
             actorCards.Add(new ActorCard { Actor = actor, IsFriendly = ally, Character = character,
                 Sprite = character.GetComponentInChildren<SpriteRenderer>(), Root = root, View = view,
                 TimeRoot = timeRoot, TimeFill = time, TimeImage = timeImage, TimeLabel = timeLabel,
                 StaminaRoot = staminaRoot, StaminaFill = staminaFill, StaminaImage = staminaImage, StaminaLabel = staminaLabel,
-                FocusFrame = focusFrame });
+                ElementRoot = elementRoot, ElementLabel = elementLabel, FocusFrame = focusFrame });
         }
         RefreshTimeGauges();
     }
@@ -186,6 +212,12 @@ public class WorldBattleHud : MonoBehaviour
     public void RefreshTimeGauges()
     {
         if (manager == null) return;
+        if (comboLabel != null && comboFill != null)
+        {
+            string value = $"Combo del grupo  {manager.ComboPoints}/{manager.ComboCapacity}";
+            if (comboLabel.text != value) comboLabel.text = value;
+            comboFill.anchorMax = new Vector2((float)manager.ComboPoints / manager.ComboCapacity, 1);
+        }
         foreach (var card in actorCards)
         {
             var actor = card.Actor;
@@ -362,7 +394,7 @@ public class WorldBattleHud : MonoBehaviour
             {
                 var ability = skills[index];
                 if (ability != null)
-                    ButtonAt($"{ability.displayName} · {ability.manaCost} MP", x, y, () => manager.SelectAbility(ability), 310, ability.manaCost <= manager.PlayerMana);
+                    ButtonAt(manager.AbilityButtonLabel(ability), x, y, () => manager.SelectAbility(ability), 310, manager.CanSelectAbility(ability));
             }
             else
             {
@@ -421,7 +453,7 @@ public class WorldBattleHud : MonoBehaviour
         UpdateEnvironmentMarker(camera);
         if (camera == null)
         {
-            foreach (var card in actorCards) SetCardVisible(card, false);
+            foreach (var card in actorCards) { SetCardVisible(card, false); card.ElementRoot.gameObject.SetActive(false); }
             return;
         }
         if (actorCards.Count == 0) return;
@@ -430,7 +462,30 @@ public class WorldBattleHud : MonoBehaviour
         occupiedCards.Clear();
         projectedActors.Clear();
         ReservePanel(canvasRect, controls);
+        if (comboPanel != null) ReservePanel(canvasRect, comboPanel);
         if (parryPanel != null && parryPanel.gameObject.activeSelf) ReservePanel(canvasRect, parryPanel);
+        foreach (var card in actorCards)
+        {
+            var actor = card.Actor;
+            string label = BattleElementNames.Name(actor.ElementAura);
+            if (actor.HasStatus(BattleEffect.Burn)) label += (label.Length > 0 ? " · " : "") + "Quemadura";
+            if (actor.HasStatus(BattleEffect.AccuracyDown)) label += (label.Length > 0 ? " · " : "") + "Precisión ↓";
+            string terrainLabel = "";
+            if (actor.OnFireTerrain) terrainLabel += "Fuego";
+            if (actor.InSteamTerrain) terrainLabel += (terrainLabel.Length > 0 ? " · " : "") + "Vapor";
+            if (actor.OnMudTerrain) terrainLabel += (terrainLabel.Length > 0 ? " · " : "") + "Barro";
+            bool hasTerrain = terrainLabel.Length > 0;
+            if (hasTerrain) label += (label.Length > 0 ? "\n" : "") + terrainLabel;
+            bool visible = label.Length > 0 && !actor.IsDefeated && card.Character != null && card.Character.gameObject.activeInHierarchy &&
+                TryProjectBounds(camera, canvasRect, card, out var elementBounds) && elementBounds.Overlaps(screen);
+            card.ElementRoot.gameObject.SetActive(visible);
+            if (!visible) continue;
+            TryProjectBounds(camera, canvasRect, card, out var bounds);
+            card.ElementLabel.text = label;
+            card.ElementRoot.sizeDelta = new Vector2(hasTerrain ? 200 : 172, label.Contains("\n") ? 48 : 36);
+            ((RectTransform)card.ElementLabel.transform).sizeDelta = card.ElementRoot.sizeDelta - new Vector2(4, 2);
+            card.ElementLabel.color = hasTerrain ? new Color(.65f, .9f, 1f) : new Color(.95f, .85f, .65f);
+        }
         foreach (var card in actorCards)
         {
             if (card.Character == null || !card.Character.gameObject.activeInHierarchy)
@@ -500,6 +555,16 @@ public class WorldBattleHud : MonoBehaviour
             float visibleHeight = card.TimeLabel.gameObject.activeSelf ? size.y : 12;
             occupiedCards.Add(new Rect(position.x - size.x * .5f, position.y + size.y * .5f - visibleHeight,
                 size.x, visibleHeight));
+        }
+        // Los indicadores se colocan después de las barras para evitar cubrir el ATB.
+        foreach (var card in actorCards)
+        {
+            if (!card.ElementRoot.gameObject.activeSelf || card.Character == null ||
+                !TryProjectBounds(camera, canvasRect, card, out Rect bounds)) continue;
+            Vector2 size = card.ElementRoot.sizeDelta;
+            Vector2 position = FindIndicatorPosition(bounds, size, screen);
+            card.ElementRoot.anchoredPosition = position;
+            occupiedCards.Add(new Rect(position - size * .5f, size));
         }
         // La tarjeta del objetivo actual conserva su tamaño y obtiene espacio primero.
         for (int pass = 0; pass < 2; pass++)
@@ -619,6 +684,35 @@ public class WorldBattleHud : MonoBehaviour
             }
         }
         return best;
+    }
+
+    private Vector2 FindIndicatorPosition(Rect bounds, Vector2 size, Rect screen)
+    {
+        Vector2 preferred = new Vector2(bounds.xMax + size.x * .5f + 4, bounds.center.y);
+        Vector2[] candidates = { preferred,
+            new Vector2(bounds.xMin - size.x * .5f - 4, bounds.center.y),
+            new Vector2(bounds.center.x, bounds.yMax + size.y * .5f + 4),
+            new Vector2(bounds.center.x, bounds.yMin - size.y * .5f - 30),
+            preferred + Vector2.up * size.y, preferred + Vector2.down * size.y };
+        Vector2 best = preferred;
+        float bestCost = float.PositiveInfinity;
+        foreach (var candidate in candidates)
+        {
+            Vector2 point = ClampToScreen(candidate, size, screen);
+            var rect = new Rect(point - size * .5f, size);
+            float overlap = 0;
+            foreach (var used in occupiedCards) overlap += OverlapArea(rect, used);
+            foreach (var actor in projectedActors) overlap += OverlapArea(rect, actor.Bounds);
+            float cost = overlap * 100 + (point - preferred).sqrMagnitude;
+            if (cost < bestCost) { bestCost = cost; best = point; }
+        }
+        return best;
+    }
+
+    private static float OverlapArea(Rect a, Rect b)
+    {
+        return Mathf.Max(0, Mathf.Min(a.xMax + 3, b.xMax) - Mathf.Max(a.xMin - 3, b.xMin)) *
+            Mathf.Max(0, Mathf.Min(a.yMax + 3, b.yMax) - Mathf.Max(a.yMin - 3, b.yMin));
     }
 
     private static Vector2 ClampToScreen(Vector2 point, Vector2 size, Rect screen)

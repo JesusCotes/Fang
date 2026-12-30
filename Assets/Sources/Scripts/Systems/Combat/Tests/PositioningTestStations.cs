@@ -6,6 +6,7 @@ public class PositioningTestStations : MonoBehaviour
     public Vector2[] playerStarts;
     public Vector2[] enemyStarts;
     public string[] stationNames;
+    public bool enableStationControls = true;
     private int station;
     private bool initialized;
 
@@ -15,6 +16,7 @@ public class PositioningTestStations : MonoBehaviour
         if (player == null || enemy == null || player.characterState != CharacterState.Exploration ||
             GameManager.Instance == null || GameManager.Instance.currentState != GameState.Exploration) return;
         if (!initialized) { initialized = true; ResetStation(0); }
+        if (!enableStationControls) return;
         for (int i = 0; i < Mathf.Min(5, playerStarts.Length); i++)
             if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i))) ResetStation(i);
         if (Input.GetKeyDown(KeyCode.R)) ResetStation(station);
@@ -46,7 +48,7 @@ public class PositioningTestStations : MonoBehaviour
 
     private void OnGUI()
     {
-        if (stationNames == null || station >= stationNames.Length) return;
+        if (!enableStationControls || stationNames == null || station >= stationNames.Length) return;
         GUI.Box(new Rect(12, 12, 335, 52), "Prueba de posicionamiento\n" + stationNames[station] + "  |  1–5 zonas · R reiniciar");
     }
 }

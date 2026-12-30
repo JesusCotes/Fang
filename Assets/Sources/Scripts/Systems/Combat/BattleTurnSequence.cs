@@ -14,6 +14,38 @@ public sealed class BattleParticipant
     public bool BreakRecoveryProtected { get; private set; }
     private readonly List<BattleStatus> statuses = new List<BattleStatus>();
     public IReadOnlyList<BattleStatus> Statuses => statuses;
+    private float terrainSpeed = 1, terrainAccuracy;
+    public bool OnFireTerrain { get; private set; }
+    public bool InSteamTerrain { get; private set; }
+    public bool OnMudTerrain { get; private set; }
+    public void ClearTerrainModifiers()
+    {
+        terrainSpeed = 1; terrainAccuracy = 0;
+        OnFireTerrain = InSteamTerrain = OnMudTerrain = false;
+    }
+    public void ApplyTerrainModifiers(float speed, float accuracyPenalty, BattleTerrainForm form = BattleTerrainForm.Original)
+    {
+        terrainSpeed = Mathf.Min(terrainSpeed, Mathf.Clamp(speed, .1f, 1));
+        terrainAccuracy = Mathf.Max(terrainAccuracy, Mathf.Clamp01(accuracyPenalty));
+        OnFireTerrain |= form == BattleTerrainForm.Fire;
+        InSteamTerrain |= form == BattleTerrainForm.Steam;
+        OnMudTerrain |= form == BattleTerrainForm.Mud;
+    }
+    public BattleElement ElementAura { get; private set; }
+    public float ElementRemaining { get; private set; }
+    public void SetElementAura(BattleElement element, float seconds)
+    {
+        ElementAura = element;
+        ElementRemaining = element == BattleElement.None ? 0 : Mathf.Max(.1f, seconds);
+    }
+    public float AccuracyPenalty
+    {
+        get
+        {
+            var status = statuses.Find(s => s.Effect == BattleEffect.AccuracyDown && s.Remaining > 0);
+            return Mathf.Max(terrainAccuracy, status != null ? Mathf.Clamp01(status.Power) : 0);
+        }
+    }
     public bool IsStunned => HasStatus(BattleEffect.Stun);
     public float ChargeMultiplier
     {
@@ -22,8 +54,8 @@ public sealed class BattleParticipant
             if (IsStunned) return 0;
             foreach (var status in statuses)
                 if (status.Effect == BattleEffect.Slow || status.Effect == BattleEffect.Haste)
-                    return status.SpeedMultiplier;
-            return 1;
+                    return status.SpeedMultiplier * terrainSpeed;
+            return terrainSpeed;
         }
     }
 
@@ -96,6 +128,7 @@ public sealed class BattleParticipant
         if (!IsDefeated || Data.maxHealth <= 0) return 0;
         CurrentHealth = Mathf.Clamp(health, 1f, Mathf.Max(1f, Data.maxHealth));
         statuses.Clear();
+        SetElementAura(BattleElement.None, 0);
         IsGuarding = false;
         Stamina = MaxStamina;
         BreakRecoveryProtected = false;
@@ -147,18 +180,21 @@ public sealed class BattleParticipant
     public void AdvanceStatuses(float delta, List<BattleTurnSequence.StatusTick> ticks)
     {
         if (delta <= 0 || IsDefeated) return;
+        ElementRemaining = Mathf.Max(0, ElementRemaining - delta);
+        if (ElementRemaining <= 0) ElementAura = BattleElement.None;
         for (int i = 0; i < statuses.Count && !IsDefeated; i++)
         {
             var status = statuses[i];
             int pulses = status.Advance(delta);
             for (int n = 0; n < pulses && !IsDefeated; n++)
             {
-                float amount = status.Effect == BattleEffect.Poison ? TakeDamage(status.Power, true) : Heal(status.Power);
+                float amount = status.Effect == BattleEffect.Poison || status.Effect == BattleEffect.Burn
+                    ? TakeDamage(status.Power, true) : Heal(status.Power);
                 if (amount > 0) ticks.Add(new BattleTurnSequence.StatusTick { Target = this, Effect = status.Effect, Amount = amount });
             }
         }
         statuses.RemoveAll(s => s.Remaining <= 0);
-        if (IsDefeated) statuses.Clear();
+        if (IsDefeated) { statuses.Clear(); SetElementAura(BattleElement.None, 0); }
     }
 }
 
@@ -182,6 +218,12 @@ public sealed class BattleTurnSequence
     public IReadOnlyList<BattleParticipant> Targets => targets;
     public IReadOnlyList<StatusTick> StatusTicks => statusTicks;
     public BattleEffect CurrentEffect => effect;
+    public bool LastActionMissed { get; private set; }
+    private BattleElementSettings elementSettings = new BattleElementSettings();
+    private BattleElement commandElement;
+    private readonly List<BattleElementReactionEvent> elementEvents = new List<BattleElementReactionEvent>();
+    public IReadOnlyList<BattleElementReactionEvent> ElementEvents => elementEvents;
+    public void ConfigureElements(BattleElementSettings settings) => elementSettings = settings ?? new BattleElementSettings();
     public void ClearStatusTicks() => statusTicks.Clear();
     public BattleParticipant CurrentActor => order.Count > 0 ? order[index] : null;
     public BattleState State { get; private set; } = BattleState.Start;
@@ -277,6 +319,11 @@ public sealed class BattleTurnSequence
         return true;
     }
 
+    public void ReleaseTimedActor()
+    {
+        if (timed && State == BattleState.PlayerTurn) State = BattleState.Charging;
+    }
+
     public bool AdvanceTime(float delta, BattleTimeGauge gauge = null)
     {
         if (!timed || State != BattleState.Charging || delta <= 0) return false;
@@ -307,6 +354,9 @@ public sealed class BattleTurnSequence
         targets.AddRange((healing ? allies : enemies).FindAll(a => !a.IsDefeated));
         if (targets.Count == 0 || (triggerAbility != null && !CurrentActor.SpendMana(triggerAbility.manaCost))) return false;
         CurrentActor.CommitAction();
+        commandElement = BattleElement.None;
+        LastActionMissed = false;
+        elementEvents.Clear();
         basicAttack = followUpApplied = impactApplied = false;
         effect = healing ? BattleEffect.Heal : BattleEffect.Damage;
         power = Mathf.Max(1f, source.power);
@@ -351,6 +401,9 @@ public sealed class BattleTurnSequence
         basicAttack = ability == null && item == null;
         followUpApplied = false;
         effect = ability != null ? ability.effect : item != null ? item.effect : BattleEffect.Damage;
+        commandElement = ability != null && effect == BattleEffect.Damage ? ability.element : BattleElement.None;
+        LastActionMissed = effect == BattleEffect.Damage && actor.AccuracyPenalty > 0 && Random.value < actor.AccuracyPenalty;
+        elementEvents.Clear();
         power = ability != null ? ability.power : item != null ? item.power : -1f;
         statusSeconds = ability != null ? ability.durationSeconds : item != null ? item.durationSeconds : 0;
         tickInterval = ability != null ? ability.tickInterval : item != null ? item.tickInterval : 2;
@@ -385,8 +438,10 @@ public sealed class BattleTurnSequence
         var results = new List<float>();
         if (State != BattleState.Busy || impactApplied) return results;
         impactApplied = true;
+        elementEvents.Clear();
         foreach (var target in targets)
         {
+            if (LastActionMissed || (target.IsDefeated && effect != BattleEffect.Revive)) { results.Add(0); continue; }
             float amount;
             switch (effect)
             {
@@ -398,6 +453,8 @@ public sealed class BattleTurnSequence
                 case BattleEffect.Stun:
                 case BattleEffect.Slow:
                 case BattleEffect.Haste:
+                case BattleEffect.Burn:
+                case BattleEffect.AccuracyDown:
                     target.ApplyStatus(effect, power, statusSeconds, tickInterval, speedMultiplier);
                     amount = power;
                     break;
@@ -405,7 +462,10 @@ public sealed class BattleTurnSequence
                     bool guarded = target.IsGuarding;
                     amount = target.TakeDamage(Mathf.Max(1f, (power < 0 ? CurrentActor.Data.attackPower : power) - target.Data.defense));
                     if (effect == BattleEffect.Damage && amount > 0f && IsAlly(CurrentActor) != IsAlly(target))
+                    {
                         target.DamageStamina(staminaDamage, guarded);
+                        if (commandElement != BattleElement.None) ResolveElement(target, guarded);
+                    }
                     break;
             }
             results.Add(amount);
@@ -414,10 +474,57 @@ public sealed class BattleTurnSequence
         return results;
     }
 
+    private void ResolveElement(BattleParticipant target, bool guarded)
+    {
+        var previous = target.ElementAura;
+        var rule = elementSettings.Find(previous, commandElement);
+        if (rule == null)
+        {
+            if (!target.IsDefeated) target.SetElementAura(commandElement, elementSettings.auraSeconds);
+            else target.SetElementAura(BattleElement.None, 0);
+            return;
+        }
+        target.SetElementAura(BattleElement.None, 0);
+        BattleEffect visual = BattleEffect.Damage;
+        float amount = 0;
+        switch (rule.kind)
+        {
+            case BattleReactionKind.BonusDamage:
+            case BattleReactionKind.AreaDamage:
+                amount = target.TakeDamage(rule.power * (guarded ? .5f : 1f), true);
+                break;
+            case BattleReactionKind.Burn:
+            case BattleReactionKind.SpreadBurn:
+                visual = BattleEffect.Burn;
+                target.ApplyStatus(visual, rule.power, rule.duration, rule.interval, 1);
+                break;
+            case BattleReactionKind.Slow:
+                visual = BattleEffect.Slow;
+                target.ApplyStatus(visual, 1, rule.duration, rule.interval, rule.speedMultiplier);
+                break;
+            case BattleReactionKind.AccuracyDown:
+                visual = BattleEffect.AccuracyDown;
+                target.ApplyStatus(visual, rule.power, rule.duration, rule.interval, 1);
+                break;
+        }
+        elementEvents.Add(new BattleElementReactionEvent { Target = target, Name = rule.displayName, Effect = visual, Amount = amount });
+        if (rule.kind != BattleReactionKind.SpreadBurn && rule.kind != BattleReactionKind.AreaDamage) return;
+        var group = IsAlly(target) ? allies : enemies;
+        foreach (var other in group)
+        {
+            if (other == target || other.IsDefeated) continue;
+            float secondary = 0;
+            if (rule.kind == BattleReactionKind.SpreadBurn)
+                other.ApplyStatus(BattleEffect.Burn, rule.power, rule.duration, rule.interval, 1);
+            else secondary = other.TakeDamage(rule.power);
+            elementEvents.Add(new BattleElementReactionEvent { Target = other, Name = rule.displayName, Effect = visual, Amount = secondary, Secondary = true });
+        }
+    }
+
     // El segundo golpe pertenece al mismo comando y conserva su objetivo.
     public float ApplyBasicFollowUp()
     {
-        if (State != BattleState.Busy || !basicAttack || !impactApplied || followUpApplied ||
+        if (State != BattleState.Busy || !basicAttack || !impactApplied || LastActionMissed || followUpApplied ||
             CurrentActor == null || CurrentActor.IsDefeated || targets.Count != 1 || targets[0].IsDefeated) return 0f;
         followUpApplied = true;
         bool guarded = targets[0].IsGuarding;
@@ -478,6 +585,30 @@ public sealed class BattleTurnSequence
         if (allies.TrueForAll(a => a.IsDefeated)) { State = BattleState.Lost; return true; }
         if (enemies.TrueForAll(e => e.IsDefeated)) { State = BattleState.Won; return true; }
         return false;
+    }
+
+    public bool CheckTerrainOutcome() => State == BattleState.Charging && CheckEnd();
+
+    public bool BeginTerrainAction(BattleAbility ability)
+    {
+        if (State != BattleState.PlayerTurn || CurrentActor == null || ability == null || ability is BattleComboAbility ||
+            ability.effect != BattleEffect.Damage || ability.element == BattleElement.None || !CurrentActor.SpendMana(ability.manaCost)) return false;
+        CurrentActor.CommitAction();
+        targets.Clear();
+        elementEvents.Clear();
+        commandElement = BattleElement.None;
+        LastActionMissed = false;
+        basicAttack = followUpApplied = impactApplied = false;
+        effect = BattleEffect.Damage;
+        State = BattleState.Busy;
+        return true;
+    }
+
+    public bool ApplyTerrainAction()
+    {
+        if (State != BattleState.Busy || impactApplied || targets.Count != 0) return false;
+        impactApplied = true;
+        return true;
     }
 
     private void Advance()

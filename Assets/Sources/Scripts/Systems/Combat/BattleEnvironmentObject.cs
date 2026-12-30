@@ -20,12 +20,59 @@ public class BattleEnvironmentObject : MonoBehaviour
     [Tooltip("Se ejecuta al impactar. Úsalo para animaciones o cambios del escenario.")]
     public UnityEvent onActivated = new UnityEvent();
 
+    [Header("Superficie elemental opcional")]
+    [Tooltip("None conserva la activación habitual del objeto.")]
+    public BattleElement surfaceElement;
+    [Min(.1f)] public float surfaceRadius = 1.5f;
+    [Tooltip("Permite que el fuego se propague a esta superficie.")]
+    public bool flammable;
+    public GameObject baseVisual, fireVisual, steamVisual, mudVisual;
+    public UnityEvent onTerrainChanged = new UnityEvent();
+    public bool IsElementalSurface => surfaceElement != BattleElement.None;
+
+    private bool visualsCaptured, baseWasActive, fireWasActive, steamWasActive, mudWasActive;
+    public void CaptureTerrainVisuals()
+    {
+        if (visualsCaptured) return;
+        visualsCaptured = true;
+        baseWasActive = baseVisual != null && baseVisual.activeSelf;
+        fireWasActive = fireVisual != null && fireVisual.activeSelf;
+        steamWasActive = steamVisual != null && steamVisual.activeSelf;
+        mudWasActive = mudVisual != null && mudVisual.activeSelf;
+        PresentTerrain(BattleTerrainForm.Original);
+    }
+    private void SetVisual(GameObject visual, bool active)
+    {
+        if (visual != null && visual != gameObject && !transform.IsChildOf(visual.transform)) visual.SetActive(active);
+    }
+    public void PresentTerrain(BattleTerrainForm form)
+    {
+        bool showBase = (surfaceElement == BattleElement.Water && form == BattleTerrainForm.Water) ||
+            (surfaceElement == BattleElement.Earth && form == BattleTerrainForm.Earth) ||
+            (surfaceElement == BattleElement.Air && form == BattleTerrainForm.Air);
+        SetVisual(baseVisual, showBase || form == BattleTerrainForm.Original);
+        SetVisual(fireVisual, form == BattleTerrainForm.Fire);
+        SetVisual(steamVisual, form == BattleTerrainForm.Steam);
+        SetVisual(mudVisual, form == BattleTerrainForm.Mud);
+    }
+    public void RestoreTerrainVisuals()
+    {
+        if (!visualsCaptured) return;
+        SetVisual(baseVisual, baseWasActive);
+        SetVisual(fireVisual, fireWasActive);
+        SetVisual(steamVisual, steamWasActive);
+        SetVisual(mudVisual, mudWasActive);
+        visualsCaptured = false;
+    }
+
     public bool IsInRange(Vector2 encounterCenter) => isActiveAndEnabled &&
-        Vector2.Distance(transform.position, encounterCenter) <= Mathf.Max(0, encounterRadius);
+        Vector2.Distance(transform.position, encounterCenter) <= Mathf.Max(0, encounterRadius) + (IsElementalSurface ? surfaceRadius : 0);
 
     public bool CanTarget(BattleAbility ability) => allowDirectTarget &&
         (requiredAbility == null || requiredAbility == ability) &&
-        (ability == null || (ability.effect == BattleEffect.Damage && ability.target == BattleTargetMode.Enemy));
+        (IsElementalSurface ? ability != null && !(ability is BattleComboAbility) && ability.element != BattleElement.None &&
+            ability.effect == BattleEffect.Damage && ability.target == BattleTargetMode.Enemy :
+        (ability == null || (ability.effect == BattleEffect.Damage && ability.target == BattleTargetMode.Enemy)));
 
     private SpriteRenderer[] highlightedSprites;
     private Color[] originalColors;
@@ -57,5 +104,10 @@ public class BattleEnvironmentObject : MonoBehaviour
     {
         Gizmos.color = new Color(1f, .65f, .2f, .6f);
         Gizmos.DrawWireSphere(transform.position, Mathf.Max(0, encounterRadius));
+        if (IsElementalSurface)
+        {
+            Gizmos.color = new Color(.2f, .8f, 1f, .65f);
+            Gizmos.DrawWireSphere(transform.position, Mathf.Max(.1f, surfaceRadius));
+        }
     }
 }

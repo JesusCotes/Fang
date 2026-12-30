@@ -94,6 +94,13 @@ public sealed class BattleTimeGauge
         ready.Remove(actor);
     }
 
+    public void RefundReady(BattleParticipant actor)
+    {
+        if (actor == null || actor.IsDefeated || !charge.ContainsKey(actor) || ready.Contains(actor)) return;
+        charge[actor] = 1f;
+        ready.Add(actor);
+    }
+
     public void Clear()
     {
         participants.Clear();

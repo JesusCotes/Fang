@@ -20,12 +20,23 @@ MonoBehaviour:
   defense: 1
   speed: 1
   maxMana: 6
+  useStamina: 1
+  maxStamina: 3
+  brokenDamageMultiplier: 1.25
+  basicStaminaDamage: 1
+  guardStaminaRestore: 1
+  parryStaminaRestore: 1
   abilities:
   - {fileID: 11400000, guid: 9d9db14e06de19c4a8b50ecadcb71036, type: 2}
   - {fileID: 11400000, guid: 40c80b50dda624a479a384dbe797863a, type: 2}
   - {fileID: 11400000, guid: c1d46ea48f4d1874ba648f3e11d87fe5, type: 2}
+  - {fileID: 11400000, guid: 110ff5a92db49904ba7763076456988b, type: 2}
   startingItems: []
   battleVisuals: {fileID: 11400000, guid: 13b47677e6ba6e5479598434060d73eb, type: 2}
+  battleApproachSpeed: 3
+  battleJumpMinDistance: 3
+  battleJumpSpeed: 5
+  battleJumpHeight: 0.8
   walkSpeed: 3
   runSpeed: 5
   characterRadius: 0.1
