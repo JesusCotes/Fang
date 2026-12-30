@@ -5,6 +5,25 @@ using System.Collections.Generic;
 // Busca posiciones cercanas sobre el NavMesh y comprueba el espacio físico 2D.
 public static class WorldBattlePositioning
 {
+    public struct Reservation
+    {
+        public BaseCharacter Actor;
+        public Vector3 Position;
+        public Reservation(BaseCharacter actor, Vector3 position) { Actor = actor; Position = position; }
+    }
+
+    private static bool ConflictsWithReservations(BaseCharacter actor, Vector3 position, IReadOnlyList<Reservation> reservations)
+    {
+        if (reservations == null) return false;
+        Bounds visual = VisualBoundsAt(actor, position);
+        for (int i = 0; i < reservations.Count; i++)
+        {
+            var reserved = reservations[i];
+            if (reserved.Actor != null && reserved.Actor != actor &&
+                VisualOverlap(visual, VisualBoundsAt(reserved.Actor, reserved.Position), .12f)) return true;
+        }
+        return false;
+    }
     // Busca un punto de aparición conectado al área del jugador para un compañero.
     public static bool TryCompanionSpawn(BaseCharacter player, BaseCharacter prefab, IReadOnlyList<BaseCharacter> occupied,
         float spacing, LayerMask obstacles, out Vector3 position)
@@ -147,13 +166,15 @@ public static class WorldBattlePositioning
     }
 
     public static bool TryReservedPosition(BaseCharacter actor, BaseCharacter player,
-        IReadOnlyList<BaseCharacter> participants, Vector3 requested, LayerMask obstacles, out Vector3 destination)
+        IReadOnlyList<BaseCharacter> participants, Vector3 requested, LayerMask obstacles, out Vector3 destination,
+        IReadOnlyList<Reservation> reservations = null)
     {
         destination = actor.transform.position;
         if (actor.agent == null || !actor.agent.isActiveAndEnabled || !actor.agent.isOnNavMesh ||
             !NavMesh.SamplePosition(requested, out var hit, .4f, NavMesh.AllAreas) ||
             Vector2.Distance(requested, hit.position) > .4f ||
-            Blocked(hit.position, actor.characterData.characterRadius, obstacles, actor, player)) return false;
+            !BattleApproachPlanner.CanLand(actor, hit.position, obstacles) ||
+            ConflictsWithReservations(actor, hit.position, reservations)) return false;
         Bounds visual = VisualBoundsAt(actor, hit.position);
         foreach (var other in participants)
             if (other != null && other != actor && other.gameObject.activeInHierarchy &&
@@ -168,10 +189,12 @@ public static class WorldBattlePositioning
 
     // Busca una posición adicional libre alrededor del jugador para encuentros grupales.
     public static bool TryPlanAdditional(BaseCharacter actor, BaseCharacter player,
-        IReadOnlyList<BaseCharacter> participants, float spacing, LayerMask obstacles, out Vector3 destination)
+        IReadOnlyList<BaseCharacter> participants, float spacing, LayerMask obstacles, out Vector3 destination,
+        IReadOnlyList<Reservation> reservations = null)
     {
         destination = actor.transform.position;
         if (actor.agent == null || !actor.agent.isActiveAndEnabled || !actor.agent.isOnNavMesh) return false;
+        var landingShape = BattleApproachPlanner.CaptureLandingShape(actor);
         float best = float.PositiveInfinity;
         bool found = false;
         foreach (float radius in new[] { spacing * .4f, spacing * .65f, spacing, spacing * 1.5f, spacing * 2f })
@@ -180,7 +203,8 @@ public static class WorldBattlePositioning
             Vector3 point = player.transform.position + Quaternion.Euler(0, 0, angle) * Vector3.right * radius;
             if (!NavMesh.SamplePosition(point, out var hit, .4f, NavMesh.AllAreas) ||
                 Vector2.Distance(point, hit.position) > .4f ||
-                Blocked(hit.position, actor.characterData.characterRadius, obstacles, actor, player)) continue;
+                !BattleApproachPlanner.CanLand(actor, hit.position, obstacles, landingShape) ||
+                ConflictsWithReservations(actor, hit.position, reservations)) continue;
             Bounds visual = VisualBoundsAt(actor, hit.position);
             bool overlap = false;
             foreach (var other in participants)

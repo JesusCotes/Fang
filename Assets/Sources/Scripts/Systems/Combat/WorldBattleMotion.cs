@@ -169,8 +169,7 @@ public class WorldBattleMotion : MonoBehaviour
     private IEnumerator JumpDirect(Vector2 start, Vector2 landing, LayerMask obstacles, List<Vector2> traveled, BaseCharacter lookTarget)
     {
         if (!BattleApproachPlanner.CanLand(actor, landing, obstacles)) yield break;
-        Vector2 bodyOffset = PartyNavigation.BodyOffset(actor);
-        float bodyRadius = PartyNavigation.BodyRadius(actor);
+        var landingShape = BattleApproachPlanner.CaptureLandingShape(actor);
         if (actor.CurrentType != CharacterType.Player)
         {
             jumpAgent = actor.agent;
@@ -214,7 +213,7 @@ public class WorldBattleMotion : MonoBehaviour
             jumpHeight = Mathf.Sin(t * Mathf.PI) * Mathf.Max(0f, actor.characterData.battleJumpHeight);
             SyncProxy();
         }
-        if (actor == null || !BattleApproachPlanner.CanLand(actor, landing, obstacles, bodyOffset, bodyRadius))
+        if (actor == null || !BattleApproachPlanner.CanLand(actor, landing, obstacles, landingShape))
         { StopRoutePresentation(); yield break; }
         if (!FinishJump(landing)) { StopRoutePresentation(); yield break; }
         traveled.Add(PositionOf(actor));
@@ -277,7 +276,24 @@ public class WorldBattleMotion : MonoBehaviour
         var reverse = new List<Vector2>(traveled);
         reverse.Reverse();
         reverse[0] = PositionOf(actor);
+        if (jump)
+        {
+            if (!BattleApproachPlanner.TryReturnPosition(actor, reverse[reverse.Count - 1], obstacles, out var landing))
+            {
+                Debug.LogWarning("No hay una posición de regreso libre para " + actor.name);
+                yield break;
+            }
+            reverse[reverse.Count - 1] = landing;
+        }
         yield return MoveRoute(reverse, obstacles, jump, new List<Vector2>(), jump ? target : null);
+        // La ocupación puede cambiar mientras el personaje está en el aire.
+        if (!routeCompleted && jump && actor != null &&
+            BattleApproachPlanner.TryReturnPosition(actor, reverse[reverse.Count - 1], obstacles, out var retry))
+        {
+            reverse[0] = PositionOf(actor);
+            reverse[reverse.Count - 1] = retry;
+            yield return MoveRoute(reverse, obstacles, true, new List<Vector2>(), target);
+        }
         if (!routeCompleted && actor != null)
             Debug.LogWarning("El regreso del combate quedó bloqueado para " + actor.name);
     }

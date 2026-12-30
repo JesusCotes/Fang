@@ -21,11 +21,80 @@ public static class BattleApproachPlanner
         return ClearSegment(from + offset, to + offset, PartyNavigation.BodyRadius(actor), actor, mask, jump);
     }
 
-    public static bool CanLand(BaseCharacter actor, Vector2 position, LayerMask mask) =>
-        ClearLanding(position + PartyNavigation.BodyOffset(actor), PartyNavigation.BodyRadius(actor), actor, mask);
+    // Conserva la geometría antes de desactivar los colliders durante un salto.
+    public struct LandingShape
+    {
+        public Vector2 Offset, Size;
+        public float Radius, Angle;
+        public int Kind;
+        public CapsuleDirection2D CapsuleDirection;
+    }
 
-    public static bool CanLand(BaseCharacter actor, Vector2 position, LayerMask mask, Vector2 bodyOffset, float radius) =>
-        ClearLanding(position + bodyOffset, radius, actor, mask);
+    public static LandingShape CaptureLandingShape(BaseCharacter actor)
+    {
+        var shape = new LandingShape { Offset = PartyNavigation.BodyOffset(actor), Radius = PartyNavigation.BodyRadius(actor) };
+        foreach (var body in actor.GetComponentsInChildren<Collider2D>(true))
+        {
+            if (!body.enabled || body.isTrigger || body.GetComponentInParent<BaseCharacter>() != actor) continue;
+            Vector3 scale = body.transform.lossyScale;
+            Vector2 absoluteScale = new Vector2(Mathf.Abs(scale.x), Mathf.Abs(scale.y));
+            shape.Offset = (Vector2)body.transform.TransformPoint(body.offset) - (Vector2)actor.transform.position;
+            shape.Angle = body.transform.eulerAngles.z;
+            if (body is BoxCollider2D box) { shape.Kind = 1; shape.Size = Vector2.Scale(box.size, absoluteScale); }
+            else if (body is CapsuleCollider2D capsule)
+            { shape.Kind = 2; shape.Size = Vector2.Scale(capsule.size, absoluteScale); shape.CapsuleDirection = capsule.direction; }
+            else if (body is CircleCollider2D circle)
+            { shape.Kind = 0; shape.Radius = circle.radius * Mathf.Max(absoluteScale.x, absoluteScale.y); }
+            break;
+        }
+        return shape;
+    }
+
+    public static bool CanLand(BaseCharacter actor, Vector2 position, LayerMask mask) =>
+        CanLand(actor, position, mask, CaptureLandingShape(actor));
+
+    public static bool CanLand(BaseCharacter actor, Vector2 position, LayerMask mask, LandingShape shape)
+    {
+        Vector2 center = position + shape.Offset;
+        Collider2D[] hits = shape.Kind == 1 ? Physics2D.OverlapBoxAll(center, shape.Size, shape.Angle) :
+            shape.Kind == 2 ? Physics2D.OverlapCapsuleAll(center, shape.Size, shape.CapsuleDirection, shape.Angle) :
+            Physics2D.OverlapCircleAll(center, shape.Radius);
+        foreach (var collider in hits)
+        {
+            if (collider.isTrigger) continue;
+            var character = collider.GetComponentInParent<BaseCharacter>();
+            if (character == actor) continue;
+            if (character != null || (mask.value & (1 << collider.gameObject.layer)) != 0) return false;
+        }
+        return true;
+    }
+
+    public static bool TryReturnPosition(BaseCharacter actor, Vector2 home, LayerMask mask, out Vector2 position)
+    {
+        position = home;
+        var shape = CaptureLandingShape(actor);
+        if (CanLand(actor, home, mask, shape)) return true;
+        Vector2 current = actor.CurrentType == CharacterType.Player && actor.rb != null ? actor.rb.position : (Vector2)actor.transform.position;
+        float best = float.PositiveInfinity;
+        for (int ring = 1; ring <= 6; ring++)
+        for (int angle = 0; angle < 360; angle += 30)
+        {
+            Vector2 candidate = home + (Vector2)(Quaternion.Euler(0, 0, angle) * Vector3.right) * (ring * .25f);
+            if (actor.CurrentType != CharacterType.Player)
+            {
+                if (actor.agent == null || !actor.agent.isActiveAndEnabled || !actor.agent.isOnNavMesh ||
+                    !NavMesh.SamplePosition(new Vector3(candidate.x, candidate.y, actor.transform.position.z), out var hit, .2f, actor.agent.areaMask) ||
+                    Vector2.Distance(candidate, hit.position) > .2f) continue;
+                candidate = hit.position;
+            }
+            if (!CanLand(actor, candidate, mask, shape) || !CanTraverse(actor, current, candidate, mask, true)) continue;
+            float cost = Vector2.Distance(home, candidate) + .01f * Vector2.Distance(current, candidate);
+            if (cost >= best) continue;
+            best = cost;
+            position = candidate;
+        }
+        return !float.IsPositiveInfinity(best);
+    }
 
     // El salto elige un punto de aterrizaje cercano al objetivo sin seguir las esquinas de la ruta a pie.
     public static bool TryDirectJump(BaseCharacter actor, BaseCharacter target, LayerMask obstacles, out Vector2 landing)

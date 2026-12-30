@@ -44,11 +44,7 @@ public sealed class BattleParticipant
 
     public float TakeDamage(float damage, bool ignoreGuard = false)
     {
-        if (!ignoreGuard && IsGuarding && damage > 0f)
-        {
-            damage *= .5f;
-            IsGuarding = false;
-        }
+        if (!ignoreGuard && damage > 0f && ConsumeGuard()) damage *= .5f;
         float applied = Mathf.Min(CurrentHealth, Mathf.Max(0f, damage));
         CurrentHealth -= applied;
         return applied;
@@ -77,6 +73,13 @@ public sealed class BattleParticipant
     }
 
     public void Guard() => IsGuarding = true;
+
+    public bool ConsumeGuard()
+    {
+        bool wasGuarding = IsGuarding;
+        IsGuarding = false;
+        return wasGuarding;
+    }
 
     public void ApplyStatus(BattleEffect effect, float power, float seconds, float interval, float multiplier)
     {
@@ -111,6 +114,9 @@ public sealed class BattleParticipant
 
 public sealed class BattleTurnSequence
 {
+    private const float BasicAttackMana = 1f;
+    private const float ParryMana = 1f;
+
     public struct StatusTick
     {
         public BattleParticipant Target;
@@ -138,6 +144,7 @@ public sealed class BattleTurnSequence
     private int index;
     private bool impactApplied;
     private bool timed;
+    private bool basicAttack;
     private BattleEffect effect;
     private float power;
     private float statusSeconds, tickInterval, speedMultiplier;
@@ -264,6 +271,7 @@ public sealed class BattleTurnSequence
                 (friendly ? enemies.Contains(target) : allies.Contains(target))) targets.Add(target);
         }
         if (targets.Count == 0 || (ability != null && !actor.SpendMana(ability.manaCost))) return false;
+        basicAttack = ability == null && item == null;
         effect = ability != null ? ability.effect : item != null ? item.effect : BattleEffect.Damage;
         power = ability != null ? ability.power : item != null ? item.power : -1f;
         statusSeconds = ability != null ? ability.durationSeconds : item != null ? item.durationSeconds : 0;
@@ -280,17 +288,14 @@ public sealed class BattleTurnSequence
         return results.Count > 0 ? results[0] : 0f;
     }
 
-    // Un parry consume el impacto pendiente y permite el contraataque.
-    public bool ParryCommand(float counterMultiplier, out float counterDamage)
+    // El parry bloquea el impacto y recupera mana.
+    public bool ParryCommand()
     {
-        counterDamage = 0;
         if (State != BattleState.Busy || impactApplied || effect != BattleEffect.Damage ||
             CurrentActor == null || IsAlly(CurrentActor) || targets.Count != 1 || !IsAlly(targets[0])) return false;
         impactApplied = true;
         var defender = targets[0];
-        defender.RestoreMana(1f);
-        counterDamage = CurrentActor.TakeDamage(Mathf.Max(1f,
-            defender.Data.attackPower * Mathf.Max(0, counterMultiplier) - CurrentActor.Data.defense));
+        defender.RestoreMana(defender.ConsumeGuard() ? ParryMana * 2f : ParryMana);
         return true;
     }
 
@@ -320,6 +325,7 @@ public sealed class BattleTurnSequence
             }
             results.Add(amount);
         }
+        if (basicAttack && results.Count > 0 && results[0] > 0f) CurrentActor.RestoreMana(BasicAttackMana);
         return results;
     }
 

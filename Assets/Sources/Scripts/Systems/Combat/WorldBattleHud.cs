@@ -185,12 +185,13 @@ public class WorldBattleHud : MonoBehaviour
             bool selected = currentPage == Page.Target && manager.IsTargetHighlighted(card.Character);
             if (card.FocusFrame.activeSelf != selected) card.FocusFrame.SetActive(selected);
             bool acting = manager.state == BattleState.PlayerTurn && manager.CommandingCharacter == card.Character;
-            int nameState = (selected || acting ? 1 : 0) | (actor.IsDefeated ? 2 : 0);
+            int nameState = (selected || acting ? 1 : 0) | (actor.IsDefeated ? 2 : 0) |
+                (actor.IsGuarding && !actor.IsDefeated ? 4 : 0);
             if (card.NameState != nameState)
             {
                 card.NameState = nameState;
                 card.View.SetName(((nameState & 1) != 0 ? "> " : "") + actor.Data.characterName +
-                    ((nameState & 2) != 0 ? " · Derrotado" : ""));
+                    ((nameState & 2) != 0 ? " · Derrotado" : (nameState & 4) != 0 ? " · Guardia" : ""));
             }
         }
     }

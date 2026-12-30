@@ -31,12 +31,19 @@ public class BattleManager : Singleton<BattleManager>
     [SerializeField] private bool enableParry = true;
     [SerializeField, Min(.25f)] private float parryWindupSeconds = .65f;
     [SerializeField, Min(.05f)] private float parryWindowSeconds = .2f;
-    [SerializeField, Min(0)] private float parryCounterMultiplier = .5f;
     private bool parryActive, parryOpen, parryAttempted, parrySucceeded;
 
     private readonly BattleTurnSequence sequence = new BattleTurnSequence();
     private readonly BattleTimeGauge timeGauge = new BattleTimeGauge();
     private readonly Dictionary<BaseCharacter, float> enemySpeeds = new Dictionary<BaseCharacter, float>();
+    private sealed class PositionMove
+    {
+        public BaseCharacter Character;
+        public NavMeshAgent Agent;
+        public Vector3 Destination;
+        public float OriginalSpeed, Elapsed, Stalled, BestRemaining = float.PositiveInfinity;
+    }
+    private readonly List<PositionMove> activePositionMoves = new List<PositionMove>();
     private readonly Dictionary<BaseCharacter, Vector2> entryVitals = new Dictionary<BaseCharacter, Vector2>();
     private readonly Dictionary<BattleParticipant, BaseCharacter> actors = new Dictionary<BattleParticipant, BaseCharacter>();
     private readonly List<BaseCharacter> targets = new List<BaseCharacter>();
@@ -230,84 +237,95 @@ public class BattleManager : Singleton<BattleManager>
         StopEnemyAgent();
         if (enemy.agent != null) enemy.agent.speed = enemySpeeds[enemy];
         FaceEachOther();
-        if (enemyParty.Count > 1) yield return PositionAdditionalEnemies(obstacles);
-        if (player == null || enemy == null || hud == null) { routine = null; RestoreExploration(false); yield break; }
         enemyParty.RemoveAll(member => member == null);
-        if (playerParty.Count > 1) yield return PositionAllies(obstacles);
+        yield return PositionGroup(obstacles);
         if (player == null || enemy == null || hud == null) { routine = null; RestoreExploration(false); yield break; }
         CameraController.Instance?.SetBattleCamera(playerParty, enemyParty);
         routine = null;
         StartTurns();
     }
 
-    private IEnumerator PositionAllies(LayerMask obstacles)
+    private IEnumerator PositionGroup(LayerMask obstacles)
     {
-        var occupied = new List<BaseCharacter>(enemyParty);
-        occupied.AddRange(playerParty);
-        for (int i = 1; i < playerParty.Count; i++)
+        var participants = new List<BaseCharacter>(enemyParty);
+        participants.AddRange(playerParty);
+        var reservations = new List<WorldBattlePositioning.Reservation>();
+        var plannedMoves = new List<PositionMove>();
+        // Reserva todos los destinos antes de iniciar los desplazamientos.
+        for (int side = 0; side < 2; side++)
         {
-            var ally = playerParty[i];
-            if (ally == null || ally.agent == null || !ally.agent.isActiveAndEnabled || !ally.agent.isOnNavMesh ||
-                !WorldBattlePositioning.TryPlanAdditional(ally, player, occupied, battleSpacing, obstacles, out var destination)) continue;
-            var agent = ally.agent;
-            agent.speed = ally.characterData.walkSpeed;
+            var party = side == 0 ? enemyParty : playerParty;
+            for (int i = 1; i < party.Count; i++)
+            {
+                var member = party[i];
+                if (member == null || member.agent == null || !member.agent.isActiveAndEnabled || !member.agent.isOnNavMesh) continue;
+                var group = side == 0 ? member.GetComponentInParent<BattleEncounterGroup>() : null;
+                var slot = group != null ? group.PositionFor(member) : null;
+                Vector3 destination = member.transform.position;
+                bool found = slot != null && WorldBattlePositioning.TryReservedPosition(member, player, participants,
+                    slot.position, obstacles, out destination, reservations);
+                if (!found && !WorldBattlePositioning.TryPlanAdditional(member, player, participants,
+                    battleSpacing, obstacles, out destination, reservations)) continue;
+                reservations.Add(new WorldBattlePositioning.Reservation(member, destination));
+                plannedMoves.Add(new PositionMove { Character = member, Agent = member.agent, Destination = destination,
+                    OriginalSpeed = member.agent.speed });
+            }
+        }
+        foreach (var move in plannedMoves)
+        {
+            var agent = move.Agent;
+            agent.speed = move.Character.characterData.walkSpeed;
             agent.isStopped = false;
-            bool accepted = agent.SetDestination(destination);
-            float elapsed = 0;
-            while (accepted && ally != null && agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh && elapsed < 4f)
+            if (agent.SetDestination(move.Destination)) activePositionMoves.Add(move);
+            else StopPositionMove(move);
+        }
+        while (activePositionMoves.Count > 0)
+        {
+            for (int i = activePositionMoves.Count - 1; i >= 0; i--)
             {
-                ally.UpdateAnimations(agent.velocity);
-                if (!agent.pathPending && (Vector2.Distance(ally.transform.position, destination) < .25f ||
-                    (elapsed > .3f && (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete)))) break;
-                elapsed += Time.fixedDeltaTime;
-                yield return new WaitForFixedUpdate();
+                var move = activePositionMoves[i];
+                var agent = move.Agent;
+                move.Elapsed += Time.fixedDeltaTime;
+                bool valid = move.Character != null && agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh;
+                bool finished = !valid || move.Elapsed >= 4f;
+                if (valid)
+                {
+                    move.Character.UpdateAnimations(agent.velocity);
+                    float distance = Vector2.Distance(move.Character.transform.position, move.Destination);
+                    if (!agent.pathPending && (distance < .25f ||
+                        (move.Elapsed > .3f && (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete)))) finished = true;
+                    if (!agent.pathPending && agent.hasPath && agent.remainingDistance < move.BestRemaining - .02f)
+                    { move.BestRemaining = agent.remainingDistance; move.Stalled = 0f; }
+                    else move.Stalled += Time.fixedDeltaTime;
+                    if (move.Elapsed > .6f && move.Stalled > .8f) finished = true;
+                }
+                if (!finished) continue;
+                StopPositionMove(move);
+                activePositionMoves.RemoveAt(i);
             }
-            if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
-            {
-                agent.ResetPath();
-                agent.isStopped = true;
-            }
-            if (ally != null) ally.UpdateAnimations(Vector2.zero);
-            if (ally != null && enemy != null)
-                ally.FaceBattleTarget((Vector2)(enemy.transform.position - ally.transform.position));
+            if (activePositionMoves.Count > 0) yield return new WaitForFixedUpdate();
         }
     }
 
-    private IEnumerator PositionAdditionalEnemies(LayerMask obstacles)
+    private void StopPositionMove(PositionMove move)
     {
-        var participants = new List<BaseCharacter>(enemyParty) { player };
-        for (int i = 1; i < enemyParty.Count; i++)
+        var agent = move.Agent;
+        if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
         {
-            var member = enemyParty[i];
-            if (member == null || member.agent == null || !member.agent.isActiveAndEnabled || !member.agent.isOnNavMesh) continue;
-            var group = member.GetComponentInParent<BattleEncounterGroup>();
-            var slot = group != null ? group.PositionFor(member) : null;
-            Vector3 destination = member.transform.position;
-            bool planned = slot != null && WorldBattlePositioning.TryReservedPosition(member, player, participants, slot.position, obstacles, out destination);
-            if (!planned && !WorldBattlePositioning.TryPlanAdditional(member, player, participants, battleSpacing, obstacles, out destination)) continue;
-            var agent = member.agent;
-            agent.speed = member.characterData.walkSpeed;
-            agent.isStopped = false;
-            bool accepted = agent.SetDestination(destination);
-            float elapsed = 0;
-            while (accepted && member != null && agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh && elapsed < 4f)
-            {
-                member.UpdateAnimations(agent.velocity);
-                if (!agent.pathPending && (Vector2.Distance(member.transform.position, destination) < .25f ||
-                    (elapsed > .3f && (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete)))) break;
-                elapsed += Time.fixedDeltaTime;
-                yield return new WaitForFixedUpdate();
-            }
-            if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
-            {
-                agent.ResetPath();
-                agent.isStopped = true;
-                if (member != null && enemySpeeds.TryGetValue(member, out float speed)) agent.speed = speed;
-            }
-            if (member != null) member.UpdateAnimations(Vector2.zero);
-            if (member != null && player != null)
-                member.FaceBattleTarget((Vector2)(player.transform.position - member.transform.position));
+            agent.ResetPath();
+            agent.isStopped = true;
+            agent.speed = move.OriginalSpeed;
         }
+        if (move.Character == null) return;
+        move.Character.UpdateAnimations(Vector2.zero);
+        var lookAt = IsFriendly(move.Character) ? enemy : player;
+        if (lookAt != null) move.Character.FaceBattleTarget((Vector2)(lookAt.transform.position - move.Character.transform.position));
+    }
+
+    private void StopGroupPositioning()
+    {
+        foreach (var move in activePositionMoves) StopPositionMove(move);
+        activePositionMoves.Clear();
     }
 
 
@@ -643,8 +661,6 @@ public class BattleManager : Singleton<BattleManager>
             parryOpen = parryAttempted = parrySucceeded = false;
             hud?.SetParryCue(1);
         }
-        bool countered = false;
-        float counterAmount = 0;
         System.Action impact = () =>
         {
             if (canParry)
@@ -653,18 +669,19 @@ public class BattleManager : Singleton<BattleManager>
                 hud?.SetParryCue(0);
                 var defender = sequence.Targets[0];
                 float manaBeforeParry = defender.CurrentMana;
-                if (parrySucceeded && sequence.ParryCommand(parryCounterMultiplier, out float counterDamage))
+                if (parrySucceeded && sequence.ParryCommand())
                 {
-                    countered = true;
-                    counterAmount = counterDamage;
                     SyncVitals();
                     float restoredMana = defender.CurrentMana - manaBeforeParry;
                     if (restoredMana > 0) motion.ShowImpact(target, BattleEffect.Mana, restoredMana, false, Vector2.down, false);
-                    Show(WorldBattleHud.Page.Waiting, $"¡Parry! · Contraataque {counterDamage:0.##}" +
+                    Show(WorldBattleHud.Page.Waiting, "¡Parry!" +
                         (restoredMana > 0 ? $" · +{restoredMana:0.##} MP" : ""));
                     return;
                 }
             }
+            var actor = sequence.CurrentActor;
+            float manaBeforeImpact = actor.CurrentMana;
+            bool guarded = canParry && sequence.Targets[0].IsGuarding;
             var amounts = sequence.ApplyCommand();
             SyncVitals();
             for (int i = 0; i < amounts.Count && i < sequence.Targets.Count; i++)
@@ -676,7 +693,13 @@ public class BattleManager : Singleton<BattleManager>
                     !BattleStatusRules.IsStatus(sequence.CurrentEffect), false,
                     actionAbility != null ? actionAbility.hitReaction : BattleHitReaction.Standard);
             }
-            Show(WorldBattleHud.Page.Waiting, $"{action} · {string.Join(" / ", amounts.ConvertAll(n => n.ToString("0.##")))}");
+            float attackMana = actionAbility == null && actionItem == null ? actor.CurrentMana - manaBeforeImpact : 0f;
+            if (attackMana > 0f)
+                motion.ShowImpact(attacker, BattleEffect.Mana, attackMana, false, Vector2.down, false);
+            string defenseMessage = guarded ? " · Guardia" : "";
+            if (canParry && parryAttempted) defenseMessage = " · Parry fallido" + defenseMessage;
+            Show(WorldBattleHud.Page.Waiting, $"{action} · {string.Join(" / ", amounts.ConvertAll(n => n.ToString("0.##")))}" +
+                defenseMessage + (attackMana > 0f ? $" · +{attackMana:0.##} MP" : ""));
         };
         LayerMask obstacles = obstacleLayer | attacker.characterData.obstacleLayer | target.characterData.obstacleLayer;
         float windup = Mathf.Max(.25f, parryWindupSeconds);
@@ -694,16 +717,14 @@ public class BattleManager : Singleton<BattleManager>
         finally { ActionVisualActor = null; }
         if (!motion.LastApproachSucceeded)
         {
+            parryActive = parryOpen = false;
+            hud?.SetParryCue(0);
             if (actionAbility != null) sequence.CurrentActor.RestoreMana(actionAbility.manaCost);
             sequence.CancelCommand();
             SyncVitals();
             Show(WorldBattleHud.Page.Waiting, "No se pudo alcanzar el objetivo");
             yield return new WaitForSeconds(.5f);
         }
-        // La reacción del contraataque empieza cuando termina el sprite de la embestida.
-        if (countered && attacker != null && target != null)
-            motion.ShowImpact(attacker, BattleEffect.Damage, counterAmount, sequence.CurrentActor.IsDefeated,
-                (Vector2)(target.transform.position - attacker.transform.position));
         yield return new WaitForSeconds(.15f);
         sequence.FinishAttack();
         routine = null;
@@ -756,6 +777,7 @@ public class BattleManager : Singleton<BattleManager>
         hud?.SetParryCue(0);
         if (routine != null) StopCoroutine(routine);
         routine = null;
+        StopGroupPositioning();
         if (motion != null) { motion.StopPresentation(); motion.ClearEffects(); }
         if (movement != null) movement.StopForBattle();
         if (player != null) player.characterState = CharacterState.Exploration;
