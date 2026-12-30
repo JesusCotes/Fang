@@ -12,7 +12,21 @@ public class SaveService : MonoBehaviour
     public static bool HasSave => File.Exists(SavePath);
 #if UNITY_EDITOR
     private static bool testSlot;
-    public static void SetTestSlot(bool enabled) { if (!IsLoading) testSlot = enabled; }
+    private static string isolatedTestId;
+    public static void SetTestSlot(bool enabled)
+    {
+        if (IsLoading) return;
+        testSlot = enabled;
+        isolatedTestId = null;
+    }
+    // Cada prueba obtiene un archivo temporal nuevo y conserva los guardados existentes.
+    public static bool BeginIsolatedTestSlot()
+    {
+        if (IsLoading) return false;
+        isolatedTestId = Guid.NewGuid().ToString("N");
+        testSlot = true;
+        return true;
+    }
     private static void TraceLoad(string stage, bool reset = false)
     {
         try
@@ -43,7 +57,8 @@ public class SaveService : MonoBehaviour
         get
         {
 #if UNITY_EDITOR
-            if (testSlot) return Path.Combine(Application.temporaryCachePath, "fang-save-test.json");
+            if (testSlot) return Path.Combine(Application.temporaryCachePath,
+                isolatedTestId == null ? "fang-save-test.json" : "fang-save-test-" + isolatedTestId + ".json");
 #endif
             return Path.Combine(Application.persistentDataPath, "fang-save.json");
         }
@@ -55,6 +70,7 @@ public class SaveService : MonoBehaviour
         IsLoading = false;
 #if UNITY_EDITOR
         testSlot = false;
+        isolatedTestId = null;
 #endif
     }
     private static SaveService Ensure()

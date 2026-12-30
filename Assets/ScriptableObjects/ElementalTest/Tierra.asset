@@ -19,7 +19,7 @@ MonoBehaviour:
   hitReaction: 0
   target: 0
   range: 0
-  power: 3
+  power: 4
   staminaDamage: 0
   durationTurns: 3
   durationSeconds: 6

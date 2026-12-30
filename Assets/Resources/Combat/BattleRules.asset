@@ -1,0 +1,123 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5a2a99f4f272274c96eb4a0ba9560bd, type: 3}
+  m_Name: BattleRules
+  m_EditorClassIdentifier: Assembly-CSharp::BattleRules
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 192
+  characterRadius: 5
+  battleSpacing: 5
+  enablePartyStamina: 0
+  showEnemyCombatantUI: 0
+  showEnemyStamina: 1
+  impactSettings:
+    flashMaterial: {fileID: 2100000, guid: 62cfd85745f780c42ab5b552f583d1bf, type: 2}
+    damageTint: {r: 1, g: 0.13, b: 0.08, a: 1}
+    electricTint: {r: 0.35, g: 0.8, b: 1, a: 1}
+    sparkColor: {r: 1, g: 0.19, b: 0.12, a: 1}
+    flashColor: {r: 1, g: 0.94, b: 0.75, a: 1}
+    damageNumberColor: {r: 1, g: 0.82, b: 0.65, a: 1}
+    duration: 0.58
+    tintDuration: 0.5
+    hurtAnimationDuration: 0.14
+    hitRecoilDistance: 0.12
+    electricRecoilDistance: 0.035
+    electricAnimationDuration: 0.48
+    electricRepetitions: 3
+    tintIntensity: 0.16
+    flashWhiteness: 0.06
+  atbFillSeconds: 4
+  atbReferenceSpeed: 3
+  waitWhileSelecting: 0
+  enableParry: 1
+  parryWindupSeconds: 0.65
+  parryWindowSeconds: 0.2
+  enableTimedBasicHits: 1
+  timedHitWindowSeconds: 0.18
+  comboCapacity: 5
+  initialComboPoints: 0
+  basicComboGain: 1
+  abilityComboGain: 1
+  parryComboGain: 1
+  doubleHitComboBonus: 1
+  elementSettings:
+    auraSeconds: 6
+    reactions:
+    - first: 1
+      second: 2
+      displayName: Quebradizo
+      kind: 0
+      power: 2
+      duration: 6
+      interval: 2
+      speedMultiplier: 0.65
+    - first: 1
+      second: 4
+      displayName: Magma
+      kind: 1
+      power: 1
+      duration: 6
+      interval: 2
+      speedMultiplier: 0.65
+    - first: 1
+      second: 3
+      displayName: Fogaje
+      kind: 2
+      power: 1
+      duration: 6
+      interval: 2
+      speedMultiplier: 0.65
+    - first: 2
+      second: 4
+      displayName: Barro
+      kind: 3
+      power: 1
+      duration: 6
+      interval: 2
+      speedMultiplier: 0.65
+    - first: 2
+      second: 3
+      displayName: Cumulonimbus
+      kind: 4
+      power: 2
+      duration: 6
+      interval: 2
+      speedMultiplier: 0.65
+    - first: 3
+      second: 4
+      displayName: Ventisca arenosa
+      kind: 5
+      power: 0.25
+      duration: 6
+      interval: 2
+      speedMultiplier: 0.65
+  terrainSettings:
+    reactions:
+    - incoming: 1
+      surface: 2
+      reaction: 0
+    - incoming: 2
+      surface: 1
+      reaction: 0
+    - incoming: 3
+      surface: 1
+      reaction: 1
+    - incoming: 4
+      surface: 2
+      reaction: 2
+    duration: 6
+    fireInterval: 1
+    fireDamage: 1
+    steamAccuracyPenalty: 0.25
+    mudSpeedMultiplier: 0.65
+    spreadRadius: 3

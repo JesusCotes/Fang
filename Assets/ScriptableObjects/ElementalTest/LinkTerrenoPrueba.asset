@@ -16,7 +16,7 @@ MonoBehaviour:
   characterType: 0
   initialNPCRole: 2
   maxHealth: 10
-  attackPower: 1
+  attackPower: 3
   defense: 1
   speed: 4
   maxMana: 12

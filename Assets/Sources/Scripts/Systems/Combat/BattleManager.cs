@@ -11,49 +11,49 @@ public class BattleManager : Singleton<BattleManager>
     public BattleState state;
     public List<BaseCharacter> playerParty = new List<BaseCharacter>();
     public List<BaseCharacter> enemyParty = new List<BaseCharacter>();
-    public LayerMask obstacleLayer;
-    public float characterRadius = 0.3f;
-    [SerializeField] private float battleSpacing = 3f;
+    [HideInInspector] public LayerMask obstacleLayer;
+    [HideInInspector] public float characterRadius = 0.3f;
+    [HideInInspector, SerializeField] private float battleSpacing = 3f;
     [SerializeField] private string positioningResult;
     [Header("Aguante")]
     [Tooltip("Activa la ruptura de aguante para el jugador y sus aliados. Cada personaje conserva su ajuste individual.")]
-    [SerializeField] private bool enablePartyStamina;
+    [HideInInspector, SerializeField] private bool enablePartyStamina;
     [Header("Interfaz de combate")]
-    [SerializeField] private bool showEnemyCombatantUI;
-    [SerializeField] private bool showEnemyStamina = true;
+    [HideInInspector, SerializeField] private bool showEnemyCombatantUI;
+    [HideInInspector, SerializeField] private bool showEnemyStamina = true;
     [Header("Impacto de combate")]
-    [SerializeField] private BattleImpactSettings impactSettings = new BattleImpactSettings();
+    [HideInInspector, SerializeField] private BattleImpactSettings impactSettings = new BattleImpactSettings();
     public BattleImpactSettings ImpactSettings => impactSettings;
     public bool ShowEnemyCombatantUI => showEnemyCombatantUI;
     public bool ShowEnemyStamina => showEnemyStamina;
     public bool ShowPartyStamina => enablePartyStamina;
     public BaseCharacter ActionVisualActor { get; private set; }
     [Header("Active Time Battle")]
-    [SerializeField, Min(.1f)] private float atbFillSeconds = 4f;
-    [SerializeField, Min(1f)] private float atbReferenceSpeed = 3f;
+    [HideInInspector, SerializeField, Min(.1f)] private float atbFillSeconds = 4f;
+    [HideInInspector, SerializeField, Min(1f)] private float atbReferenceSpeed = 3f;
     [Tooltip("Pausa el reloj al abrir habilidades, objetos o selección de objetivo.")]
-    [SerializeField] private bool waitWhileSelecting;
+    [HideInInspector, SerializeField] private bool waitWhileSelecting;
     [Header("Parry")]
-    [SerializeField] private bool enableParry = true;
-    [SerializeField, Min(.25f)] private float parryWindupSeconds = .65f;
-    [SerializeField, Min(.05f)] private float parryWindowSeconds = .2f;
+    [HideInInspector, SerializeField] private bool enableParry = true;
+    [HideInInspector, SerializeField, Min(.25f)] private float parryWindupSeconds = .65f;
+    [HideInInspector, SerializeField, Min(.05f)] private float parryWindowSeconds = .2f;
     private bool parryActive, parryOpen, parryAttempted, parrySucceeded;
     [Header("Ataques temporizados")]
-    [SerializeField] private bool enableTimedBasicHits = true;
-    [SerializeField, Min(.05f)] private float timedHitWindowSeconds = .18f;
+    [HideInInspector, SerializeField] private bool enableTimedBasicHits = true;
+    [HideInInspector, SerializeField, Min(.05f)] private float timedHitWindowSeconds = .18f;
     [Header("Combo compartido")]
-    [SerializeField, Min(1)] private int comboCapacity = 5;
-    [SerializeField, Min(0)] private int initialComboPoints;
-    [SerializeField, Min(0)] private int basicComboGain = 1;
-    [SerializeField, Min(0)] private int abilityComboGain = 1;
-    [SerializeField, Min(0)] private int parryComboGain = 1;
-    [SerializeField, Min(0)] private int doubleHitComboBonus = 1;
+    [HideInInspector, SerializeField, Min(1)] private int comboCapacity = 5;
+    [HideInInspector, SerializeField, Min(0)] private int initialComboPoints;
+    [HideInInspector, SerializeField, Min(0)] private int basicComboGain = 1;
+    [HideInInspector, SerializeField, Min(0)] private int abilityComboGain = 1;
+    [HideInInspector, SerializeField, Min(0)] private int parryComboGain = 1;
+    [HideInInspector, SerializeField, Min(0)] private int doubleHitComboBonus = 1;
     private readonly BattleComboMeter comboMeter = new BattleComboMeter();
     public int ComboPoints => comboMeter.Points;
     public int ComboCapacity => comboMeter.Capacity;
     [Header("Contraposición elemental")]
-    [SerializeField] private BattleElementSettings elementSettings = new BattleElementSettings();
-    [SerializeField] private BattleTerrainSettings terrainSettings = new BattleTerrainSettings();
+    [HideInInspector, SerializeField] private BattleElementSettings elementSettings = new BattleElementSettings();
+    [HideInInspector, SerializeField] private BattleTerrainSettings terrainSettings = new BattleTerrainSettings();
     private readonly BattleTerrainSystem terrain = new BattleTerrainSystem();
     private readonly List<BattleParticipant> terrainActors = new List<BattleParticipant>();
     private bool timedHitActive, timedHitOpen, timedHitAttempted, timedHitSucceeded;
@@ -96,6 +96,45 @@ public class BattleManager : Singleton<BattleManager>
     public BaseCharacter CharacterFor(BattleParticipant participant) =>
         participant != null && actors.TryGetValue(participant, out var character) ? character : null;
 
+    protected override void Awake()
+    {
+        base.Awake();
+        ApplyGlobalRules();
+    }
+
+    private void ApplyGlobalRules()
+    {
+        var rules = Resources.Load<BattleRules>(BattleRules.ResourcePath);
+        if (rules == null)
+        {
+            Debug.LogError("Falta Resources/Combat/BattleRules. Se conservarán los valores locales.", this);
+            return;
+        }
+        obstacleLayer = rules.obstacleLayer;
+        characterRadius = rules.characterRadius;
+        battleSpacing = rules.battleSpacing;
+        enablePartyStamina = rules.enablePartyStamina;
+        showEnemyCombatantUI = rules.showEnemyCombatantUI;
+        showEnemyStamina = rules.showEnemyStamina;
+        impactSettings = rules.impactSettings ?? new BattleImpactSettings();
+        atbFillSeconds = rules.atbFillSeconds;
+        atbReferenceSpeed = rules.atbReferenceSpeed;
+        waitWhileSelecting = rules.waitWhileSelecting;
+        enableParry = rules.enableParry;
+        parryWindupSeconds = rules.parryWindupSeconds;
+        parryWindowSeconds = rules.parryWindowSeconds;
+        enableTimedBasicHits = rules.enableTimedBasicHits;
+        timedHitWindowSeconds = rules.timedHitWindowSeconds;
+        comboCapacity = rules.comboCapacity;
+        initialComboPoints = rules.initialComboPoints;
+        basicComboGain = rules.basicComboGain;
+        abilityComboGain = rules.abilityComboGain;
+        parryComboGain = rules.parryComboGain;
+        doubleHitComboBonus = rules.doubleHitComboBonus;
+        elementSettings = rules.elementSettings ?? new BattleElementSettings();
+        terrainSettings = rules.terrainSettings ?? new BattleTerrainSettings();
+    }
+
     private void OnEnable()
     {
         SceneManager.sceneUnloaded += OnSceneUnloaded;
@@ -124,6 +163,7 @@ public class BattleManager : Singleton<BattleManager>
     public void SetupBattle(BaseCharacter worldEnemy)
     {
         if (!CanStartBattle(worldEnemy)) return;
+        ApplyGlobalRules();
         player = BaseCharacter.PlayerInstance;
         enemy = worldEnemy;
         movement = player.GetComponent<PlayerMovementController>();

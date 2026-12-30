@@ -428,7 +428,8 @@ public sealed class BattleTurnSequence
             CurrentActor == null || IsAlly(CurrentActor) || targets.Count != 1 || !IsAlly(targets[0])) return false;
         impactApplied = true;
         var defender = targets[0];
-        defender.RestoreMana(defender.ConsumeGuard() ? ParryMana * 2f : ParryMana);
+        defender.ConsumeGuard();
+        defender.RestoreMana(ParryMana);
         defender.RestoreStamina(defender.Data.parryStaminaRestore);
         return true;
     }

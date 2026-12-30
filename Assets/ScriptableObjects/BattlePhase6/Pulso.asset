@@ -15,8 +15,13 @@ MonoBehaviour:
   displayName: Pulso
   manaCost: 3
   effect: 0
+  element: 0
   hitReaction: 1
   target: 0
-  power: 4
+  range: 0
+  power: 5
   staminaDamage: 2
   durationTurns: 3
+  durationSeconds: 6
+  tickInterval: 2
+  speedMultiplier: 1

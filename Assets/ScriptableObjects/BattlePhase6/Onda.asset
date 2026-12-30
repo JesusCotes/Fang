@@ -15,8 +15,13 @@ MonoBehaviour:
   displayName: Onda
   manaCost: 4
   effect: 0
+  element: 0
   hitReaction: 1
   target: 1
-  power: 3
+  range: 0
+  power: 4
   staminaDamage: 1
   durationTurns: 3
+  durationSeconds: 6
+  tickInterval: 2
+  speedMultiplier: 1
