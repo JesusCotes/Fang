@@ -5,6 +5,9 @@ using UnityEngine;
 public static class PartyRoster
 {
     public const int MaxCompanions = 2;
+    public static bool IsFull => members.Count >= MaxCompanions;
+    public static bool Contains(BaseCharacter prefab) =>
+        prefab != null && members.Exists(member => member.Prefab == prefab);
 
     public sealed class Member
     {
@@ -56,6 +59,7 @@ public static class PartyRoster
 
     private static readonly List<Member> members = new List<Member>();
     public static IReadOnlyList<Member> Members => members;
+    public static event System.Action Changed;
     private static bool startingGroupInitialized;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -63,6 +67,7 @@ public static class PartyRoster
     {
         members.Clear();
         startingGroupInitialized = false;
+        Changed = null;
     }
     public static void Capture(SaveGameData data, SaveCatalog catalog)
     {
@@ -73,8 +78,7 @@ public static class PartyRoster
     {
         members.Clear();
         startingGroupInitialized = true;
-        if (data.companions == null) return;
-        foreach (var entry in data.companions)
+        if (data.companions != null) foreach (var entry in data.companions)
         {
             var go = catalog.Resolve<GameObject>(entry.characterId);
             var prefab = go != null ? go.GetComponent<BaseCharacter>() : null;
@@ -83,6 +87,7 @@ public static class PartyRoster
             member.Restore(entry, catalog);
             members.Add(member);
         }
+        Changed?.Invoke();
     }
 
     public static void InitializeStarting(IEnumerable<BaseCharacter> prefabs)
@@ -100,11 +105,14 @@ public static class PartyRoster
             members.Exists(m => m.Prefab == prefab)) return false;
         members.Add(new Member(prefab));
         if (Application.isPlaying) PartyWorld.Ensure();
+        Changed?.Invoke();
         return true;
     }
 
     public static bool Remove(BaseCharacter prefab)
     {
-        return members.RemoveAll(m => m.Prefab == prefab) > 0;
+        bool removed = members.RemoveAll(m => m.Prefab == prefab) > 0;
+        if (removed) Changed?.Invoke();
+        return removed;
     }
 }

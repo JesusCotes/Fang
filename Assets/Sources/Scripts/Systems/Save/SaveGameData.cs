@@ -5,6 +5,12 @@ using UnityEngine;
 [Serializable] public class SaveInt { public string key; public int value; public SaveInt(string k, int v) { key = k; value = v; } }
 [Serializable] public class SaveStringList { public string key; public List<string> values = new List<string>(); }
 [Serializable] public class SavePosition { public string key; public Vector3 position; }
+[Serializable] public class SaveEnvelope
+{
+    public int format;
+    public string payload;
+    public string checksum;
+}
 [Serializable] public class SaveVitals
 {
     public string characterId;

@@ -46,6 +46,13 @@ public class CameraController : Singleton<CameraController>
         cinemachineCamera.OnTargetObjectWarped(player.transform, displacement);
         cinemachineCamera.PreviousStateIsValid = false;
     }
+
+    // Recalcula la posición de Cinemachine al terminar la formación. Conserva la lente y el Confiner.
+    public void SnapBattleFraming()
+    {
+        EnsureCameraReference();
+        if (cinemachineCamera != null) cinemachineCamera.PreviousStateIsValid = false;
+    }
     public void SetBattleCamera(List<BaseCharacter> players, List<BaseCharacter> enemies)
     {
         EnsureCameraReference();

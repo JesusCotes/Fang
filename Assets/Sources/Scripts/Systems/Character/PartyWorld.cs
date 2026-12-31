@@ -5,19 +5,28 @@ using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 
 // Mantiene las representaciones del grupo en el mapa activo.
+[DefaultExecutionOrder(-100)]
 public class PartyWorld : MonoBehaviour
 {
     private static PartyWorld instance;
     private readonly Dictionary<PartyRoster.Member, BaseCharacter> characters =
         new Dictionary<PartyRoster.Member, BaseCharacter>();
-    private readonly List<Vector2> trail = new List<Vector2>();
+    private struct RoutePoint
+    {
+        public Vector2 Position;
+        public double Distance;
+    }
+    private const int RouteCapacity = 16384;
+    private readonly RoutePoint[] route = new RoutePoint[RouteCapacity];
+    private int routeHead, routeCount;
+    public int RouteGeneration { get; private set; }
+    public double RouteDistance => routeCount == 0 ? 0 : RouteAt(routeCount - 1).Distance;
+    public double RouteStart => routeCount == 0 ? 0 : RouteAt(0).Distance;
     private readonly List<PartyRoster.Member> remove = new List<PartyRoster.Member>();
     private int readyFrame;
     private float nextSync;
     private bool wasInBattle;
     private Vector2 heading = Vector2.right;
-    private static readonly float[] TrailOffsets = { 0f, .25f, -.25f, .5f, -.5f, .8f, -.8f };
-    private static readonly float[] FormationAngles = { 0f, 30f, -30f, 60f, -60f, 90f, -90f, 120f, -120f };
     public static PartyWorld Current => instance;
 
     public static PartyWorld Ensure()
@@ -45,7 +54,7 @@ public class PartyWorld : MonoBehaviour
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         readyFrame = Time.frameCount + 2;
-        trail.Clear();
+        ClearMovementHistory();
         nextSync = 0;
     }
 
@@ -59,7 +68,7 @@ public class PartyWorld : MonoBehaviour
     {
         var old = new List<BaseCharacter>(characters.Values);
         characters.Clear();
-        trail.Clear();
+        ClearMovementHistory();
         foreach (var character in old) if (character != null) Destroy(character.gameObject);
         nextSync = 0;
         wasInBattle = false;
@@ -73,14 +82,99 @@ public class PartyWorld : MonoBehaviour
     }
     public void ResetTrail()
     {
-        trail.Clear();
-        if (BaseCharacter.PlayerInstance != null)
-            trail.Add(BaseCharacter.PlayerInstance.transform.position);
+        ClearMovementHistory();
+        var player = BaseCharacter.PlayerInstance;
+        if (player != null) AppendRoute(player.rb != null ? player.rb.position : (Vector2)player.transform.position);
+    }
+
+    private void ClearMovementHistory()
+    {
+        routeHead = 0;
+        routeCount = 0;
+        RouteGeneration++;
+    }
+
+    private RoutePoint RouteAt(int index) => route[(routeHead - routeCount + index + RouteCapacity) % RouteCapacity];
+
+    private void AppendRoute(Vector2 position)
+    {
+        double distance = 0;
+        if (routeCount > 0)
+        {
+            var last = RouteAt(routeCount - 1);
+            float length = Vector2.Distance(last.Position, position);
+            if (length < .005f) return;
+            distance = last.Distance + length;
+        }
+        route[routeHead] = new RoutePoint { Position = position, Distance = distance };
+        routeHead = (routeHead + 1) % RouteCapacity;
+        if (routeCount < RouteCapacity) routeCount++;
+    }
+
+    private void FixedUpdate()
+    {
+        var player = BaseCharacter.PlayerInstance;
+        if (SaveService.IsLoading || player == null || player.characterState != CharacterState.Exploration ||
+            Time.frameCount < readyFrame) return;
+        Vector2 position = player.rb != null ? player.rb.position : (Vector2)player.transform.position;
+        if (routeCount > 0)
+        {
+            Vector2 delta = position - RouteAt(routeCount - 1).Position;
+            if (delta.magnitude > 4f) { HandleLeaderWarp(); return; }
+            if (delta.sqrMagnitude > .000001f) heading = delta.normalized;
+        }
+        AppendRoute(position);
+    }
+
+    // La distancia acumulada permite interpolar la misma curva a velocidad uniforme.
+    public bool TryRoutePosition(double distance, out Vector2 position)
+    {
+        position = default;
+        if (routeCount == 0 || distance < RouteStart || distance > RouteDistance) return false;
+        int lo = 0, hi = routeCount - 1;
+        while (lo < hi)
+        {
+            int mid = (lo + hi) / 2;
+            if (RouteAt(mid).Distance < distance) lo = mid + 1;
+            else hi = mid;
+        }
+        var b = RouteAt(lo);
+        if (lo == 0) { position = b.Position; return true; }
+        var a = RouteAt(lo - 1);
+        float t = (float)((distance - a.Distance) / (b.Distance - a.Distance));
+        position = Vector2.Lerp(a.Position, b.Position, t);
+        return true;
+    }
+
+    // Solo se usa al incorporarse o al reconstruir la fila.
+    public bool TryNearestRouteDistance(Vector2 position, double end, out double distance)
+    {
+        distance = RouteStart;
+        if (routeCount == 0) return false;
+        float best = float.PositiveInfinity;
+        var a = RouteAt(0);
+        for (int i = 0; i < routeCount; i++)
+        {
+            var b = RouteAt(i);
+            if (b.Distance > end) break;
+            Vector2 segment = b.Position - a.Position;
+            float t = segment.sqrMagnitude > .000001f
+                ? Mathf.Clamp01(Vector2.Dot(position - a.Position, segment) / segment.sqrMagnitude) : 0f;
+            Vector2 point = a.Position + segment * t;
+            float d = (point - position).sqrMagnitude;
+            if (d < best)
+            {
+                best = d;
+                distance = a.Distance + (b.Distance - a.Distance) * t;
+            }
+            a = b;
+        }
+        return !float.IsPositiveInfinity(best);
     }
 
     public void ResumeAfterBattle()
     {
-        ResetTrail();
+        SeedPartyRoute();
         wasInBattle = false;
         nextSync = 0;
         foreach (var character in characters.Values)
@@ -88,6 +182,17 @@ public class PartyWorld : MonoBehaviour
             if (character == null || !character.gameObject.activeInHierarchy) continue;
             character.GetComponent<PartyFollower>()?.ResumeFollowing();
         }
+    }
+
+    private void SeedPartyRoute()
+    {
+        ClearMovementHistory();
+        // La formación actual sirve de inicio antes de registrar nuevos pasos.
+        for (int i = PartyRoster.Members.Count - 1; i >= 0; i--)
+            if (characters.TryGetValue(PartyRoster.Members[i], out var member) && member != null)
+                AppendRoute(member.rb != null ? member.rb.position : (Vector2)member.transform.position);
+        var player = BaseCharacter.PlayerInstance;
+        if (player != null) AppendRoute(player.rb != null ? player.rb.position : (Vector2)player.transform.position);
     }
     // Los teletransportes del líder requieren reconstruir la formación en el destino.
     public void HandleLeaderWarp()
@@ -124,6 +229,7 @@ public class PartyWorld : MonoBehaviour
         if (extraOccupied != null) foreach (var other in extraOccupied) if (other != null) occupied.Add(other);
         foreach (var pair in characters) if (pair.Value != null) occupied.Add(pair.Value);
         int index = 0;
+        bool added = false;
         foreach (var member in PartyRoster.Members)
         {
             index++;
@@ -139,7 +245,9 @@ public class PartyWorld : MonoBehaviour
             follower.Configure(this, index * 1.4f);
             characters.Add(member, character);
             occupied.Add(character);
+            added = true;
         }
+        if (added && RouteDistance < .1) SeedPartyRoute();
     }
 
     private void Update()
@@ -153,15 +261,6 @@ public class PartyWorld : MonoBehaviour
             return;
         }
         if (wasInBattle) { wasInBattle = false; ResetTrail(); }
-        Vector2 position = player.transform.position;
-        if (trail.Count == 0) ResetTrail();
-        else if (Vector2.Distance(trail[0], position) > 4f) HandleLeaderWarp();
-        else if (Vector2.Distance(trail[0], position) >= .15f)
-        {
-            heading = (position - trail[0]).normalized;
-            trail.Insert(0, position);
-            if (trail.Count > 160) trail.RemoveAt(trail.Count - 1);
-        }
         if (Time.time < nextSync) return;
         nextSync = Time.time + .3f;
         EnsureMembers();
@@ -169,24 +268,22 @@ public class PartyWorld : MonoBehaviour
             if (pair.Value != null) pair.Key.SaveResources(pair.Value);
     }
 
-    public bool TryTrailPoint(float distance, out Vector2 point)
+    public bool HasCharacterSpace(BaseCharacter follower, Vector2 point, float separation)
     {
-        point = default;
         var player = BaseCharacter.PlayerInstance;
-        if (player == null || trail.Count == 0) return false;
-        Vector2 previous = player.transform.position;
-        foreach (var sample in trail)
+        if (player == null) return false;
+        float radius = Mathf.Max(.05f, follower.characterData.characterRadius);
+        float playerRadius = Mathf.Max(.05f, player.characterData.characterRadius);
+        if (Vector2.Distance(point, player.transform.position) < Mathf.Max(separation, radius + playerRadius + .05f))
+            return false;
+        foreach (var other in characters.Values)
         {
-            float length = Vector2.Distance(previous, sample);
-            if (length >= distance && length > .0001f)
-            {
-                point = Vector2.Lerp(previous, sample, distance / length);
-                return true;
-            }
-            distance -= length;
-            previous = sample;
+            if (other == null || other == follower || !other.gameObject.activeInHierarchy) continue;
+            float otherRadius = Mathf.Max(.05f, other.characterData.characterRadius);
+            if (Vector2.Distance(point, other.transform.position) < Mathf.Max(separation, radius + otherRadius + .05f))
+                return false;
         }
-        return false;
+        return true;
     }
 
     public bool PositionClear(BaseCharacter follower, Vector2 point, float separation)
@@ -215,78 +312,23 @@ public class PartyWorld : MonoBehaviour
         return true;
     }
 
-    // Si el punto ideal cae fuera de la malla, prueba otros puntos de la misma fila.
-    public bool TryFollowPoint(BaseCharacter follower, float distance, float separation, out Vector3 target)
-    {
-        target = follower.transform.position;
-        foreach (float offset in TrailOffsets)
-        {
-            float along = distance + offset;
-            if (along < separation || !TryTrailPoint(along, out var point) ||
-                !NavMesh.SamplePosition(point, out var hit, .35f, NavMesh.AllAreas) ||
-                Vector2.Distance(point, hit.position) > .35f || !PositionClear(follower, hit.position, separation)) continue;
-            target = hit.position;
-            return true;
-        }
-        // Link puede caminar pegado a un muro. Busca un punto cercano con espacio para el cuerpo del aliado.
-        if (TryTrailPoint(distance, out var ideal))
-        {
-            for (int ring = 1; ring <= 4; ring++)
-            for (int angle = 0; angle < 360; angle += 45)
-            {
-                Vector2 nearby = ideal + (Vector2)(Quaternion.Euler(0, 0, angle) * Vector3.right * (.2f * ring));
-                if (!NavMesh.SamplePosition(nearby, out var hit, .2f, NavMesh.AllAreas) ||
-                    Vector2.Distance(nearby, hit.position) > .2f || !PositionClear(follower, hit.position, separation)) continue;
-                target = hit.position;
-                return true;
-            }
-        }
-        // Tras un combate puede faltar recorrido registrado. Reagrupa detrás del líder.
-        if (!TryTrailPoint(distance, out _))
-            return TryFormationPoint(follower, distance, separation, out target);
-        return false;
-    }
-
-    private bool TryFormationPoint(BaseCharacter follower, float distance, float separation, out Vector3 target)
-    {
-        target = follower.transform.position;
-        var player = BaseCharacter.PlayerInstance;
-        if (player == null) return false;
-        foreach (float angle in FormationAngles)
-        {
-            Vector2 direction = (Vector2)(Quaternion.Euler(0, 0, angle) * -heading);
-            Vector3 point = player.transform.position + (Vector3)(direction * distance);
-            if (!NavMesh.SamplePosition(point, out var hit, .35f, NavMesh.AllAreas) ||
-                Vector2.Distance(point, hit.position) > .35f || !PositionClear(follower, hit.position, separation)) continue;
-            var path = new NavMeshPath();
-            if (!NavMesh.CalculatePath(player.transform.position, hit.position, NavMesh.AllAreas, path) ||
-                path.status != NavMeshPathStatus.PathComplete || path.corners.Length == 0) continue;
-            float length = 0;
-            for (int i = 1; i < path.corners.Length; i++)
-                length += Vector2.Distance(path.corners[i - 1], path.corners[i]);
-            if (length > distance * 1.8f + .5f) continue;
-            target = hit.position;
-            return true;
-        }
-        return false;
-    }
-
-    public bool TryRecoveryPoint(BaseCharacter follower, float distance, float separation, bool warped, out Vector3 target)
+    public bool TryRecoveryPoint(BaseCharacter follower, float distance, float separation, bool warped, out Vector3 target,
+        bool allowVisible = false)
     {
         target = follower.transform.position;
         var player = BaseCharacter.PlayerInstance;
         if (player == null) return false;
         var camera = Camera.main;
-        if (!warped && (camera == null || InView(camera, follower.transform.position))) return false;
+        if (!warped && !allowVisible && (camera == null || InView(camera, follower.transform.position))) return false;
         float best = float.PositiveInfinity;
         bool found = false;
-        bool hasTrail = TryTrailPoint(distance, out var trailPoint);
+
         for (int ring = 0; ring < 3; ring++)
         for (int i = 0; i < 16; i++)
         {
             float radius = Mathf.Max(separation + .2f, distance + ring * .6f);
             Vector3 point = player.transform.position +
-                Quaternion.Euler(0, 0, 180 + i * 22.5f) * Vector3.right * radius;
+                (Vector3)(Quaternion.Euler(0, 0, i * 22.5f) * -heading * radius);
             if (!NavMesh.SamplePosition(point, out var hit, .4f, NavMesh.AllAreas) ||
                 Vector2.Distance(point, hit.position) > .4f || !PositionClear(follower, hit.position, separation)) continue;
             var path = new NavMeshPath();
@@ -294,10 +336,10 @@ public class PartyWorld : MonoBehaviour
                 path.status != NavMeshPathStatus.PathComplete || path.corners.Length == 0 ||
                 Vector2.Distance(path.corners[0], player.transform.position) > .5f ||
                 Vector2.Distance(path.corners[path.corners.Length - 1], hit.position) > .5f) continue;
-            float cost = hasTrail ? Vector2.Distance(hit.position, trailPoint) :
-                ring + i * .02f;
+            float cost = Vector2.Distance(hit.position, (Vector2)player.transform.position - heading * distance);
             if (!warped && InView(camera, hit.position)) cost += 100;
             if (cost >= best) continue;
+            if (!warped && !PartyNavigation.CanRecoverTo(follower, hit.position)) continue;
             best = cost;
             target = hit.position;
             found = true;

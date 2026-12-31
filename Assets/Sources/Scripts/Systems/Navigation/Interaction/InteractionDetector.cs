@@ -58,7 +58,8 @@ public class InteractionDetector : MonoBehaviour
         if (character == null || character.CurrentType != CharacterType.Player) return;
         if (Time.frameCount == DialogueRunner.ClosedFrame) return;
 
-        if (SaveService.IsLoading || GameManager.Instance != null && GameManager.Instance.currentState != GameState.Exploration)
+        if (SaveService.IsLoading || (SceneManagement.Instance != null && SceneManagement.Instance.IsTransitioning) ||
+            (GameManager.Instance != null && GameManager.Instance.currentState != GameState.Exploration))
         {
             if (current != null) ClearTarget();
             TickLock();

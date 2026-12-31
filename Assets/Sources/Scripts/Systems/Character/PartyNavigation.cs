@@ -36,6 +36,69 @@ public static class PartyNavigation
         return Vector2.Dot(direction, outward) > .001f;
     }
 
+    private static bool IsBakedMapContour(Collider2D collider)
+    {
+        return collider is CompositeCollider2D &&
+            collider.GetComponentInParent<Door>() == null &&
+            collider.GetComponentInParent<PushableObject>() == null &&
+            (collider.attachedRigidbody == null || collider.attachedRigidbody.bodyType == RigidbodyType2D.Static);
+    }
+
+    // Comprueba un tramo del recorrido de Link con el tamaño real del aliado.
+    public static bool CanWalkStraight(BaseCharacter character, Vector2 from, Vector2 to)
+    {
+        if (!NavMesh.SamplePosition(new Vector3(from.x, from.y, character.transform.position.z), out var a, .3f, NavMesh.AllAreas) ||
+            !NavMesh.SamplePosition(new Vector3(to.x, to.y, character.transform.position.z), out var b, .3f, NavMesh.AllAreas) ||
+            Vector2.Distance(from, a.position) > .3f || Vector2.Distance(to, b.position) > .3f ||
+            NavMesh.Raycast(a.position, b.position, out _, NavMesh.AllAreas)) return false;
+        Vector2 delta = to - from;
+        if (delta.sqrMagnitude < .0001f) return true;
+        Vector2 start = from + BodyOffset(character);
+        foreach (var hit in Physics2D.CircleCastAll(start, BodyRadius(character), delta.normalized,
+            delta.magnitude, character.characterData.obstacleLayer))
+        {
+            if (hit.collider == null || hit.collider.isTrigger ||
+                hit.collider.GetComponentInParent<BaseCharacter>() != null ||
+                hit.transform.IsChildOf(character.transform) || IsBakedMapContour(hit.collider) ||
+                LeavingOverlap(hit, start, delta.normalized)) continue;
+            return false;
+        }
+        return true;
+    }
+
+    // Una recuperación debe conservar la conexión y respetar puertas y cajas móviles.
+    public static bool CanRecoverTo(BaseCharacter character, Vector3 target)
+    {
+        if (!NavMesh.SamplePosition(character.transform.position, out var start, .5f, NavMesh.AllAreas)) return false;
+        var path = new NavMeshPath();
+        if (!NavMesh.CalculatePath(start.position, target, NavMesh.AllAreas, path) ||
+            path.status != NavMeshPathStatus.PathComplete || path.corners.Length == 0 ||
+            Vector2.Distance(path.corners[0], start.position) > .5f ||
+            Vector2.Distance(path.corners[path.corners.Length - 1], target) > .5f) return false;
+        if (Length(path) > Mathf.Max(8f, Vector2.Distance(start.position, target) * 2.5f + 4f)) return false;
+        Vector2 offset = BodyOffset(character);
+        float radius = BodyRadius(character);
+        var corners = path.corners;
+        for (int i = 1; i < corners.Length; i++)
+        {
+            Vector2 delta = (Vector2)(corners[i] - corners[i - 1]);
+            if (delta.sqrMagnitude < .0001f) continue;
+            Vector2 origin = (Vector2)corners[i - 1] + offset;
+            foreach (var hit in Physics2D.CircleCastAll(origin, radius, delta.normalized, delta.magnitude,
+                character.characterData.obstacleLayer))
+            {
+                var collider = hit.collider;
+                if (collider == null || collider.isTrigger || collider.GetComponentInParent<BaseCharacter>() != null ||
+                    LeavingOverlap(hit, origin, delta.normalized)) continue;
+                // Los contornos estáticos del mapa ya están representados en la malla.
+                // Las puertas y cajas conservan su bloqueo aunque compartan capa con el mapa.
+                if (IsBakedMapContour(collider)) continue;
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static bool TryPath(BaseCharacter character, Vector3 target, out NavMeshPath result)
     {
         result = null;
@@ -73,6 +136,9 @@ public static class PartyNavigation
     }
 
     public static bool Clear(BaseCharacter character, NavMeshPath path, out Collider2D obstacle)
+        => Clear(character, path, character.characterData.obstacleLayer, out obstacle);
+
+    private static bool Clear(BaseCharacter character, NavMeshPath path, LayerMask mask, out Collider2D obstacle)
     {
         obstacle = null;
         if (path == null) return false;
@@ -86,11 +152,12 @@ public static class PartyNavigation
             float nearest = float.PositiveInfinity;
             Vector2 start = (Vector2)corners[i - 1] + offset;
             foreach (var hit in Physics2D.CircleCastAll(start, radius,
-                delta.normalized, delta.magnitude, character.characterData.obstacleLayer))
+                delta.normalized, delta.magnitude, mask))
             {
                 if (hit.collider == null || hit.collider.isTrigger ||
                     hit.transform.IsChildOf(character.transform) ||
-                    hit.collider.GetComponentInParent<BaseCharacter>() != null || hit.distance >= nearest) continue;
+                    hit.collider.GetComponentInParent<BaseCharacter>() != null ||
+                    IsBakedMapContour(hit.collider) || hit.distance >= nearest) continue;
                 // Si apareció parcialmente contra una pared, permite salir de ella.
                 if (LeavingOverlap(hit, start, delta.normalized)) continue;
                 nearest = hit.distance;

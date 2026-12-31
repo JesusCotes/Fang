@@ -12,12 +12,16 @@ public class WorldBattleHud : MonoBehaviour
     private BattleManager manager;
     private Font font;
     private Text status;
+    private Text switchHint;
     private RectTransform controls;
     private RectTransform comboPanel, comboFill;
     private Text comboLabel;
     private BaseCharacter frontTarget;
     private Page currentPage;
+    private Page? renderedPage;
+    private bool renderedTargetCycle;
     private int listPage;
+    private bool focusPending;
     private readonly List<ActorCard> actorCards = new List<ActorCard>();
     private RectTransform parryPanel;
     private RectTransform environmentMarker;
@@ -40,6 +44,7 @@ public class WorldBattleHud : MonoBehaviour
         public Text TimeLabel;
         public Text StaminaLabel;
         public GameObject FocusFrame;
+        public GameObject ActingFrame;
         public int GaugeState = -1, NameState = -1;
         public float LastProgress = -1;
         public BattleActorCardView View;
@@ -70,6 +75,10 @@ public class WorldBattleHud : MonoBehaviour
         controls = Panel(transform, "Controls", new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 24), new Vector2(680, 214));
         controls.GetComponent<Image>().raycastTarget = false;
         status = Label(controls, "", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(0, -8), new Vector2(656, 36), 20);
+        switchHint = Label(controls, "Clic en un aliado con ATB listo para cambiar", new Vector2(.5f, 1),
+            new Vector2(.5f, 1), new Vector2(0, -109), new Vector2(650, 22), 15);
+        switchHint.color = new Color(.55f, .85f, .91f);
+        switchHint.gameObject.SetActive(false);
         comboPanel = Panel(transform, "Combo del grupo", new Vector2(.5f, 1), new Vector2(.5f, 1),
             new Vector2(0, -12), new Vector2(230, 48));
         comboPanel.GetComponent<Image>().raycastTarget = false;
@@ -128,7 +137,8 @@ public class WorldBattleHud : MonoBehaviour
             // El prefab de UITest tiene espacio vacío bajo el panel visible.
             rect.anchoredPosition = new Vector2(0, -26);
             var view = instance.GetComponent<BattleActorCardView>();
-            var focusFrame = CreateFocusFrame(root);
+            var focusFrame = CreateFocusFrame(root, "Objetivo", new Color(1f, .8f, .25f, 1f));
+            var actingFrame = CreateFocusFrame(root, "Personaje activo", new Color(.3f, .86f, 1f, 1f));
             var timeRoot = Panel(transform, "ATB " + actor.Data.characterName,
                 new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(124, 30));
             timeRoot.GetComponent<Image>().color = Color.clear;
@@ -161,21 +171,20 @@ public class WorldBattleHud : MonoBehaviour
                 Sprite = character.GetComponentInChildren<SpriteRenderer>(), Root = root, View = view,
                 TimeRoot = timeRoot, TimeFill = time, TimeImage = timeImage, TimeLabel = timeLabel,
                 StaminaRoot = staminaRoot, StaminaFill = staminaFill, StaminaImage = staminaImage, StaminaLabel = staminaLabel,
-                ElementRoot = elementRoot, ElementLabel = elementLabel, FocusFrame = focusFrame });
+                ElementRoot = elementRoot, ElementLabel = elementLabel, FocusFrame = focusFrame, ActingFrame = actingFrame });
         }
         RefreshTimeGauges();
     }
 
-    private static GameObject CreateFocusFrame(RectTransform parent)
+    private static GameObject CreateFocusFrame(RectTransform parent, string name, Color color)
     {
-        var frame = new GameObject("Objetivo", typeof(RectTransform));
+        var frame = new GameObject(name, typeof(RectTransform));
         var rect = (RectTransform)frame.transform;
         rect.SetParent(parent, false);
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
-        var color = new Color(1f, .8f, .25f, 1f);
         AddEdge(rect, new Vector2(.5f, 1), new Vector2(0, -1), new Vector2(parent.sizeDelta.x, 2), color);
         AddEdge(rect, new Vector2(.5f, 0), new Vector2(0, 1), new Vector2(parent.sizeDelta.x, 2), color);
         AddEdge(rect, new Vector2(0, .5f), new Vector2(1, 0), new Vector2(2, parent.sizeDelta.y), color);
@@ -228,6 +237,7 @@ public class WorldBattleHud : MonoBehaviour
                 card.StaminaLabel.gameObject.SetActive(actor.IsBroken);
             }
             bool ready = manager.TimeGauge.IsReady(actor);
+            bool acting = manager.state == BattleState.PlayerTurn && manager.CommandingCharacter == card.Character;
             card.View.SetVitals(actor.CurrentHealth, actor.Data.maxHealth, actor.CurrentMana, actor.Data.maxMana);
             card.View.SetEffects(actor.Statuses);
             float progress = actor.IsDefeated ? 0 : manager.TimeGauge.Progress(actor);
@@ -236,19 +246,21 @@ public class WorldBattleHud : MonoBehaviour
                 card.LastProgress = progress;
                 card.TimeFill.anchorMax = new Vector2(progress, 1);
             }
-            int gaugeState = actor.IsDefeated ? 3 : actor.IsStunned ? 2 : ready ? 1 : 0;
+            int gaugeState = actor.IsDefeated ? 3 : actor.IsStunned ? 2 : acting ? 4 : ready ? 1 : 0;
             if (card.GaugeState != gaugeState)
             {
                 card.GaugeState = gaugeState;
                 card.TimeImage.color = gaugeState == 3 ? Color.gray :
                     gaugeState == 2 ? new Color(.65f, .55f, .3f) :
+                    gaugeState == 4 ? new Color(.3f, .86f, 1f) :
                     gaugeState == 1 ? new Color(.45f, .9f, 1f) : new Color(.26f, .72f, .84f);
-                card.TimeLabel.text = gaugeState == 3 ? "KO" : gaugeState == 2 ? "ATURDIDO" : gaugeState == 1 ? "ATB LISTO" : "";
+                card.TimeLabel.text = gaugeState == 3 ? "KO" : gaugeState == 2 ? "ATURDIDO" :
+                    gaugeState == 4 ? "EN TURNO" : gaugeState == 1 ? "ATB LISTO" : "";
                 card.TimeLabel.gameObject.SetActive(gaugeState != 0);
             }
             bool selected = currentPage == Page.Target && manager.IsTargetHighlighted(card.Character);
             if (card.FocusFrame.activeSelf != selected) card.FocusFrame.SetActive(selected);
-            bool acting = manager.state == BattleState.PlayerTurn && manager.CommandingCharacter == card.Character;
+            if (card.ActingFrame.activeSelf != (acting && !selected)) card.ActingFrame.SetActive(acting && !selected);
             int nameState = (selected || acting ? 1 : 0) | (actor.IsDefeated ? 2 : 0) |
                 (actor.IsGuarding && !actor.IsDefeated ? 4 : 0);
             if (card.NameState != nameState)
@@ -258,6 +270,25 @@ public class WorldBattleHud : MonoBehaviour
                     ((nameState & 2) != 0 ? " · Derrotado" : (nameState & 4) != 0 ? " · Guardia" : ""));
             }
         }
+    }
+
+    // Las tarjetas visibles también sirven como superficie de selección táctil.
+    public bool TryPickTargetCard(Vector2 screenPoint, List<BaseCharacter> validTargets, out BaseCharacter target)
+    {
+        target = null;
+        float bestDistance = float.PositiveInfinity;
+        foreach (var card in actorCards)
+        {
+            if (card.Character == null || !validTargets.Contains(card.Character) ||
+                card.Root == null || !card.Root.gameObject.activeInHierarchy ||
+                !RectTransformUtility.RectangleContainsScreenPoint(card.Root, screenPoint, null)) continue;
+            Vector2 center = RectTransformUtility.WorldToScreenPoint(null, card.Root.TransformPoint(card.Root.rect.center));
+            float distance = (center - screenPoint).sqrMagnitude;
+            if (distance >= bestDistance) continue;
+            bestDistance = distance;
+            target = card.Character;
+        }
+        return target != null;
     }
 
     // 0 oculto, 1 aviso, 2 ventana activa, 3 intento adelantado.
@@ -293,14 +324,21 @@ public class WorldBattleHud : MonoBehaviour
 
     public void Show(Page page, string message, BaseCharacter player, BaseCharacter enemy, bool guarding)
     {
+        bool reuseTargetButtons = renderedPage == Page.Target && page == Page.Target &&
+            renderedTargetCycle == manager.CanCycle;
         if (currentPage != page) listPage = 0;
         currentPage = page;
         controls.sizeDelta = new Vector2(680,
             page == Page.Abilities || page == Page.Items || page == Page.Environment ? 214 :
-            page == Page.Waiting || page == Page.Positioning ? 54 : 110);
+            page == Page.Waiting || page == Page.Positioning ? 54 : page == Page.Actions ? 138 : 110);
+        switchHint.gameObject.SetActive(page == Page.Actions);
         status.text = message;
         BringTargetToFront(page == Page.Target ? enemy : null);
         RefreshTimeGauges();
+        // Cambiar el objetivo o recibir un pulso no debe reiniciar el foco del menú.
+        if (reuseTargetButtons) return;
+        renderedPage = page;
+        renderedTargetCycle = page == Page.Target && manager.CanCycle;
         ClearButtons();
         switch (page)
         {
@@ -352,6 +390,7 @@ public class WorldBattleHud : MonoBehaviour
                 }
                 break;
         }
+        focusPending = true;
     }
 
     private void BringTargetToFront(BaseCharacter target)
@@ -412,6 +451,28 @@ public class WorldBattleHud : MonoBehaviour
         listPage += delta;
         ClearButtons();
         BuildList();
+        focusPending = true;
+    }
+
+    private void Update()
+    {
+        if (!focusPending || controls == null || EventSystem.current == null) return;
+        focusPending = false;
+        var events = EventSystem.current;
+        // En objetivos las direcciones cambian el personaje y Enter confirma.
+        // Los botones siguen disponibles para el ratón.
+        if (currentPage == Page.Target)
+        {
+            events.SetSelectedGameObject(null);
+            return;
+        }
+        foreach (var button in controls.GetComponentsInChildren<Button>())
+        {
+            if (!button.isActiveAndEnabled || !button.IsInteractable()) continue;
+            events.SetSelectedGameObject(button.gameObject);
+            return;
+        }
+        events.SetSelectedGameObject(null);
     }
 
     private void ClearButtons()
@@ -419,7 +480,7 @@ public class WorldBattleHud : MonoBehaviour
         for (int i = controls.childCount - 1; i >= 0; i--)
         {
             var child = controls.GetChild(i);
-            if (child == status.transform) continue;
+            if (child == status.transform || child == switchHint.transform) continue;
             child.gameObject.SetActive(false);
             Destroy(child.gameObject);
             child.SetParent(null);
@@ -443,11 +504,24 @@ public class WorldBattleHud : MonoBehaviour
 
     private void LateUpdate()
     {
+        // Durante la ejecución de una acción, las animaciones quedan despejadas.
+        // El HUD de parry y los avisos de impacto se gestionan por separado.
+        bool hideCombatantUI = manager != null && manager.state == BattleState.Busy;
         foreach (var card in actorCards)
         {
-            bool show = manager != null && manager.IsTargetHighlighted(card.Character);
+            bool show = !hideCombatantUI && manager != null && manager.IsTargetHighlighted(card.Character);
             if (show && card.Highlight == null) card.Highlight = new BattleTargetHighlight(manager.transform);
             card.Highlight?.Update(card.Sprite, card.Character, show);
+        }
+        if (hideCombatantUI)
+        {
+            foreach (var card in actorCards)
+            {
+                SetCardVisible(card, false);
+                card.ElementRoot.gameObject.SetActive(false);
+            }
+            if (environmentMarker != null) environmentMarker.gameObject.SetActive(false);
+            return;
         }
         var camera = Camera.main;
         UpdateEnvironmentMarker(camera);
@@ -518,16 +592,16 @@ public class WorldBattleHud : MonoBehaviour
             bool showCard = card.IsFriendly || manager.ShowEnemyCombatantUI;
             bool showStamina = (card.IsFriendly ? manager.ShowPartyStamina : manager.ShowEnemyStamina) &&
                 card.StaminaRoot != null && !card.Actor.IsDefeated;
-            if (card.StaminaRoot != null) card.StaminaRoot.gameObject.SetActive(false);
             if (!showCard)
             {
                 if (showStamina && actor.Bounds.yMin - 28 > screen.yMin)
                 {
                     Vector2 p = ClampToScreen(new Vector2(actor.Bounds.center.x, actor.Bounds.yMin - 16), card.StaminaRoot.sizeDelta, screen);
                     card.StaminaRoot.anchoredPosition = p;
-                    card.StaminaRoot.gameObject.SetActive(true);
+                    SetVisible(card.StaminaRoot, true);
                     occupiedCards.Add(new Rect(p - card.StaminaRoot.sizeDelta * .5f, card.StaminaRoot.sizeDelta));
                 }
+                else SetVisible(card.StaminaRoot, false);
                 continue;
             }
             Vector2 size = card.TimeRoot.sizeDelta;
@@ -536,6 +610,7 @@ public class WorldBattleHud : MonoBehaviour
             if (preferred.y - size.y * .5f < screen.yMin + 2)
             {
                 card.TimeRoot.gameObject.SetActive(false);
+                SetVisible(card.StaminaRoot, false);
                 continue;
             }
             Vector2 position = ClampToScreen(preferred, size, screen);
@@ -547,11 +622,12 @@ public class WorldBattleHud : MonoBehaviour
             {
                 Vector2 staminaPosition = position + new Vector2(0, -staminaOffset);
                 card.StaminaRoot.anchoredPosition = staminaPosition;
-                card.StaminaRoot.gameObject.SetActive(true);
+                SetVisible(card.StaminaRoot, true);
                 var staminaBounds = card.StaminaRoot.sizeDelta;
                 if (card.StaminaLabel.gameObject.activeSelf) staminaBounds.y += 8;
                 occupiedCards.Add(new Rect(staminaPosition - staminaBounds * .5f, staminaBounds));
             }
+            else SetVisible(card.StaminaRoot, false);
             float visibleHeight = card.TimeLabel.gameObject.activeSelf ? size.y : 12;
             occupiedCards.Add(new Rect(position.x - size.x * .5f, position.y + size.y * .5f - visibleHeight,
                 size.x, visibleHeight));
@@ -612,6 +688,11 @@ public class WorldBattleHud : MonoBehaviour
         card.Root.gameObject.SetActive(visible);
         card.TimeRoot.gameObject.SetActive(visible);
         if (card.StaminaRoot != null) card.StaminaRoot.gameObject.SetActive(visible);
+    }
+
+    private static void SetVisible(RectTransform rect, bool visible)
+    {
+        if (rect != null && rect.gameObject.activeSelf != visible) rect.gameObject.SetActive(visible);
     }
 
     private static bool TryProjectBounds(Camera camera, RectTransform canvas, ActorCard card, out Rect result)
@@ -780,10 +861,18 @@ public class WorldBattleHud : MonoBehaviour
     {
         var rect = Panel(controls, "Action", new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(x, y), new Vector2(width, 42));
         var image = rect.GetComponent<Image>();
-        image.color = new Color(.16f, .28f, .31f);
+        image.color = Color.white;
         var button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
         button.interactable = enabled;
+        var colors = button.colors;
+        colors.normalColor = new Color(.16f, .28f, .31f);
+        colors.highlightedColor = new Color(.27f, .45f, .48f);
+        colors.selectedColor = new Color(.32f, .52f, .53f);
+        colors.pressedColor = new Color(.22f, .39f, .41f);
+        colors.disabledColor = new Color(.13f, .18f, .19f);
+        button.colors = colors;
+        if (currentPage == Page.Target) button.navigation = new Navigation { mode = Navigation.Mode.None };
         button.onClick.AddListener(() => action());
         Label(rect, title, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(width - 8, 40), 17);
     }

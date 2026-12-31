@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,7 +11,9 @@ public class SaveService : MonoBehaviour
 {
     private static SaveService instance;
     public static bool IsLoading { get; private set; }
-    public static bool HasSave => File.Exists(SavePath);
+    public static bool HasSave => File.Exists(SavePath) || File.Exists(SavePath + ".bak");
+    // Si se recuperó la copia, el próximo guardado debe conservarla.
+    private static bool preserveBackup;
 #if UNITY_EDITOR
     private static bool testSlot;
     private static string isolatedTestId;
@@ -68,6 +72,7 @@ public class SaveService : MonoBehaviour
     {
         instance = null;
         IsLoading = false;
+        preserveBackup = false;
 #if UNITY_EDITOR
         testSlot = false;
         isolatedTestId = null;
@@ -115,18 +120,29 @@ public class SaveService : MonoBehaviour
             string path = SavePath;
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             string temp = path + ".tmp";
-            File.WriteAllText(temp, JsonUtility.ToJson(data, true));
+            string payload = JsonUtility.ToJson(data, true);
+            var envelope = new SaveEnvelope { format = 2, payload = payload, checksum = Checksum(payload) };
+            File.WriteAllText(temp, JsonUtility.ToJson(envelope, true));
             if (File.Exists(path))
             {
-                try { File.Replace(temp, path, path + ".bak"); }
+                // Una partida principal dañada nunca debe reemplazar una copia válida.
+                bool keepBackup = preserveBackup;
+                if (!keepBackup)
+                {
+                    try { ReadValidatedSave(path, catalog); }
+                    catch (InvalidDataException) { keepBackup = true; }
+                    catch (ArgumentException) { keepBackup = true; }
+                }
+                try { File.Replace(temp, path, keepBackup ? null : path + ".bak"); }
                 catch (PlatformNotSupportedException)
                 {
-                    File.Copy(path, path + ".bak", true);
+                    if (!keepBackup) File.Copy(path, path + ".bak", true);
                     File.Copy(temp, path, true);
                     File.Delete(temp);
                 }
             }
             else File.Move(temp, path);
+            preserveBackup = false;
             TraceLoad("save: completed");
             JournalNotice.Show("Partida guardada.");
             return true;
@@ -145,30 +161,24 @@ public class SaveService : MonoBehaviour
         TraceLoad("load: validate", true);
         SaveGameData data;
         SaveCatalog catalog;
+        bool fromBackup = false;
         try
         {
-            if (!File.Exists(SavePath)) { JournalNotice.Show("No hay una partida guardada."); return false; }
-            data = JsonUtility.FromJson<SaveGameData>(File.ReadAllText(SavePath));
-            catalog = SaveCatalog.Instance;
-            if (data == null || data.version != 1 || catalog == null || data.player == null ||
-                catalog.Resolve<CharacterData>(data.player.characterId) == null ||
-                string.IsNullOrEmpty(data.scenePath))
-                throw new InvalidDataException("El archivo de guardado no es compatible.");
-            if (catalog.PlayerPrefab(catalog.Resolve<CharacterData>(data.player.characterId)) == null)
-                throw new InvalidDataException("Falta el prefab del jugador en el catálogo.");
-            ValidateItems(data.player, catalog);
-            if (data.companions != null) foreach (var companion in data.companions)
+            string path = SavePath;
+            if (!File.Exists(path) && !File.Exists(path + ".bak"))
             {
-                var prefab = catalog.Resolve<GameObject>(companion.characterId);
-                if (prefab == null || prefab.GetComponent<BaseCharacter>()?.characterData == null)
-                    throw new InvalidDataException("Falta un aliado en el catálogo.");
-                ValidateItems(companion, catalog);
+                JournalNotice.Show("No hay una partida guardada.");
+                return false;
             }
-            if (data.explorationItems != null) foreach (var item in data.explorationItems)
-                if (catalog.Resolve<WorldItemDefinition>(item.key) == null)
-                    throw new InvalidDataException("Falta un objeto de exploración en el catálogo.");
-            if (SceneUtility.GetBuildIndexByScenePath(data.scenePath) < 0)
-                throw new InvalidDataException("La escena guardada debe estar incluida en las escenas de la build.");
+            catalog = SaveCatalog.Instance;
+            try { data = ReadValidatedSave(path, catalog); }
+            catch (Exception primaryError) when (File.Exists(path + ".bak"))
+            {
+                data = ReadValidatedSave(path + ".bak", catalog);
+                fromBackup = true;
+                Debug.LogWarning("Se recuperó la copia de guardado: " + primaryError.Message);
+            }
+            preserveBackup = fromBackup;
         }
         catch (Exception ex)
         {
@@ -178,19 +188,94 @@ public class SaveService : MonoBehaviour
         }
         IsLoading = true;
         TraceLoad("load: validation completed");
-        Ensure().StartCoroutine(LoadRoutine(data, catalog));
+        Ensure().StartCoroutine(LoadRoutine(data, catalog, fromBackup));
         return true;
+    }
+
+    private static SaveGameData ReadValidatedSave(string path, SaveCatalog catalog)
+    {
+        string json = File.ReadAllText(path);
+        var envelope = JsonUtility.FromJson<SaveEnvelope>(json);
+        if (envelope == null) throw new InvalidDataException("Archivo de guardado vacío.");
+        if (envelope.format != 0 || envelope.payload != null || envelope.checksum != null)
+        {
+            if (envelope.format != 2 || string.IsNullOrEmpty(envelope.payload) ||
+                !string.Equals(envelope.checksum, Checksum(envelope.payload), StringComparison.Ordinal))
+                throw new InvalidDataException("La comprobación de integridad del guardado falló.");
+            json = envelope.payload;
+        }
+        // Los guardados anteriores a la versión 2 conservan el formato JSON original.
+        var data = JsonUtility.FromJson<SaveGameData>(json);
+        if (data == null || data.version != 1 || catalog == null || data.player == null ||
+            catalog.Resolve<CharacterData>(data.player.characterId) == null || string.IsNullOrEmpty(data.scenePath))
+            throw new InvalidDataException("El archivo de guardado no es compatible.");
+        if (catalog.PlayerPrefab(catalog.Resolve<CharacterData>(data.player.characterId)) == null)
+            throw new InvalidDataException("Falta el prefab del jugador en el catálogo.");
+        if (!Finite(data.playerPosition)) throw new InvalidDataException("Posición del jugador inválida.");
+        ValidateItems(data.player, catalog);
+        var companions = new System.Collections.Generic.HashSet<string>();
+        if (data.companions != null) foreach (var companion in data.companions)
+        {
+            if (companion == null || string.IsNullOrWhiteSpace(companion.characterId) || !companions.Add(companion.characterId))
+                throw new InvalidDataException("Aliado inválido o duplicado.");
+            var prefab = catalog.Resolve<GameObject>(companion.characterId);
+            if (prefab == null || prefab.GetComponent<BaseCharacter>()?.characterData == null)
+                throw new InvalidDataException("Falta un aliado en el catálogo.");
+            ValidateItems(companion, catalog);
+        }
+        ValidateEntries(data.explorationItems);
+        if (data.explorationItems != null) foreach (var item in data.explorationItems)
+            if (catalog.Resolve<WorldItemDefinition>(item.key) == null || item.value <= 0)
+                throw new InvalidDataException("Falta un objeto de exploración en el catálogo.");
+        ValidateEntries(data.quests);
+        ValidateEntries(data.stages);
+        ValidateEntries(data.counts);
+        if (data.quests != null) foreach (var quest in data.quests)
+            if (quest.value < 0 || quest.value > (int)NarrativeProgress.QuestStatus.Completed)
+                throw new InvalidDataException("Estado de misión inválido.");
+        if (data.events != null) foreach (var entry in data.events)
+            if (entry == null || string.IsNullOrWhiteSpace(entry.key) || entry.values == null)
+                throw new InvalidDataException("Eventos de misión inválidos.");
+        if (data.boxes != null) foreach (var box in data.boxes)
+            if (box == null || string.IsNullOrWhiteSpace(box.key) || !Finite(box.position))
+                throw new InvalidDataException("Posición de caja inválida.");
+        if (data.latchedDoors != null) foreach (var key in data.latchedDoors)
+            if (string.IsNullOrWhiteSpace(key)) throw new InvalidDataException("Puerta inválida.");
+        if (SceneUtility.GetBuildIndexByScenePath(data.scenePath) < 0)
+            throw new InvalidDataException("La escena guardada debe estar incluida en las escenas de la build.");
+        return data;
     }
 
     private static void ValidateItems(SaveVitals vitals, SaveCatalog catalog)
     {
+        if (!Finite(vitals.health) || !Finite(vitals.mana) || vitals.health < 0 || vitals.mana < 0)
+            throw new InvalidDataException("Recursos de personaje inválidos.");
+        ValidateEntries(vitals.items);
         if (vitals.items == null) return;
         foreach (var item in vitals.items)
-            if (catalog.Resolve<BattleItem>(item.key) == null)
+            if (catalog.Resolve<BattleItem>(item.key) == null || item.value <= 0)
                 throw new InvalidDataException("Falta un objeto de combate en el catálogo.");
     }
 
-    private static IEnumerator LoadRoutine(SaveGameData data, SaveCatalog catalog)
+    private static void ValidateEntries(System.Collections.Generic.List<SaveInt> entries)
+    {
+        if (entries == null) return;
+        var keys = new System.Collections.Generic.HashSet<string>();
+        foreach (var entry in entries)
+            if (entry == null || string.IsNullOrWhiteSpace(entry.key) || !keys.Add(entry.key) || entry.value < 0)
+                throw new InvalidDataException("Entrada de guardado inválida o duplicada.");
+    }
+
+    private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+    private static bool Finite(Vector3 value) => Finite(value.x) && Finite(value.y) && Finite(value.z);
+
+    private static string Checksum(string payload)
+    {
+        using (var sha = SHA256.Create())
+            return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(payload))).Replace("-", "");
+    }
+
+    private static IEnumerator LoadRoutine(SaveGameData data, SaveCatalog catalog, bool fromBackup)
     {
         bool completed = false;
         try
@@ -296,7 +381,7 @@ public class SaveService : MonoBehaviour
                 while (UIFade.Instance != null && !UIFade.Instance.IsClear && Time.realtimeSinceStartup < deadline)
                     yield return null;
             }
-            JournalNotice.Show("Partida cargada.");
+            JournalNotice.Show(fromBackup ? "Se cargó la copia de seguridad." : "Partida cargada.");
             completed = true;
             TraceLoad("completed");
         }

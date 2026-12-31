@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public enum BattleState { Start, PlayerTurn, EnemyTurn, Busy, Won, Lost, Charging }
 
@@ -66,9 +68,13 @@ public class BattleManager : Singleton<BattleManager>
         public BaseCharacter Character;
         public NavMeshAgent Agent;
         public Vector3 Destination;
-        public float OriginalSpeed, Elapsed, Stalled, BestRemaining = float.PositiveInfinity;
+        public List<Vector2> Waypoints;
+        public int WaypointIndex;
+        public float OriginalSpeed, OriginalStoppingDistance, Timeout, Elapsed, WaypointElapsed, Stalled, BestRemaining = float.PositiveInfinity;
     }
     private readonly List<PositionMove> activePositionMoves = new List<PositionMove>();
+    private bool groupPositioningValid;
+    private string groupPositioningFailure;
     private readonly Dictionary<BaseCharacter, Vector2> entryVitals = new Dictionary<BaseCharacter, Vector2>();
     private readonly Dictionary<BattleParticipant, BaseCharacter> actors = new Dictionary<BattleParticipant, BaseCharacter>();
     private readonly List<BaseCharacter> targets = new List<BaseCharacter>();
@@ -85,6 +91,8 @@ public class BattleManager : Singleton<BattleManager>
     private bool selectingTarget;
     private bool cameraRestorePending;
     private int targetIndex;
+    private int targetCycleDirection;
+    private int targetOpenedFrame;
     private BattleAbility selectedAbility;
     private BattleItem selectedItem;
     private int comboAvailability;
@@ -245,25 +253,30 @@ public class BattleManager : Singleton<BattleManager>
         positioningResult = "Sin ruta válida";
         bool agentMoving = enemy.agent != null && enemy.agent.isActiveAndEnabled && enemy.agent.isOnNavMesh;
         LayerMask obstacles = obstacleLayer | player.characterData.obstacleLayer | enemy.characterData.obstacleLayer;
-        NavMeshPath path = null;
-        Vector3 destination = enemy.transform.position;
         var group = enemy.GetComponentInParent<BattleEncounterGroup>();
         var playerSlot = group != null ? group.playerPosition : null;
         var enemySlot = group != null ? group.PositionFor(enemy) : null;
-        bool planned = false;
-        if (movement != null && agentMoving && (playerSlot != null || enemySlot != null))
+        if (movement == null || !agentMoving)
         {
-            planned = WorldBattlePositioning.TryPlanAt(player, enemy,
-                playerSlot != null ? playerSlot.position : player.transform.position,
-                enemySlot != null ? enemySlot.position : enemy.transform.position, obstacles, out path, out destination);
+            AbortPositioning("Movimiento principal no disponible");
+            yield break;
         }
-        if (!planned && movement != null && agentMoving)
-            planned = WorldBattlePositioning.TryPlan(player, enemy, battleSpacing, obstacles, out path, out destination);
-        if (planned)
+        // Toda la formación se calcula antes de mover a cualquier participante.
+        if (!WorldBattlePositioning.TryPlanFormation(player, enemy, playerParty, enemyParty, battleSpacing,
+            obstacles, playerSlot, enemySlot, out var formation, out var reason))
         {
+            AbortPositioning(reason);
+            yield break;
+        }
+        NavMeshPath path = formation.PlayerPath;
+        var primaryMove = formation.Moves[0];
+        Vector3 destination = primaryMove.Destination;
+        {
+            float stoppingDistance = enemy.agent.stoppingDistance;
             enemy.agent.speed = enemy.characterData.walkSpeed;
+            enemy.agent.stoppingDistance = 0f;
             enemy.agent.isStopped = false;
-            bool accepted = enemy.agent.SetDestination(destination);
+            bool accepted = enemy.agent.SetPath(primaryMove.Path);
             positioningResult = accepted ? "Tiempo agotado" : "Destino rechazado";
             Vector3[] corners = path.corners;
             int corner = 0;
@@ -309,6 +322,12 @@ public class BattleManager : Singleton<BattleManager>
                 elapsed += Time.fixedDeltaTime;
                 yield return new WaitForFixedUpdate();
             }
+            if (enemy != null && enemy.agent != null) enemy.agent.stoppingDistance = stoppingDistance;
+            if (positioningResult != "Completado")
+            {
+                AbortPositioning("La ruta principal se interrumpió: " + positioningResult);
+                yield break;
+            }
         }
 
         if (player == null || enemy == null) { routine = null; RestoreExploration(false); yield break; }
@@ -318,46 +337,72 @@ public class BattleManager : Singleton<BattleManager>
         if (enemy.agent != null) enemy.agent.speed = enemySpeeds[enemy];
         FaceEachOther();
         enemyParty.RemoveAll(member => member == null);
-        yield return PositionGroup(obstacles);
+        yield return PositionGroup(formation);
         if (player == null || enemy == null || hud == null) { routine = null; RestoreExploration(false); yield break; }
+        if (groupPositioningValid)
+        {
+            CameraController.Instance?.SetBattleCamera(playerParty, enemyParty);
+            CameraController.Instance?.SnapBattleFraming();
+            yield return null;
+            yield return null;
+        }
+        // Cinemachine puede tardar varios fotogramas en alcanzar el centro y aplicar el Confiner.
+        float settleTime = 0f;
+        while (groupPositioningValid && !WorldBattlePositioning.IsGroupVisible(playerParty, enemyParty) && settleTime < 1.5f)
+        {
+            settleTime += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        if (!groupPositioningValid || !WorldBattlePositioning.IsGroupVisible(playerParty, enemyParty))
+        {
+            AbortPositioning(!groupPositioningValid ? groupPositioningFailure :
+                "La cámara no alcanzó el encuadre previsto. " + WorldBattlePositioning.DescribeFrame(playerParty, enemyParty));
+            yield break;
+        }
         CameraController.Instance?.SetBattleCamera(playerParty, enemyParty);
         routine = null;
         StartTurns();
     }
 
-    private IEnumerator PositionGroup(LayerMask obstacles)
+    private void AbortPositioning(string reason)
     {
-        var participants = new List<BaseCharacter>(enemyParty);
-        participants.AddRange(playerParty);
-        var reservations = new List<WorldBattlePositioning.Reservation>();
-        var plannedMoves = new List<PositionMove>();
-        // Reserva todos los destinos antes de iniciar los desplazamientos.
-        for (int side = 0; side < 2; side++)
+        positioningResult = reason;
+        Debug.LogWarning("[BattleManager] Posicionamiento interrumpido. " + reason, this);
+        routine = null;
+        RestoreExploration(false);
+    }
+
+    private IEnumerator PositionGroup(WorldBattlePositioning.FormationPlan formation)
+    {
+        groupPositioningValid = true;
+        groupPositioningFailure = null;
+        // La primera ruta corresponde al enemigo principal y ya se ejecutó con Link.
+        for (int i = 1; i < formation.Moves.Count; i++)
         {
-            var party = side == 0 ? enemyParty : playerParty;
-            for (int i = 1; i < party.Count; i++)
+            var planned = formation.Moves[i];
+            var member = planned.Actor;
+            if (member == null || member.agent == null || !member.agent.isActiveAndEnabled || !member.agent.isOnNavMesh)
+            { groupPositioningValid = false; groupPositioningFailure = "Agente no disponible durante el movimiento"; continue; }
+            var agent = member.agent;
+            var move = new PositionMove { Character = member, Agent = agent, Destination = planned.Destination,
+                Waypoints = planned.Waypoints, WaypointIndex = 1,
+                OriginalSpeed = agent.speed, OriginalStoppingDistance = agent.stoppingDistance, Timeout = Mathf.Max(4f,
+                    Vector2.Distance(member.transform.position, planned.Destination) / Mathf.Max(.1f, member.characterData.walkSpeed) * 2f + 2f) };
+            if (move.Waypoints != null)
             {
-                var member = party[i];
-                if (member == null || member.agent == null || !member.agent.isActiveAndEnabled || !member.agent.isOnNavMesh) continue;
-                var group = side == 0 ? member.GetComponentInParent<BattleEncounterGroup>() : null;
-                var slot = group != null ? group.PositionFor(member) : null;
-                Vector3 destination = member.transform.position;
-                bool found = slot != null && WorldBattlePositioning.TryReservedPosition(member, player, participants,
-                    slot.position, obstacles, out destination, reservations);
-                if (!found && !WorldBattlePositioning.TryPlanAdditional(member, player, participants,
-                    battleSpacing, obstacles, out destination, reservations)) continue;
-                reservations.Add(new WorldBattlePositioning.Reservation(member, destination));
-                plannedMoves.Add(new PositionMove { Character = member, Agent = member.agent, Destination = destination,
-                    OriginalSpeed = member.agent.speed });
+                float length = 0f;
+                for (int j = 1; j < move.Waypoints.Count; j++)
+                    length += Vector2.Distance(move.Waypoints[j - 1], move.Waypoints[j]);
+                move.Timeout = Mathf.Max(move.Timeout, length / Mathf.Max(.1f, member.characterData.walkSpeed) * 2f + 2f);
             }
-        }
-        foreach (var move in plannedMoves)
-        {
-            var agent = move.Agent;
             agent.speed = move.Character.characterData.walkSpeed;
+            agent.stoppingDistance = 0f;
             agent.isStopped = false;
-            if (agent.SetDestination(move.Destination)) activePositionMoves.Add(move);
-            else StopPositionMove(move);
+            bool accepted = move.Waypoints != null
+                ? move.Waypoints.Count > 1 && agent.SetDestination(move.Waypoints[1])
+                : agent.SetPath(planned.Path);
+            if (accepted) activePositionMoves.Add(move);
+            else { groupPositioningValid = false; groupPositioningFailure = "Ruta rechazada para " + member.name; StopPositionMove(move); }
         }
         while (activePositionMoves.Count > 0)
         {
@@ -366,20 +411,42 @@ public class BattleManager : Singleton<BattleManager>
                 var move = activePositionMoves[i];
                 var agent = move.Agent;
                 move.Elapsed += Time.fixedDeltaTime;
+                move.WaypointElapsed += Time.fixedDeltaTime;
                 bool valid = move.Character != null && agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh;
-                bool finished = !valid || move.Elapsed >= 4f;
+                bool finished = !valid || move.Elapsed >= move.Timeout;
                 if (valid)
                 {
                     move.Character.UpdateAnimations(agent.velocity);
+                    if (move.Waypoints != null && move.WaypointIndex < move.Waypoints.Count - 1 &&
+                        Vector2.Distance(move.Character.transform.position, move.Waypoints[move.WaypointIndex]) < .4f)
+                    {
+                        move.WaypointIndex++;
+                        move.Stalled = 0f;
+                        move.WaypointElapsed = 0f;
+                        move.BestRemaining = float.PositiveInfinity;
+                        if (!agent.SetDestination(move.Waypoints[move.WaypointIndex])) finished = true;
+                    }
                     float distance = Vector2.Distance(move.Character.transform.position, move.Destination);
-                    if (!agent.pathPending && (distance < .25f ||
-                        (move.Elapsed > .3f && (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete)))) finished = true;
+                    if (distance < .35f) finished = true;
+                    // Al cambiar de tramo, Unity puede dejar hasPath en false mientras calcula la ruta.
+                    if (!agent.pathPending && move.WaypointElapsed > .6f &&
+                        (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete)) finished = true;
                     if (!agent.pathPending && agent.hasPath && agent.remainingDistance < move.BestRemaining - .02f)
                     { move.BestRemaining = agent.remainingDistance; move.Stalled = 0f; }
                     else move.Stalled += Time.fixedDeltaTime;
                     if (move.Elapsed > .6f && move.Stalled > .8f) finished = true;
                 }
                 if (!finished) continue;
+                if (!valid || Vector2.Distance(move.Character.transform.position, move.Destination) >= .35f)
+                {
+                    groupPositioningValid = false;
+                    groupPositioningFailure = "Ruta incompleta de " + (move.Character != null ? move.Character.name : "participante") +
+                        " en punto " + move.WaypointIndex + ", destino " + move.Destination +
+                        (valid ? ", posición " + move.Character.transform.position + ", punto actual " +
+                        (move.Waypoints != null && move.WaypointIndex < move.Waypoints.Count
+                            ? move.Waypoints[move.WaypointIndex].ToString() : move.Destination.ToString()) +
+                        ", detenido " + move.Stalled.ToString("F1") + " s, ruta " + agent.pathStatus + ", tiene ruta " + agent.hasPath : "");
+                }
                 StopPositionMove(move);
                 activePositionMoves.RemoveAt(i);
             }
@@ -395,6 +462,7 @@ public class BattleManager : Singleton<BattleManager>
             agent.ResetPath();
             agent.isStopped = true;
             agent.speed = move.OriginalSpeed;
+            agent.stoppingDistance = move.OriginalStoppingDistance;
         }
         if (move.Character == null) return;
         move.Character.UpdateAnimations(Vector2.zero);
@@ -462,6 +530,9 @@ public class BattleManager : Singleton<BattleManager>
 
     private void PresentTurn()
     {
+        var previousActor = commandActor;
+        var previousPage = menuPage;
+        bool wasPlayerTurn = state == BattleState.PlayerTurn;
         SyncVitals();
         PresentStatusTicks();
         state = sequence.State;
@@ -483,7 +554,8 @@ public class BattleManager : Singleton<BattleManager>
         }
         if (state != BattleState.Charging) return;
         enemy = actors[sequence.Enemy];
-        var readyAlly = timeGauge.NextReady(sequence.IsAlly);
+        // Conservar el personaje elegido si una acción enemiga interrumpe el menú.
+        var readyAlly = CanChooseCommandActor(commandActor) ? commandActor : timeGauge.NextReady(sequence.IsAlly);
         if (readyAlly != null)
         {
             if (readyAlly.IsBroken)
@@ -510,6 +582,9 @@ public class BattleManager : Singleton<BattleManager>
                 RefreshTargets();
                 if (selectingTarget) { ShowTarget(); return; }
             }
+            // Un pulso de estado puede llegar mientras el mismo menú sigue abierto.
+            // Las estadísticas ya se sincronizaron y los botones conservan su foco.
+            if (wasPlayerTurn && previousActor == commandActor && previousPage == menuPage) return;
             Show(menuPage, menuPage == WorldBattleHud.Page.Abilities ? "Elige una habilidad" :
                 menuPage == WorldBattleHud.Page.Items ? "Elige un objeto" :
                 menuPage == WorldBattleHud.Page.Environment ? "Elige un elemento del entorno" :
@@ -632,9 +707,14 @@ public class BattleManager : Singleton<BattleManager>
         if (!(ability is BattleComboAbility combo)) return $"{ability.displayName} · {ability.manaCost} MP" +
             (ability.element != BattleElement.None ? $" · {BattleElementNames.Name(ability.element)}" : "");
         var partner = FindComboPartner(combo);
-        string status = !comboMeter.CanSpend(combo.comboCost) ? "Falta combo" : PlayerMana < combo.manaCost ? "Sin MP" : partner == null ? "Sin compañero" : partner.IsDefeated ? "KO" : partner.IsStunned ? "Aturdido" :
-            partner.IsBroken ? "Ruptura" : partner.CurrentMana < combo.partnerManaCost ? "Sin MP" : !timeGauge.IsReady(partner) ? "Cargando" : "Listo";
+        string status = ComboStatus(combo, partner);
         return $"{ability.displayName} · {combo.comboCost} combo\n{combo.manaCost}+{combo.partnerManaCost} MP · {status}";
+    }
+
+    private string ComboStatus(BattleComboAbility combo, BattleParticipant partner)
+    {
+        return !comboMeter.CanSpend(combo.comboCost) ? "Falta combo" : PlayerMana < combo.manaCost ? "Sin MP" : partner == null ? "Sin compañero" : partner.IsDefeated ? "KO" : partner.IsStunned ? "Aturdido" :
+            partner.IsBroken ? "Ruptura" : partner.CurrentMana < combo.partnerManaCost ? "Sin MP" : !timeGauge.IsReady(partner) ? "Cargando" : "Listo";
     }
 
     private int ComboAvailability()
@@ -642,7 +722,7 @@ public class BattleManager : Singleton<BattleManager>
         int hash = 17;
         if (commandActor?.Data.abilities == null) return hash;
         foreach (var ability in commandActor.Data.abilities)
-            if (ability is BattleComboAbility) hash = unchecked(hash * 31 + AbilityButtonLabel(ability).GetHashCode() + (CanSelectAbility(ability) ? 1 : 0));
+            if (ability is BattleComboAbility combo) hash = unchecked(hash * 31 + ComboStatus(combo, FindComboPartner(combo)).GetHashCode() + (CanSelectAbility(ability) ? 1 : 0));
         return hash;
     }
     public string StatusSummary(BaseCharacter character)
@@ -816,6 +896,8 @@ public class BattleManager : Singleton<BattleManager>
         selectedItem = item;
         targetIndex = 0;
         selectingTarget = true;
+        targetCycleDirection = HorizontalTargetDirection();
+        targetOpenedFrame = Time.frameCount;
         targets.Clear();
         ClearEnvironmentTargets();
         RefreshTargets();
@@ -826,6 +908,32 @@ public class BattleManager : Singleton<BattleManager>
         }
         menuPage = WorldBattleHud.Page.Target;
         ShowTarget();
+    }
+
+    private bool CanChooseCommandActor(BattleParticipant actor) =>
+        actor != null && sequence.IsAlly(actor) && !actor.IsBroken && timeGauge.IsReady(actor);
+
+    // Cambiar de personaje conserva las barras de todos los aliados.
+    private bool TrySwitchCommandActor(BaseCharacter character)
+    {
+        if (state != BattleState.PlayerTurn || selectingTarget || menuPage != WorldBattleHud.Page.Actions ||
+            character == null) return false;
+        foreach (var pair in actors)
+        {
+            if (pair.Value != character || !CanChooseCommandActor(pair.Key)) continue;
+            if (commandActor == pair.Key) return false;
+            commandActor = pair.Key;
+            selectedAbility = null;
+            selectedItem = null;
+            selectedEnvironment = null;
+            ClearEnvironmentTargets();
+            targets.Clear();
+            targetIndex = 0;
+            menuPage = WorldBattleHud.Page.Actions;
+            Show(menuPage, commandActor.Data.characterName + " · Elige una acción");
+            return true;
+        }
+        return false;
     }
 
     private BattleEnvironmentObject SelectedEnvironmentTarget => targetIndex >= targets.Count &&
@@ -892,6 +1000,147 @@ public class BattleManager : Singleton<BattleManager>
         if (!selectingTarget || count < 2 ||
             (SelectedTargetMode == BattleTargetMode.AllEnemies || SelectedTargetMode == BattleTargetMode.AllAllies)) return;
         targetIndex = (targetIndex + delta % count + count) % count;
+        ShowTarget();
+    }
+    private static int HorizontalTargetDirection()
+    {
+        float axis = Input.GetAxisRaw("Horizontal");
+        return axis > .6f ? 1 : axis < -.6f ? -1 : 0;
+    }
+
+    // Los controles del HUD tienen prioridad sobre los personajes del mundo.
+    private static bool TryGetCombatPointer(out Vector2 point)
+    {
+        point = default;
+        bool touch = Input.touchCount > 0;
+        if (touch)
+        {
+            var press = Input.GetTouch(0);
+            if (press.phase != TouchPhase.Began) return false;
+            point = press.position;
+        }
+        else
+        {
+            if (!Input.GetMouseButtonDown(0)) return false;
+            point = Input.mousePosition;
+        }
+
+        if (EventSystem.current != null)
+        {
+            var pointer = new PointerEventData(EventSystem.current) { position = point };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(pointer, hits);
+            foreach (var hit in hits) if (hit.module is GraphicRaycaster) return false;
+        }
+        return true;
+    }
+
+    private void HandleCommandActorPointer()
+    {
+        if (menuPage != WorldBattleHud.Page.Actions || !TryGetCombatPointer(out var point)) return;
+        var characters = new List<BaseCharacter>(actors.Values);
+        if (hud != null && hud.TryPickTargetCard(point, characters, out var cardCharacter))
+        {
+            TrySwitchCommandActor(cardCharacter);
+            return;
+        }
+        var camera = Camera.main;
+        if (camera == null) return;
+        float tolerance = Mathf.Clamp(Screen.height / 40f, 12f, 36f);
+        for (int pass = 0; pass < 2; pass++)
+        {
+            float best = float.PositiveInfinity;
+            int picked = -1;
+            for (int i = 0; i < characters.Count; i++)
+            {
+                var character = characters[i];
+                if (character == null || !character.gameObject.activeInHierarchy) continue;
+                var sprite = character.GetComponentInChildren<SpriteRenderer>();
+                if (sprite != null && sprite.enabled)
+                    ScorePointerBounds(camera, sprite.bounds, point, pass == 0 ? 0 : tolerance, i, ref best, ref picked);
+            }
+            if (picked >= 0)
+            {
+                TrySwitchCommandActor(characters[picked]);
+                return;
+            }
+        }
+    }
+
+    // Durante la selección de objetivos, el clic conserva su función de apuntar.
+    private void HandlePointerTarget()
+    {
+        if (SelectedTargetMode == BattleTargetMode.AllEnemies || SelectedTargetMode == BattleTargetMode.AllAllies ||
+            !TryGetCombatPointer(out var point)) return;
+        if (hud != null && hud.TryPickTargetCard(point, targets, out var cardTarget))
+        {
+            SelectTargetIndex(targets.IndexOf(cardTarget));
+            return;
+        }
+        var camera = Camera.main;
+        if (camera == null) return;
+        // Primero se prueban los límites visibles. El margen facilita tocar sprites pequeños.
+        float tolerance = Mathf.Clamp(Screen.height / 40f, 12f, 36f);
+        for (int pass = 0; pass < 2; pass++)
+        {
+            float best = float.PositiveInfinity;
+            int picked = -1;
+            float margin = pass == 0 ? 0 : tolerance;
+            for (int i = 0; i < targets.Count; i++)
+            {
+                var character = targets[i];
+                if (character == null || !character.gameObject.activeInHierarchy) continue;
+                var sprite = character.GetComponentInChildren<SpriteRenderer>();
+                if (sprite != null && sprite.enabled)
+                    ScorePointerBounds(camera, sprite.bounds, point, margin, i, ref best, ref picked);
+            }
+            for (int i = 0; i < environmentTargets.Count; i++)
+            {
+                var element = environmentTargets[i];
+                if (element == null || !element.isActiveAndEnabled) continue;
+                foreach (var sprite in element.GetComponentsInChildren<SpriteRenderer>())
+                    if (sprite.enabled)
+                        ScorePointerBounds(camera, sprite.bounds, point, margin, targets.Count + i, ref best, ref picked);
+                foreach (var collider in element.GetComponentsInChildren<Collider2D>())
+                    if (collider.enabled)
+                        ScorePointerBounds(camera, collider.bounds, point, margin, targets.Count + i, ref best, ref picked);
+            }
+            if (picked >= 0)
+            {
+                SelectTargetIndex(picked);
+                return;
+            }
+        }
+    }
+
+    private static void ScorePointerBounds(Camera camera, Bounds bounds, Vector2 point, float margin,
+        int index, ref float best, ref int picked)
+    {
+        Vector3 min = bounds.min, max = bounds.max;
+        Vector2 screenMin = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+        Vector2 screenMax = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+        for (int x = 0; x < 2; x++)
+        for (int y = 0; y < 2; y++)
+        {
+            var projected = camera.WorldToScreenPoint(new Vector3(x == 0 ? min.x : max.x,
+                y == 0 ? min.y : max.y, bounds.center.z));
+            if (projected.z <= 0) return;
+            screenMin = Vector2.Min(screenMin, projected);
+            screenMax = Vector2.Max(screenMax, projected);
+        }
+        var rect = Rect.MinMaxRect(screenMin.x - margin, screenMin.y - margin,
+            screenMax.x + margin, screenMax.y + margin);
+        if (!rect.Contains(point)) return;
+        float distance = (point - rect.center).sqrMagnitude;
+        if (distance >= best) return;
+        best = distance;
+        picked = index;
+    }
+
+    private void SelectTargetIndex(int index)
+    {
+        if (!selectingTarget || index < 0 || index >= targets.Count + environmentTargets.Count || index == targetIndex) return;
+        targetIndex = index;
         ShowTarget();
     }
     public bool IsTargetHighlighted(BaseCharacter character)
@@ -1437,9 +1686,23 @@ public class BattleManager : Singleton<BattleManager>
                 Show(menuPage, "Elige una habilidad");
             }
         }
-        if (state != BattleState.PlayerTurn || !selectingTarget) return;
-        if (Input.GetKeyDown(KeyCode.Escape)) CancelAttack();
-        else if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) ConfirmAttack();
+        if (state != BattleState.PlayerTurn) return;
+        if (!selectingTarget)
+        {
+            HandleCommandActorPointer();
+            if (Input.GetButtonDown("Cancel") && menuPage != WorldBattleHud.Page.Actions) BackToActions();
+            return;
+        }
+        if (Time.frameCount == targetOpenedFrame) return;
+        HandlePointerTarget();
+        int direction = HorizontalTargetDirection();
+        if (direction != targetCycleDirection)
+        {
+            targetCycleDirection = direction;
+            if (direction != 0 && CanCycle) CycleTarget(direction);
+        }
+        if (Input.GetButtonDown("Cancel")) CancelAttack();
+        else if (Input.GetButtonDown("Submit") || Input.GetKeyDown(KeyCode.KeypadEnter)) ConfirmAttack();
     }
     private Vector2? TerrainPosition(BattleParticipant actor) =>
         actors.TryGetValue(actor, out var character) && character != null ? (Vector2?)character.transform.position : null;

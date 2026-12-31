@@ -27,6 +27,7 @@ public class BaseCharacter : MonoBehaviour
     public BattleInventory BattleInventory { get; private set; }
 
     private CharacterAnimator characterAnimator;
+    private PartyFollower partyFollower;
     private PlayerMovementController playerMovement;
     private NPCMovementAI npcMovementAI;
     private bool initializedForBattle;
@@ -162,11 +163,15 @@ public class BaseCharacter : MonoBehaviour
         // Lógica de Exploración (Solo si no está en combate)
         if (CurrentType == CharacterType.Player)
             playerMovement.Tick(); // Input del teclado -> velocidad del Rigidbody2D
+        else if (partyFollower != null && partyFollower.IsReplaying)
+            characterAnimator.UpdateAnimations(partyFollower.ReplayVelocity);
         else if (agent.isActiveAndEnabled)
             characterAnimator.UpdateAnimations(agent.velocity); // NPC: la animación sigue la velocidad calculada por el NavMeshAgent
         else
             characterAnimator.UpdateAnimations(Vector2.zero);
     }
+
+    public void RegisterPartyFollower(PartyFollower follower) => partyFollower = follower;
 
     public void SetNPCRole(NPCRole newRole)
     {

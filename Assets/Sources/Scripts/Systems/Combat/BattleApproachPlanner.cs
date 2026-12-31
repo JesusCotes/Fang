@@ -7,6 +7,26 @@ public static class BattleApproachPlanner
 {
     private static readonly float[] Angles = { 0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180 };
 
+    // Calcula de antemano un rodeo transitable para el cuerpo completo.
+    public static bool TryFormationDetour(BaseCharacter actor, Vector3 destination, LayerMask obstacles,
+        out List<Vector2> waypoints)
+    {
+        waypoints = null;
+        Vector2 offset = PartyNavigation.BodyOffset(actor);
+        Vector2 start = (Vector2)actor.transform.position + offset;
+        Vector2 goal = (Vector2)destination + offset;
+        float z = actor.transform.position.z;
+        if (!NavMesh.SamplePosition(new Vector3(start.x, start.y, z), out var first, .3f, NavMesh.AllAreas) ||
+            Vector2.Distance(start, first.position) > .3f ||
+            !NavMesh.SamplePosition(new Vector3(goal.x, goal.y, z), out var last, .3f, NavMesh.AllAreas) ||
+            Vector2.Distance(goal, last.position) > .3f) return false;
+        if (!TryGridRoute(start, last.position, offset, PartyNavigation.BodyRadius(actor), actor,
+            obstacles, first.position, out var roots)) return false;
+        if (Vector2.Distance(roots[roots.Count - 1], destination) > .3f) return false;
+        waypoints = roots;
+        return true;
+    }
+
     public static bool InReach(BaseCharacter actor, BaseCharacter target, float tolerance = .2f)
     {
         if (actor == target) return true;

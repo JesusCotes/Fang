@@ -9,21 +9,39 @@ public class DialogueRunner : MonoBehaviour
     private static DialogueRunner instance;
     public static int ClosedFrame { get; private set; } = -1;
     private Story story;
+    private RecruitableCharacter recruitment;
+    private bool recruitmentPrompt;
     private string speaker;
     private string line;
     private int openedFrame;
     private bool active;
     private Vector2 lineScroll, choiceScroll;
 
-    public static void Open(InkFile file, string speakerName)
+    public static void Open(InkFile file, string speakerName, RecruitableCharacter recruitable = null)
     {
-        if (file == null || !file.isCompiled || GameManager.Instance == null ||
-            GameManager.Instance.currentState != GameState.Exploration) return;
+        if (file == null || !file.isCompiled || GameManager.Instance == null || SaveService.IsLoading ||
+            GameManager.Instance.currentState != GameState.Exploration ||
+            (SceneManagement.Instance != null && SceneManagement.Instance.IsTransitioning)) return;
         if (instance == null) instance = new GameObject("DialogueRunner").AddComponent<DialogueRunner>();
-        instance.Begin(file, speakerName);
+        instance.Begin(file, speakerName, recruitable);
     }
 
-    private void Begin(InkFile file, string speakerName)
+    public static void OpenRecruitment(RecruitableCharacter recruitable)
+    {
+        if (recruitable == null || GameManager.Instance == null || SaveService.IsLoading ||
+            GameManager.Instance.currentState != GameState.Exploration ||
+            (SceneManagement.Instance != null && SceneManagement.Instance.IsTransitioning)) return;
+        if (instance == null) instance = new GameObject("DialogueRunner").AddComponent<DialogueRunner>();
+        if (instance.active) return;
+        instance.recruitment = recruitable;
+        instance.recruitmentPrompt = true;
+        instance.speaker = recruitable.DisplayName;
+        instance.active = true;
+        instance.openedFrame = Time.frameCount;
+        GameManager.Instance.ChangeState(GameState.Dialogue);
+    }
+
+    private void Begin(InkFile file, string speakerName, RecruitableCharacter recruitable)
     {
         if (active) return;
         try
@@ -31,7 +49,10 @@ public class DialogueRunner : MonoBehaviour
             story = new Story(file.storyJson);
             story.BindExternalFunction<string>("has_flag", id => NarrativeProgress.HasFlag(id), true);
             story.BindExternalFunction<string>("quest_state", id => (int)NarrativeProgress.GetQuest(id), true);
+            story.BindExternalFunction("can_recruit", () => recruitment != null && recruitment.RecruitmentIssue() == null, true);
             speaker = speakerName;
+            recruitment = recruitable;
+            recruitmentPrompt = false;
             active = true;
             openedFrame = Time.frameCount;
             GameManager.Instance.ChangeState(GameState.Dialogue);
@@ -67,6 +88,7 @@ public class DialogueRunner : MonoBehaviour
         }
         if (parts.Length == 2 && parts[0] == "talk")
             QuestJournal.Report(QuestObjectiveType.Talk, parts[1].Trim());
+        if (tag == "recruit" && recruitment != null) recruitment.Recruit();
     }
 
     private void Choose(int index)
@@ -80,6 +102,12 @@ public class DialogueRunner : MonoBehaviour
     {
         if (!active || Time.frameCount == openedFrame) return;
         if (Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }
+        if (recruitmentPrompt)
+        {
+            if (recruitment == null) { Close(); return; }
+            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.E)) ConfirmRecruitment();
+            return;
+        }
         int count = story.currentChoices.Count;
         if (count > 0)
         {
@@ -94,9 +122,17 @@ public class DialogueRunner : MonoBehaviour
     {
         active = false;
         story = null;
+        recruitment = null;
+        recruitmentPrompt = false;
         ClosedFrame = Time.frameCount;
         if (GameManager.Instance != null && GameManager.Instance.currentState == GameState.Dialogue)
             GameManager.Instance.ChangeState(GameState.Exploration);
+    }
+
+    private void ConfirmRecruitment()
+    {
+        if (recruitment != null) recruitment.Recruit();
+        Close();
     }
 
     private void OnDestroy()
@@ -108,12 +144,26 @@ public class DialogueRunner : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!active || story == null) return;
+        if (!active || (!recruitmentPrompt && story == null)) return;
         float scale = Mathf.Min(Screen.width / 960f, Screen.height / 540f);
         if (scale <= 0) return;
         Matrix4x4 previous = GUI.matrix;
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
         float w = Screen.width / scale, h = Screen.height / scale;
+        if (recruitmentPrompt)
+        {
+            float promptWidth = Mathf.Min(640, w - 48), promptX = (w - promptWidth) * .5f, promptY = (h - 180) * .5f;
+            RpgGuiTheme.Panel(new Rect(promptX, promptY, promptWidth, 180));
+            GUI.Label(new Rect(promptX + 20, promptY + 12, promptWidth - 40, 38), speaker, RpgGuiTheme.Title);
+            string issue = recruitment != null ? recruitment.RecruitmentIssue() : "Aliado no disponible.";
+            GUI.Label(new Rect(promptX + 20, promptY + 55, promptWidth - 40, 48),
+                issue ?? "¿Quieres incorporar a este personaje al grupo?", RpgGuiTheme.Body);
+            if (issue == null && GUI.Button(new Rect(promptX + 20, promptY + 120, 180, 38), "Unir al grupo", RpgGuiTheme.Selected))
+                ConfirmRecruitment();
+            if (GUI.Button(new Rect(promptX + promptWidth - 200, promptY + 120, 180, 38), "Cancelar", RpgGuiTheme.Button)) Close();
+            GUI.matrix = previous;
+            return;
+        }
         int choices = story.currentChoices.Count;
         float width = Mathf.Min(860, w - 48);
         float x = (w - width) * .5f;

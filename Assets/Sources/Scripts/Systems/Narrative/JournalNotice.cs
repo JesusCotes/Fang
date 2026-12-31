@@ -40,7 +40,8 @@ public class JournalNotice : MonoBehaviour
         { open = false; confirmLoad = false; }
         if (!Input.GetKeyDown(KeyCode.J) && !(open && Input.GetKeyDown(KeyCode.Escape))) return;
         if (open) Close();
-        else if (GameManager.Instance.currentState == GameState.Exploration)
+        else if (GameManager.Instance.currentState == GameState.Exploration && !SaveService.IsLoading &&
+            (SceneManagement.Instance == null || !SceneManagement.Instance.IsTransitioning))
         {
             open = true;
             inventoryTab = false;
