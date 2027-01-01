@@ -27,6 +27,7 @@ public class BattleManager : Singleton<BattleManager>
     [HideInInspector, SerializeField] private BattleImpactSettings impactSettings = new BattleImpactSettings();
     public BattleImpactSettings ImpactSettings => impactSettings;
     public bool ShowEnemyCombatantUI => showEnemyCombatantUI;
+    public bool ShowEnemyInspection { get; private set; }
     public bool ShowEnemyStamina => showEnemyStamina;
     public bool ShowPartyStamina => enablePartyStamina;
     public BaseCharacter ActionVisualActor { get; private set; }
@@ -39,6 +40,7 @@ public class BattleManager : Singleton<BattleManager>
     [HideInInspector, SerializeField] private bool enableParry = true;
     [HideInInspector, SerializeField, Min(.25f)] private float parryWindupSeconds = .65f;
     [HideInInspector, SerializeField, Min(.05f)] private float parryWindowSeconds = .2f;
+    private BattleParryVisualSettings parryVisual = new BattleParryVisualSettings();
     private bool parryActive, parryOpen, parryAttempted, parrySucceeded;
     [Header("Ataques temporizados")]
     [HideInInspector, SerializeField] private bool enableTimedBasicHits = true;
@@ -70,7 +72,9 @@ public class BattleManager : Singleton<BattleManager>
         public Vector3 Destination;
         public List<Vector2> Waypoints;
         public int WaypointIndex;
-        public float OriginalSpeed, OriginalStoppingDistance, Timeout, Elapsed, WaypointElapsed, Stalled, BestRemaining = float.PositiveInfinity;
+        public float OriginalSpeed, OriginalStoppingDistance, Timeout, Elapsed, Stalled;
+        public Vector2 LastPosition;
+        public int RecoveryAttempts;
     }
     private readonly List<PositionMove> activePositionMoves = new List<PositionMove>();
     private bool groupPositioningValid;
@@ -91,12 +95,12 @@ public class BattleManager : Singleton<BattleManager>
     private bool selectingTarget;
     private bool cameraRestorePending;
     private int targetIndex;
+    private int pointerArmedIndex = -1;
     private int targetCycleDirection;
     private int targetOpenedFrame;
     private BattleAbility selectedAbility;
     private BattleItem selectedItem;
     private int comboAvailability;
-    private BattleEnvironmentObject selectedEnvironment;
     private readonly List<BattleEnvironmentObject> environmentObjects = new List<BattleEnvironmentObject>();
     private readonly HashSet<BattleEnvironmentObject> usedEnvironment = new HashSet<BattleEnvironmentObject>();
     private WorldBattleHud.Page menuPage = WorldBattleHud.Page.Actions;
@@ -123,6 +127,7 @@ public class BattleManager : Singleton<BattleManager>
         battleSpacing = rules.battleSpacing;
         enablePartyStamina = rules.enablePartyStamina;
         showEnemyCombatantUI = rules.showEnemyCombatantUI;
+        ShowEnemyInspection = rules.showEnemyInspection;
         showEnemyStamina = rules.showEnemyStamina;
         impactSettings = rules.impactSettings ?? new BattleImpactSettings();
         atbFillSeconds = rules.atbFillSeconds;
@@ -131,6 +136,7 @@ public class BattleManager : Singleton<BattleManager>
         enableParry = rules.enableParry;
         parryWindupSeconds = rules.parryWindupSeconds;
         parryWindowSeconds = rules.parryWindowSeconds;
+        parryVisual = rules.parryVisual ?? new BattleParryVisualSettings();
         enableTimedBasicHits = rules.enableTimedBasicHits;
         timedHitWindowSeconds = rules.timedHitWindowSeconds;
         comboCapacity = rules.comboCapacity;
@@ -183,7 +189,6 @@ public class BattleManager : Singleton<BattleManager>
         entryVitals.Clear();
         environmentObjects.Clear();
         usedEnvironment.Clear();
-        selectedEnvironment = null;
         Vector2 encounterCenter = ((Vector2)player.transform.position + (Vector2)enemy.transform.position) * .5f;
         foreach (var element in FindObjectsByType<BattleEnvironmentObject>(FindObjectsSortMode.None))
             if (element.gameObject.scene == enemy.gameObject.scene && element.IsInRange(encounterCenter))
@@ -386,6 +391,7 @@ public class BattleManager : Singleton<BattleManager>
             var agent = member.agent;
             var move = new PositionMove { Character = member, Agent = agent, Destination = planned.Destination,
                 Waypoints = planned.Waypoints, WaypointIndex = 1,
+                LastPosition = member.transform.position,
                 OriginalSpeed = agent.speed, OriginalStoppingDistance = agent.stoppingDistance, Timeout = Mathf.Max(4f,
                     Vector2.Distance(member.transform.position, planned.Destination) / Mathf.Max(.1f, member.characterData.walkSpeed) * 2f + 2f) };
             if (move.Waypoints != null)
@@ -411,7 +417,6 @@ public class BattleManager : Singleton<BattleManager>
                 var move = activePositionMoves[i];
                 var agent = move.Agent;
                 move.Elapsed += Time.fixedDeltaTime;
-                move.WaypointElapsed += Time.fixedDeltaTime;
                 bool valid = move.Character != null && agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh;
                 bool finished = !valid || move.Elapsed >= move.Timeout;
                 if (valid)
@@ -422,19 +427,37 @@ public class BattleManager : Singleton<BattleManager>
                     {
                         move.WaypointIndex++;
                         move.Stalled = 0f;
-                        move.WaypointElapsed = 0f;
-                        move.BestRemaining = float.PositiveInfinity;
-                        if (!agent.SetDestination(move.Waypoints[move.WaypointIndex])) finished = true;
+                        move.RecoveryAttempts = 0;
+                        Vector2 waypoint = move.Waypoints[move.WaypointIndex];
+                        if (!agent.SetDestination(new Vector3(waypoint.x, waypoint.y, move.Character.transform.position.z))) finished = true;
                     }
                     float distance = Vector2.Distance(move.Character.transform.position, move.Destination);
                     if (distance < .35f) finished = true;
-                    // Al cambiar de tramo, Unity puede dejar hasPath en false mientras calcula la ruta.
-                    if (!agent.pathPending && move.WaypointElapsed > .6f &&
-                        (!agent.hasPath || agent.pathStatus != NavMeshPathStatus.PathComplete)) finished = true;
-                    if (!agent.pathPending && agent.hasPath && agent.remainingDistance < move.BestRemaining - .02f)
-                    { move.BestRemaining = agent.remainingDistance; move.Stalled = 0f; }
+                    // Algunos agentes 2D avanzan con hasPath en false. Medimos el movimiento real.
+                    Vector2 position = move.Character.transform.position;
+                    if (Vector2.Distance(position, move.LastPosition) > .001f) move.Stalled = 0f;
                     else move.Stalled += Time.fixedDeltaTime;
-                    if (move.Elapsed > .6f && move.Stalled > .8f) finished = true;
+                    move.LastPosition = position;
+                    if (!finished && !agent.pathPending && move.Stalled > .8f)
+                    {
+                        Vector3 target = move.Destination;
+                        if (move.Waypoints != null && move.WaypointIndex < move.Waypoints.Count)
+                        {
+                            Vector2 waypoint = move.Waypoints[move.WaypointIndex];
+                            target = new Vector3(waypoint.x, waypoint.y, move.Character.transform.position.z);
+                        }
+                        var retryPath = new NavMeshPath();
+                        bool recovered = move.RecoveryAttempts < 1 && agent.CalculatePath(target, retryPath) &&
+                            retryPath.status == NavMeshPathStatus.PathComplete &&
+                            PartyNavigation.Clear(move.Character, retryPath, out _);
+                        if (recovered)
+                        {
+                            agent.isStopped = false;
+                            recovered = agent.SetPath(retryPath);
+                        }
+                        if (recovered) { move.RecoveryAttempts++; move.Stalled = 0f; }
+                        else finished = true;
+                    }
                 }
                 if (!finished) continue;
                 if (!valid || Vector2.Distance(move.Character.transform.position, move.Destination) >= .35f)
@@ -587,8 +610,6 @@ public class BattleManager : Singleton<BattleManager>
             if (wasPlayerTurn && previousActor == commandActor && previousPage == menuPage) return;
             Show(menuPage, menuPage == WorldBattleHud.Page.Abilities ? "Elige una habilidad" :
                 menuPage == WorldBattleHud.Page.Items ? "Elige un objeto" :
-                menuPage == WorldBattleHud.Page.Environment ? "Elige un elemento del entorno" :
-                menuPage == WorldBattleHud.Page.EnvironmentConfirm && selectedEnvironment != null ? "Activar · " + selectedEnvironment.displayName :
                 commandActor.Data.characterName + " · Elige una acción");
         }
         else
@@ -757,43 +778,7 @@ public class BattleManager : Singleton<BattleManager>
     private bool CanTargetEnvironment(BattleEnvironmentObject element, BattleAbility ability) => CanUseEnvironment(element) &&
         element.CanTarget(ability) && (!element.IsElementalSurface || terrain.CanReact(element, ability.element));
 
-    public List<BattleEnvironmentObject> EnvironmentOptions
-    {
-        get { return environmentObjects.FindAll(e => CanUseEnvironment(e) && !e.IsElementalSurface && e.requiredAbility == null); }
-    }
-    public BattleEnvironmentObject SelectedEnvironment => selectedEnvironment;
-
-    public void OpenEnvironment()
-    {
-        if (state != BattleState.PlayerTurn || selectingTarget || EnvironmentOptions.Count == 0) return;
-        menuPage = WorldBattleHud.Page.Environment;
-        Show(menuPage, "Elige un elemento del entorno");
-    }
-
-    public void SelectEnvironment(BattleEnvironmentObject element)
-    {
-        if (state != BattleState.PlayerTurn || !CanUseEnvironment(element) || element.IsElementalSurface || element.requiredAbility != null || !environmentObjects.Contains(element)) return;
-        selectedEnvironment = element;
-        menuPage = WorldBattleHud.Page.EnvironmentConfirm;
-        Show(menuPage, "Activar · " + element.displayName);
-    }
-
-    public void ConfirmEnvironment()
-    {
-        var element = selectedEnvironment;
-        if (state != BattleState.PlayerTurn || !CanUseEnvironment(element) || element.IsElementalSurface || element.requiredAbility != null || !environmentObjects.Contains(element))
-        {
-            BackToActions();
-            return;
-        }
-        if (!ActivateReady(commandActor) || !sequence.BeginEnvironmentAction(element)) return;
-        selectedEnvironment = null;
-        menuPage = WorldBattleHud.Page.Actions;
-        state = BattleState.Busy;
-        routine = StartCoroutine(ResolveEnvironment(element, CommandCharacter));
-    }
-
-    private IEnumerator ResolveEnvironment(BattleEnvironmentObject element, BaseCharacter actor, bool direct = false, BattleAbility triggerAbility = null)
+    private IEnumerator ResolveEnvironment(BattleEnvironmentObject element, BaseCharacter actor, BattleAbility triggerAbility)
     {
         EnsureMotion();
         var target = sequence.Targets.Count > 0 ? CharacterFor(sequence.Targets[0]) : null;
@@ -808,8 +793,8 @@ public class BattleManager : Singleton<BattleManager>
                 foreach (var participant in sequence.Targets) if (participant.IsBroken) previous.Add(participant);
                 var amounts = sequence.ApplyCommand();
                 applied = true;
-                if (direct && triggerAbility == null) sequence.CurrentActor.RestoreMana(BattleTurnSequence.BasicAttackMana);
-                if (direct && sequence.IsAlly(sequence.CurrentActor) && amounts.Exists(n => n > 0))
+                if (triggerAbility == null) sequence.CurrentActor.RestoreMana(BattleTurnSequence.BasicAttackMana);
+                if (sequence.IsAlly(sequence.CurrentActor) && amounts.Exists(n => n > 0))
                     comboMeter.Add(triggerAbility == null ? basicComboGain : abilityComboGain);
                 if (element.oncePerBattle) usedEnvironment.Add(element);
                 SyncVitals();
@@ -826,11 +811,8 @@ public class BattleManager : Singleton<BattleManager>
                 catch (System.Exception ex) { Debug.LogException(ex); }
                 Show(WorldBattleHud.Page.Waiting, element != null ? element.displayName : "Entorno");
             };
-            if (direct)
-                yield return motion.Play(actor, actor, obstacleLayer, triggerAbility != null, impact, .55f, null, false,
-                    triggerAbility != null ? (BattleEffect?)triggerAbility.effect : null, null, null, element.transform.position);
-            else
-                yield return motion.Play(actor, target, obstacleLayer, true, impact, .55f, null, false, sequence.CurrentEffect);
+            yield return motion.Play(actor, actor, obstacleLayer, triggerAbility != null, impact, .55f, null, false,
+                triggerAbility != null ? (BattleEffect?)triggerAbility.effect : null, null, null, element.transform.position);
         }
         if (!applied)
         {
@@ -867,7 +849,6 @@ public class BattleManager : Singleton<BattleManager>
         {
             selectingTarget = false;
             ClearEnvironmentTargets();
-            selectedEnvironment = null;
             menuPage = WorldBattleHud.Page.Actions;
             Show(menuPage, "ATB listo · Elige una acción");
         }
@@ -896,7 +877,8 @@ public class BattleManager : Singleton<BattleManager>
         selectedItem = item;
         targetIndex = 0;
         selectingTarget = true;
-        targetCycleDirection = HorizontalTargetDirection();
+        pointerArmedIndex = -1;
+        targetCycleDirection = TargetDirection();
         targetOpenedFrame = Time.frameCount;
         targets.Clear();
         ClearEnvironmentTargets();
@@ -914,7 +896,7 @@ public class BattleManager : Singleton<BattleManager>
         actor != null && sequence.IsAlly(actor) && !actor.IsBroken && timeGauge.IsReady(actor);
 
     // Cambiar de personaje conserva las barras de todos los aliados.
-    private bool TrySwitchCommandActor(BaseCharacter character)
+    public bool TrySwitchCommandActor(BaseCharacter character)
     {
         if (state != BattleState.PlayerTurn || selectingTarget || menuPage != WorldBattleHud.Page.Actions ||
             character == null) return false;
@@ -925,7 +907,6 @@ public class BattleManager : Singleton<BattleManager>
             commandActor = pair.Key;
             selectedAbility = null;
             selectedItem = null;
-            selectedEnvironment = null;
             ClearEnvironmentTargets();
             targets.Clear();
             targetIndex = 0;
@@ -934,6 +915,14 @@ public class BattleManager : Singleton<BattleManager>
             return true;
         }
         return false;
+    }
+
+    private void CycleCommandActor()
+    {
+        if (state != BattleState.PlayerTurn || selectingTarget || menuPage != WorldBattleHud.Page.Actions) return;
+        int start = playerParty.IndexOf(CommandingCharacter);
+        for (int offset = 1; offset < playerParty.Count; offset++)
+            if (TrySwitchCommandActor(playerParty[(start + offset + playerParty.Count) % playerParty.Count])) return;
     }
 
     private BattleEnvironmentObject SelectedEnvironmentTarget => targetIndex >= targets.Count &&
@@ -999,13 +988,17 @@ public class BattleManager : Singleton<BattleManager>
         int count = targets.Count + environmentTargets.Count;
         if (!selectingTarget || count < 2 ||
             (SelectedTargetMode == BattleTargetMode.AllEnemies || SelectedTargetMode == BattleTargetMode.AllAllies)) return;
+        pointerArmedIndex = -1;
         targetIndex = (targetIndex + delta % count + count) % count;
         ShowTarget();
     }
-    private static int HorizontalTargetDirection()
+    private static int TargetDirection()
     {
         float axis = Input.GetAxisRaw("Horizontal");
-        return axis > .6f ? 1 : axis < -.6f ? -1 : 0;
+        if (axis > .6f) return 1;
+        if (axis < -.6f) return -1;
+        float vertical = Input.GetAxisRaw("Vertical");
+        return vertical > .6f ? -1 : vertical < -.6f ? 1 : 0;
     }
 
     // Los controles del HUD tienen prioridad sobre los personajes del mundo.
@@ -1039,11 +1032,6 @@ public class BattleManager : Singleton<BattleManager>
     {
         if (menuPage != WorldBattleHud.Page.Actions || !TryGetCombatPointer(out var point)) return;
         var characters = new List<BaseCharacter>(actors.Values);
-        if (hud != null && hud.TryPickTargetCard(point, characters, out var cardCharacter))
-        {
-            TrySwitchCommandActor(cardCharacter);
-            return;
-        }
         var camera = Camera.main;
         if (camera == null) return;
         float tolerance = Mathf.Clamp(Screen.height / 40f, 12f, 36f);
@@ -1072,11 +1060,6 @@ public class BattleManager : Singleton<BattleManager>
     {
         if (SelectedTargetMode == BattleTargetMode.AllEnemies || SelectedTargetMode == BattleTargetMode.AllAllies ||
             !TryGetCombatPointer(out var point)) return;
-        if (hud != null && hud.TryPickTargetCard(point, targets, out var cardTarget))
-        {
-            SelectTargetIndex(targets.IndexOf(cardTarget));
-            return;
-        }
         var camera = Camera.main;
         if (camera == null) return;
         // Primero se prueban los límites visibles. El margen facilita tocar sprites pequeños.
@@ -1107,7 +1090,7 @@ public class BattleManager : Singleton<BattleManager>
             }
             if (picked >= 0)
             {
-                SelectTargetIndex(picked);
+                SelectPointerTarget(picked);
                 return;
             }
         }
@@ -1137,6 +1120,19 @@ public class BattleManager : Singleton<BattleManager>
         picked = index;
     }
 
+    private void SelectPointerTarget(int index)
+    {
+        if (!selectingTarget || index < 0 || index >= targets.Count + environmentTargets.Count) return;
+        if (pointerArmedIndex == index && targetIndex == index)
+        {
+            pointerArmedIndex = -1;
+            ConfirmAttack();
+            return;
+        }
+        pointerArmedIndex = index;
+        SelectTargetIndex(index);
+    }
+
     private void SelectTargetIndex(int index)
     {
         if (!selectingTarget || index < 0 || index >= targets.Count + environmentTargets.Count || index == targetIndex) return;
@@ -1155,7 +1151,7 @@ public class BattleManager : Singleton<BattleManager>
     public void CancelAttack() => BackToActions();
     public void ConfirmAttack()
     {
-        if (state != BattleState.PlayerTurn || !selectingTarget || targets.Count == 0) return;
+        if (state != BattleState.PlayerTurn || !selectingTarget || targets.Count + environmentTargets.Count == 0) return;
         if ((selectedItem != null && ItemCount(selectedItem) <= 0) ||
             (selectedAbility != null && (!CanSelectAbility(selectedAbility) || !ContainsAbility(selectedAbility))))
         {
@@ -1188,7 +1184,7 @@ public class BattleManager : Singleton<BattleManager>
             ClearEnvironmentTargets();
             menuPage = WorldBattleHud.Page.Actions;
             state = BattleState.Busy;
-            routine = StartCoroutine(ResolveEnvironment(environment, CommandCharacter, true, ability));
+            routine = StartCoroutine(ResolveEnvironment(environment, CommandCharacter, ability));
             return;
         }
         BattleParticipant target = null;
@@ -1346,6 +1342,7 @@ public class BattleManager : Singleton<BattleManager>
                 float staminaBeforeParry = defender.Stamina;
                 if (parrySucceeded && sequence.ParryCommand())
                 {
+                    motion.ShowParry(target, attacker, parryVisual);
                     int comboGain = comboMeter.Add(parryComboGain);
                     SyncVitals();
                     float restoredMana = defender.CurrentMana - manaBeforeParry;
@@ -1609,7 +1606,6 @@ public class BattleManager : Singleton<BattleManager>
         enemySpeeds.Clear();
         environmentObjects.Clear();
         usedEnvironment.Clear();
-        selectedEnvironment = null;
         entryItems = null;
         timeGauge.Clear();
         player = enemy = null;
@@ -1690,12 +1686,13 @@ public class BattleManager : Singleton<BattleManager>
         if (!selectingTarget)
         {
             HandleCommandActorPointer();
+            if (Input.GetKeyDown(KeyCode.Tab)) CycleCommandActor();
             if (Input.GetButtonDown("Cancel") && menuPage != WorldBattleHud.Page.Actions) BackToActions();
             return;
         }
         if (Time.frameCount == targetOpenedFrame) return;
         HandlePointerTarget();
-        int direction = HorizontalTargetDirection();
+        int direction = TargetDirection();
         if (direction != targetCycleDirection)
         {
             targetCycleDirection = direction;

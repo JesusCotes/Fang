@@ -8,20 +8,41 @@ using UnityEngine.SceneManagement;
 [DefaultExecutionOrder(-100)]
 public class PartyWorld : MonoBehaviour
 {
+    [Header("Formación del grupo")]
+    [SerializeField, Min(.3f), Tooltip("Separación objetivo por aliado, en unidades de Unity.")]
+    private float followSpacing = 1.4f;
+    [SerializeField, Min(0f), Tooltip("Retraso por aliado en segundos de movimiento del líder.")]
+    private float followDelay = 1.5f;
+    [SerializeField, Min(.3f), Tooltip("Espacio mínimo de seguridad al buscar un anclaje.")]
+    private float minimumSeparation = .7f;
+    [SerializeField, Min(2f), Tooltip("Distancia máxima para acercarse mientras Link mueve una caja.")]
+    private float boxWaitDistance = 8f;
+    [SerializeField, Min(.5f), Tooltip("Distancia objetivo al acercarse durante el movimiento de una caja.")]
+    private float boxReturnDistance = 2f;
+
+    public float FollowSpacing => followSpacing;
+    public float FollowDelay => followDelay;
+    public float MinimumSeparation => minimumSeparation;
+    public float BoxWaitDistance => boxWaitDistance;
+    public float BoxReturnDistance => Mathf.Clamp(boxReturnDistance, .5f, Mathf.Max(.5f, boxWaitDistance - .5f));
+
     private static PartyWorld instance;
     private readonly Dictionary<PartyRoster.Member, BaseCharacter> characters =
         new Dictionary<PartyRoster.Member, BaseCharacter>();
-    private struct RoutePoint
+    private struct MovementSample
     {
+        public double Time;
         public Vector2 Position;
-        public double Distance;
     }
-    private const int RouteCapacity = 16384;
-    private readonly RoutePoint[] route = new RoutePoint[RouteCapacity];
-    private int routeHead, routeCount;
-    public int RouteGeneration { get; private set; }
-    public double RouteDistance => routeCount == 0 ? 0 : RouteAt(routeCount - 1).Distance;
-    public double RouteStart => routeCount == 0 ? 0 : RouteAt(0).Distance;
+    private const int HistoryCapacity = 8192;
+    private readonly MovementSample[] history = new MovementSample[HistoryCapacity];
+    private int historyHead, historyCount;
+    private double movementTime;
+    public double MovementTime => movementTime;
+    public int HistoryGeneration { get; private set; }
+    private bool leaderGrabbing;
+    private Vector2 grabStart;
+    public bool LeaderGrabbing => leaderGrabbing;
     private readonly List<PartyRoster.Member> remove = new List<PartyRoster.Member>();
     private int readyFrame;
     private float nextSync;
@@ -32,10 +53,23 @@ public class PartyWorld : MonoBehaviour
     public static PartyWorld Ensure()
     {
         if (instance != null) return instance;
+        var prefab = Resources.Load<GameObject>("Managers/PartyWorld");
+        if (prefab != null && prefab.GetComponent<PartyWorld>() != null)
+            return Instantiate(prefab).GetComponent<PartyWorld>();
         var go = new GameObject("Party World");
         instance = go.AddComponent<PartyWorld>();
-        DontDestroyOnLoad(go);
         return instance;
+    }
+
+    private void Awake()
+    {
+        if (instance != null && instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        instance = this;
+        DontDestroyOnLoad(gameObject);
     }
 
     private void OnEnable()
@@ -84,97 +118,187 @@ public class PartyWorld : MonoBehaviour
     {
         ClearMovementHistory();
         var player = BaseCharacter.PlayerInstance;
-        if (player != null) AppendRoute(player.rb != null ? player.rb.position : (Vector2)player.transform.position);
+        if (player != null) RecordMovement(player.rb != null ? player.rb.position : (Vector2)player.transform.position, 0);
     }
 
     private void ClearMovementHistory()
     {
-        routeHead = 0;
-        routeCount = 0;
-        RouteGeneration++;
+        historyHead = 0;
+        historyCount = 0;
+        movementTime = 0;
+        HistoryGeneration++;
+        leaderGrabbing = false;
     }
 
-    private RoutePoint RouteAt(int index) => route[(routeHead - routeCount + index + RouteCapacity) % RouteCapacity];
-
-    private void AppendRoute(Vector2 position)
+    public void BeginLeaderGrab()
     {
-        double distance = 0;
-        if (routeCount > 0)
+        var player = BaseCharacter.PlayerInstance;
+        if (player == null || leaderGrabbing) return;
+        grabStart = player.rb != null ? player.rb.position : (Vector2)player.transform.position;
+        leaderGrabbing = true;
+    }
+
+    public void EndLeaderGrab()
+    {
+        if (!leaderGrabbing) return;
+        leaderGrabbing = false;
+        HistoryGeneration++;
+        var player = BaseCharacter.PlayerInstance;
+        if (player == null) return;
+        Vector2 end = player.rb != null ? player.rb.position : (Vector2)player.transform.position;
+        double now = movementTime;
+        // Si Link volvió sobre sus pasos, elimina ese tramo de ida y vuelta.
+        float searched = 0f;
+        for (int i = 1; i < historyCount && searched < 8f; i++)
         {
-            var last = RouteAt(routeCount - 1);
-            float length = Vector2.Distance(last.Position, position);
-            if (length < .005f) return;
-            distance = last.Distance + length;
+            var newer = HistoryBack(i - 1);
+            var older = HistoryBack(i);
+            Vector2 segment = newer.Position - older.Position;
+            float length = segment.magnitude;
+            searched += length;
+            float t = length > .0001f ? Mathf.Clamp01(Vector2.Dot(end - older.Position, segment) / segment.sqrMagnitude) : 0f;
+            Vector2 point = older.Position + segment * t;
+            if (Vector2.Distance(end, point) > .12f) continue;
+            historyHead = (historyHead - i + HistoryCapacity) % HistoryCapacity;
+            historyCount -= i;
+            double pointTime = older.Time + (newer.Time - older.Time) * t;
+            if (pointTime > older.Time + .0001) RecordMovement(point, pointTime);
+            movementTime = pointTime;
+            if (Vector2.Distance(HistoryBack(0).Position, end) > .005f)
+            {
+                movementTime += Vector2.Distance(HistoryBack(0).Position, end) / Mathf.Max(.1f, player.characterData.walkSpeed);
+                RecordMovement(end, movementTime);
+            }
+            return;
         }
-        route[routeHead] = new RoutePoint { Position = position, Distance = distance };
-        routeHead = (routeHead + 1) % RouteCapacity;
-        if (routeCount < RouteCapacity) routeCount++;
+        // Un agarre sin retroceso conserva únicamente su desplazamiento neto.
+        if (historyCount == 0) RecordMovement(grabStart, now);
+        else
+        {
+            var last = HistoryBack(0);
+            if (Vector2.Distance(last.Position, grabStart) > .005f)
+                RecordMovement(grabStart, now);
+        }
+        float net = Vector2.Distance(grabStart, end);
+        if (net > .005f)
+        {
+            movementTime += net / Mathf.Max(.1f, player.characterData.walkSpeed);
+            RecordMovement(end, movementTime);
+        }
+    }
+
+    private MovementSample HistoryBack(int offset) =>
+        history[(historyHead - 1 - offset + HistoryCapacity) % HistoryCapacity];
+
+    private void RecordMovement(Vector2 position, double time)
+    {
+        history[historyHead] = new MovementSample { Position = position, Time = time };
+        historyHead = (historyHead + 1) % HistoryCapacity;
+        if (historyCount < HistoryCapacity) historyCount++;
     }
 
     private void FixedUpdate()
     {
         var player = BaseCharacter.PlayerInstance;
         if (SaveService.IsLoading || player == null || player.characterState != CharacterState.Exploration ||
-            Time.frameCount < readyFrame) return;
+            Time.frameCount < readyFrame || leaderGrabbing) return;
         Vector2 position = player.rb != null ? player.rb.position : (Vector2)player.transform.position;
-        if (routeCount > 0)
+        if (historyCount > 0)
         {
-            Vector2 delta = position - RouteAt(routeCount - 1).Position;
+            var last = HistoryBack(0);
+            Vector2 delta = position - last.Position;
             if (delta.magnitude > 4f) { HandleLeaderWarp(); return; }
-            if (delta.sqrMagnitude > .000001f) heading = delta.normalized;
+            if (delta.sqrMagnitude <= .000001f) return;
+            movementTime += Time.fixedDeltaTime;
+            heading = delta.normalized;
         }
-        AppendRoute(position);
+        RecordMovement(position, movementTime);
     }
 
-    // La distancia acumulada permite interpolar la misma curva a velocidad uniforme.
-    public bool TryRoutePosition(double distance, out Vector2 position)
+    public bool TryReplayTime(float delay, float separation, out double time)
+    {
+        time = 0;
+        if (historyCount < 2) return false;
+        var newest = HistoryBack(0);
+        double delayed = movementTime - delay;
+        float length = 0;
+        var newer = newest;
+        for (int i = 1; i < historyCount; i++)
+        {
+            var older = HistoryBack(i);
+            float segment = Vector2.Distance(newer.Position, older.Position);
+            if (segment > .0001f && length + segment >= separation)
+            {
+                float fraction = (separation - length) / segment;
+                double spacingTime = newer.Time + (older.Time - newer.Time) * fraction;
+                time = System.Math.Min(delayed, spacingTime);
+                return time >= HistoryBack(historyCount - 1).Time;
+            }
+            length += segment;
+            newer = older;
+        }
+        return false;
+    }
+
+    public double OldestMovementTime => historyCount > 0 ? HistoryBack(historyCount - 1).Time : 0;
+    public bool HistoryReady(float delay) =>
+        historyCount > 0 && movementTime - OldestMovementTime >= delay;
+
+    public bool TrySampleMovement(double time, out Vector2 position)
     {
         position = default;
-        if (routeCount == 0 || distance < RouteStart || distance > RouteDistance) return false;
-        int lo = 0, hi = routeCount - 1;
-        while (lo < hi)
+        if (historyCount == 0) return false;
+        var newer = HistoryBack(0);
+        if (time >= newer.Time) { position = newer.Position; return true; }
+        for (int i = 1; i < historyCount; i++)
         {
-            int mid = (lo + hi) / 2;
-            if (RouteAt(mid).Distance < distance) lo = mid + 1;
-            else hi = mid;
+            var older = HistoryBack(i);
+            if (time >= older.Time)
+            {
+                float t = (float)((time - older.Time) / (newer.Time - older.Time));
+                position = Vector2.Lerp(older.Position, newer.Position, t);
+                return true;
+            }
+            newer = older;
         }
-        var b = RouteAt(lo);
-        if (lo == 0) { position = b.Position; return true; }
-        var a = RouteAt(lo - 1);
-        float t = (float)((distance - a.Distance) / (b.Distance - a.Distance));
-        position = Vector2.Lerp(a.Position, b.Position, t);
-        return true;
+        return false;
     }
 
-    // Solo se usa al incorporarse o al reconstruir la fila.
-    public bool TryNearestRouteDistance(Vector2 position, double end, out double distance)
+    // Busca una unión accesible con la ruta registrada, solo al recuperar el seguimiento.
+    public bool TryFindJoinTime(Vector2 position, double latest, System.Func<Vector2, bool> reachable, out double time)
     {
-        distance = RouteStart;
-        if (routeCount == 0) return false;
+        time = 0;
         float best = float.PositiveInfinity;
-        var a = RouteAt(0);
-        for (int i = 0; i < routeCount; i++)
+        for (int i = 0; i < historyCount; i++)
         {
-            var b = RouteAt(i);
-            if (b.Distance > end) break;
-            Vector2 segment = b.Position - a.Position;
-            float t = segment.sqrMagnitude > .000001f
-                ? Mathf.Clamp01(Vector2.Dot(position - a.Position, segment) / segment.sqrMagnitude) : 0f;
-            Vector2 point = a.Position + segment * t;
-            float d = (point - position).sqrMagnitude;
-            if (d < best)
-            {
-                best = d;
-                distance = a.Distance + (b.Distance - a.Distance) * t;
-            }
-            a = b;
+            var sample = HistoryBack(i);
+            if (sample.Time > latest) continue;
+            float d = (sample.Position - position).sqrMagnitude;
+            if (d >= best || !reachable(sample.Position)) continue;
+            best = d;
+            time = sample.Time;
         }
         return !float.IsPositiveInfinity(best);
     }
 
+    public void DrawMovementHistory(double playedTime)
+    {
+        int first = Mathf.Max(0, historyCount - 1024);
+        if (historyCount < 2) return;
+        var previous = HistoryBack(historyCount - 1 - first);
+        for (int i = first + 1; i < historyCount; i++)
+        {
+            var sample = HistoryBack(historyCount - 1 - i);
+            Gizmos.color = sample.Time <= playedTime ? Color.green : Color.cyan;
+            Gizmos.DrawLine(previous.Position, sample.Position);
+            Gizmos.DrawSphere(sample.Position, .025f);
+            previous = sample;
+        }
+    }
+
     public void ResumeAfterBattle()
     {
-        SeedPartyRoute();
+        ResetTrail();
         wasInBattle = false;
         nextSync = 0;
         foreach (var character in characters.Values)
@@ -184,16 +308,6 @@ public class PartyWorld : MonoBehaviour
         }
     }
 
-    private void SeedPartyRoute()
-    {
-        ClearMovementHistory();
-        // La formación actual sirve de inicio antes de registrar nuevos pasos.
-        for (int i = PartyRoster.Members.Count - 1; i >= 0; i--)
-            if (characters.TryGetValue(PartyRoster.Members[i], out var member) && member != null)
-                AppendRoute(member.rb != null ? member.rb.position : (Vector2)member.transform.position);
-        var player = BaseCharacter.PlayerInstance;
-        if (player != null) AppendRoute(player.rb != null ? player.rb.position : (Vector2)player.transform.position);
-    }
     // Los teletransportes del líder requieren reconstruir la formación en el destino.
     public void HandleLeaderWarp()
     {
@@ -229,25 +343,25 @@ public class PartyWorld : MonoBehaviour
         if (extraOccupied != null) foreach (var other in extraOccupied) if (other != null) occupied.Add(other);
         foreach (var pair in characters) if (pair.Value != null) occupied.Add(pair.Value);
         int index = 0;
-        bool added = false;
+
         foreach (var member in PartyRoster.Members)
         {
             index++;
             if (member.Prefab == null || TryGetCharacter(member, out _)) continue;
             if (!WorldBattlePositioning.TryCompanionSpawn(player, member.Prefab, occupied,
-                1.4f, obstacles | player.characterData.obstacleLayer, out var position)) continue;
+                FollowSpacing, obstacles | player.characterData.obstacleLayer, out var position)) continue;
             var character = Instantiate(member.Prefab, position, Quaternion.identity);
             character.gameObject.SetActive(true);
             character.InitializePartyCompanion(member.Health, member.Mana);
             member.RestoreResources(character);
             var follower = character.GetComponent<PartyFollower>();
             if (follower == null) follower = character.gameObject.AddComponent<PartyFollower>();
-            follower.Configure(this, index * 1.4f);
+            follower.Configure(this, index);
             characters.Add(member, character);
             occupied.Add(character);
-            added = true;
+
         }
-        if (added && RouteDistance < .1) SeedPartyRoute();
+
     }
 
     private void Update()

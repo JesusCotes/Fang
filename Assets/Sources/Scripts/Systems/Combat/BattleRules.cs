@@ -11,6 +11,8 @@ public sealed class BattleRules : ScriptableObject
     [Min(0)] public float battleSpacing = 3;
     public bool enablePartyStamina;
     public bool showEnemyCombatantUI;
+    [Tooltip("Muestra la ficha compacta de inspección en la esquina superior derecha.")]
+    public bool showEnemyInspection = true;
     public bool showEnemyStamina = true;
     public BattleImpactSettings impactSettings = new BattleImpactSettings();
     [Header("Active Time Battle")]
@@ -21,6 +23,7 @@ public sealed class BattleRules : ScriptableObject
     public bool enableParry = true;
     [Min(.25f)] public float parryWindupSeconds = .65f;
     [Min(.05f)] public float parryWindowSeconds = .2f;
+    public BattleParryVisualSettings parryVisual = new BattleParryVisualSettings();
     public bool enableTimedBasicHits = true;
     [Min(.05f)] public float timedHitWindowSeconds = .18f;
     [Header("Combo compartido")]

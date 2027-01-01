@@ -3541,6 +3541,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueInteractable
   speakerName: Exploradora
   story: {fileID: 6231892579173505729, guid: ec8c7d372b326ea4eb6c666016e70c4a, type: 3}
+  portrait: {fileID: 0}
 --- !u!61 &628824494
 BoxCollider2D:
   m_ObjectHideFlags: 0

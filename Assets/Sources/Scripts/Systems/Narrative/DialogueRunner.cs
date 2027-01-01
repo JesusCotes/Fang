@@ -12,18 +12,20 @@ public class DialogueRunner : MonoBehaviour
     private RecruitableCharacter recruitment;
     private bool recruitmentPrompt;
     private string speaker;
+    private Sprite portrait;
     private string line;
     private int openedFrame;
     private bool active;
-    private Vector2 lineScroll, choiceScroll;
+    private FangDialogueView view;
+    private int choiceDirection;
 
-    public static void Open(InkFile file, string speakerName, RecruitableCharacter recruitable = null)
+    public static void Open(InkFile file, string speakerName, RecruitableCharacter recruitable = null, Sprite portrait = null)
     {
         if (file == null || !file.isCompiled || GameManager.Instance == null || SaveService.IsLoading ||
             GameManager.Instance.currentState != GameState.Exploration ||
             (SceneManagement.Instance != null && SceneManagement.Instance.IsTransitioning)) return;
         if (instance == null) instance = new GameObject("DialogueRunner").AddComponent<DialogueRunner>();
-        instance.Begin(file, speakerName, recruitable);
+        instance.Begin(file, speakerName, recruitable, portrait);
     }
 
     public static void OpenRecruitment(RecruitableCharacter recruitable)
@@ -36,12 +38,14 @@ public class DialogueRunner : MonoBehaviour
         instance.recruitment = recruitable;
         instance.recruitmentPrompt = true;
         instance.speaker = recruitable.DisplayName;
+        instance.portrait = recruitable.Portrait;
         instance.active = true;
         instance.openedFrame = Time.frameCount;
         GameManager.Instance.ChangeState(GameState.Dialogue);
+        instance.RefreshView();
     }
 
-    private void Begin(InkFile file, string speakerName, RecruitableCharacter recruitable)
+    private void Begin(InkFile file, string speakerName, RecruitableCharacter recruitable, Sprite suppliedPortrait)
     {
         if (active) return;
         try
@@ -51,6 +55,7 @@ public class DialogueRunner : MonoBehaviour
             story.BindExternalFunction<string>("quest_state", id => (int)NarrativeProgress.GetQuest(id), true);
             story.BindExternalFunction("can_recruit", () => recruitment != null && recruitment.RecruitmentIssue() == null, true);
             speaker = speakerName;
+            portrait = suppliedPortrait != null ? suppliedPortrait : recruitable != null ? recruitable.Portrait : null;
             recruitment = recruitable;
             recruitmentPrompt = false;
             active = true;
@@ -63,16 +68,21 @@ public class DialogueRunner : MonoBehaviour
 
     private void Advance()
     {
-        lineScroll = choiceScroll = Vector2.zero;
+        if (view != null && view.CompleteLine())
+        {
+            openedFrame = Time.frameCount;
+            return;
+        }
         try
         {
             while (story.canContinue)
             {
                 string next = story.Continue().Trim();
                 foreach (string tag in story.currentTags) ApplyTag(tag.Trim());
-                if (!string.IsNullOrEmpty(next)) { line = next; return; }
+                if (!string.IsNullOrEmpty(next)) { line = next; RefreshView(); return; }
             }
             if (story.currentChoices.Count == 0) Close();
+            else RefreshView();
         }
         catch (Exception e) { Debug.LogException(e); Close(); }
     }
@@ -102,26 +112,61 @@ public class DialogueRunner : MonoBehaviour
     {
         if (!active || Time.frameCount == openedFrame) return;
         if (Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }
-        if (recruitmentPrompt)
-        {
-            if (recruitment == null) { Close(); return; }
-            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.E)) ConfirmRecruitment();
-            return;
-        }
-        int count = story.currentChoices.Count;
+        if (recruitmentPrompt && recruitment == null) { Close(); return; }
+        int count = recruitmentPrompt ? (recruitment.RecruitmentIssue() == null ? 2 : 1) : story.currentChoices.Count;
         if (count > 0)
         {
+            float axis = Input.GetAxisRaw("Vertical");
+            int direction = axis > .6f ? -1 : axis < -.6f ? 1 : 0;
+            if (direction != choiceDirection)
+            {
+                choiceDirection = direction;
+                if (direction != 0) view?.Move(direction);
+            }
             for (int i = 0; i < Mathf.Min(count, 9); i++)
-                if (Input.GetKeyDown(KeyCode.Alpha1 + i)) { Choose(i); return; }
+                if (Input.GetKeyDown(KeyCode.Alpha1 + i)) { ChooseViewOption(i); return; }
+            if (Input.GetButtonDown("Submit") || Input.GetKeyDown(KeyCode.E)) ChooseViewOption(view?.Focused ?? 0);
         }
-        else if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))
+        else if (Input.GetKeyDown(KeyCode.E) || Input.GetButtonDown("Submit"))
             Advance();
+    }
+
+    private void RefreshView()
+    {
+        if (view == null) view = new FangDialogueView(transform);
+        openedFrame = Time.frameCount;
+        choiceDirection = 0;
+        if (recruitmentPrompt)
+        {
+            string issue = recruitment != null ? recruitment.RecruitmentIssue() : "Aliado no disponible.";
+            var choices = issue == null ? new[] { "Unir al grupo", "Cancelar" } : new[] { "Cerrar" };
+            view.Show(speaker, issue ?? "¿Quieres incorporar a este personaje al grupo?", choices, ChooseViewOption, Close, portrait);
+        }
+        else if (story != null)
+        {
+            var choices = new System.Collections.Generic.List<string>();
+            foreach (var choice in story.currentChoices) choices.Add(choice.text);
+            view.Show(speaker, line, choices, ChooseViewOption, () => { if (Time.frameCount != openedFrame) Advance(); }, portrait);
+        }
+    }
+
+    private void ChooseViewOption(int index)
+    {
+        if (!active || Time.frameCount == openedFrame) return;
+        if (recruitmentPrompt)
+        {
+            if (recruitment != null && recruitment.RecruitmentIssue() == null && index == 0) ConfirmRecruitment();
+            else Close();
+        }
+        else Choose(index);
     }
 
     private void Close()
     {
         active = false;
+        view?.Hide();
         story = null;
+        portrait = null;
         recruitment = null;
         recruitmentPrompt = false;
         ClosedFrame = Time.frameCount;
@@ -142,70 +187,4 @@ public class DialogueRunner : MonoBehaviour
         instance = null;
     }
 
-    private void OnGUI()
-    {
-        if (!active || (!recruitmentPrompt && story == null)) return;
-        float scale = Mathf.Min(Screen.width / 960f, Screen.height / 540f);
-        if (scale <= 0) return;
-        Matrix4x4 previous = GUI.matrix;
-        GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
-        float w = Screen.width / scale, h = Screen.height / scale;
-        if (recruitmentPrompt)
-        {
-            float promptWidth = Mathf.Min(640, w - 48), promptX = (w - promptWidth) * .5f, promptY = (h - 180) * .5f;
-            RpgGuiTheme.Panel(new Rect(promptX, promptY, promptWidth, 180));
-            GUI.Label(new Rect(promptX + 20, promptY + 12, promptWidth - 40, 38), speaker, RpgGuiTheme.Title);
-            string issue = recruitment != null ? recruitment.RecruitmentIssue() : "Aliado no disponible.";
-            GUI.Label(new Rect(promptX + 20, promptY + 55, promptWidth - 40, 48),
-                issue ?? "¿Quieres incorporar a este personaje al grupo?", RpgGuiTheme.Body);
-            if (issue == null && GUI.Button(new Rect(promptX + 20, promptY + 120, 180, 38), "Unir al grupo", RpgGuiTheme.Selected))
-                ConfirmRecruitment();
-            if (GUI.Button(new Rect(promptX + promptWidth - 200, promptY + 120, 180, 38), "Cancelar", RpgGuiTheme.Button)) Close();
-            GUI.matrix = previous;
-            return;
-        }
-        int choices = story.currentChoices.Count;
-        float width = Mathf.Min(860, w - 48);
-        float x = (w - width) * .5f;
-        float contentWidth = width - 40;
-        float textHeight = Mathf.Max(42, RpgGuiTheme.Body.CalcHeight(new GUIContent(line ?? ""), contentWidth - 16) + 6);
-        float visibleText = Mathf.Min(textHeight, 110);
-        float choiceHeight = Mathf.Min(choices, 4) * 36;
-        float height = 92 + visibleText + (choices > 0 ? choiceHeight + 12 : 34);
-        float y = h - height - 20;
-        RpgGuiTheme.Panel(new Rect(x, y, width, height));
-        GUI.Label(new Rect(x + 20, y + 8, 150, 18), "DIÁLOGO", RpgGuiTheme.Small);
-        GUI.Label(new Rect(x + 20, y + 24, contentWidth, 38), speaker, RpgGuiTheme.Title);
-        RpgGuiTheme.Fill(new Rect(x + 20, y + 64, contentWidth, 1), RpgGuiTheme.Edge);
-        Rect textRect = new Rect(x + 20, y + 70, contentWidth, visibleText);
-        if (textHeight > visibleText)
-        {
-            lineScroll = RpgGuiTheme.BeginScroll(textRect, lineScroll, new Rect(0, 0, contentWidth - 18, textHeight + 20));
-            GUI.Label(new Rect(0, 0, contentWidth - 20, textHeight + 20), line ?? "", RpgGuiTheme.Body);
-            GUI.EndScrollView();
-        }
-        else GUI.Label(textRect, line ?? "", RpgGuiTheme.Body);
-        float bottom = y + 72 + visibleText;
-        if (choices == 0)
-        {
-            GUI.Label(new Rect(x + 20, bottom, contentWidth - 180, 26), "Esc · Cerrar", RpgGuiTheme.Small);
-            if (GUI.Button(new Rect(x + width - 174, bottom, 154, 27), "E · Continuar", RpgGuiTheme.Button)) Advance();
-        }
-        else
-        {
-            Rect choicesRect = new Rect(x + 20, bottom, contentWidth, choiceHeight);
-            if (choices > 4)
-                choiceScroll = RpgGuiTheme.BeginScroll(choicesRect, choiceScroll, new Rect(0, 0, contentWidth - 18, choices * 36));
-            for (int i = 0; i < choices; i++)
-            {
-                string label = (i + 1) + ". " + story.currentChoices[i].text;
-                Rect row = choices > 4 ? new Rect(0, i * 36, contentWidth - 18, 32) :
-                    new Rect(choicesRect.x, choicesRect.y + i * 36, contentWidth, 32);
-                if (GUI.Button(row, label, RpgGuiTheme.Button))
-                { Choose(i); break; }
-            }
-            if (choices > 4) GUI.EndScrollView();
-        }
-        GUI.matrix = previous;
-    }
 }

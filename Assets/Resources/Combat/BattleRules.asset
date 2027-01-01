@@ -19,7 +19,8 @@ MonoBehaviour:
   battleSpacing: 5
   enablePartyStamina: 0
   showEnemyCombatantUI: 0
-  showEnemyStamina: 1
+  showEnemyInspection: 1
+  showEnemyStamina: 0
   impactSettings:
     flashMaterial: {fileID: 2100000, guid: 62cfd85745f780c42ab5b552f583d1bf, type: 2}
     damageTint: {r: 1, g: 0.13, b: 0.08, a: 1}

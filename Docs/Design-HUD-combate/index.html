@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fang · Diseño del HUD de combate</title>
+<style>
+@font-face{font-family:FangSerif;src:url("../../Assets/Resources/UI/FangTheme/Fonts/LibreBaskerville.ttf") format("truetype");font-weight:400 700;font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#101b25;--panel:#14212b;--gold:#d9b878;--line:#806b4c;--cream:#f3e5c7;--muted:#aab7ba;--hp:#71c99a;--mp:#65b9e8;--atb:#edbf63;--focus:#8ee4ee;--shade:.68;--backdrop-blur:8px}
+body{margin:0;background:#0c141d;color:var(--cream);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1320px;margin:auto;padding:24px}
+h1,h2,p{margin:0}h1,h2,.serif{font-family:FangSerif,Georgia,serif;font-weight:normal}
+h1{font-size:clamp(25px,3.4vw,43px);letter-spacing:.025em}
+.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:700}
+.intro{color:var(--muted);margin:5px 0 18px}
+.stage{position:relative;aspect-ratio:16/9;overflow:hidden;container-type:inline-size;background:#18232c url("battle-background.png") center/100% 100% no-repeat;border:1px solid #665c4a;border-radius:5px;isolation:isolate}
+.stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(8,15,22,.38),transparent 29%,transparent 76%,rgba(8,15,22,.2));z-index:-1}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.panel{position:absolute;background:linear-gradient(150deg,rgba(26,42,53,.98),rgba(14,25,34,.97));border:1px solid var(--line);border-radius:.45cqw;box-shadow:0 .35cqw 1.2cqw #080d15a0,inset 0 0 0 1px #ffffff0d}
+.panel:before,.panel:after{content:"";position:absolute;width:.55cqw;height:.55cqw;border:1px solid var(--gold);pointer-events:none}
+.panel:before{top:.22cqw;left:.22cqw;border-right:0;border-bottom:0}.panel:after{bottom:.22cqw;right:.22cqw;border-left:0;border-top:0}
+.party{left:2%;bottom:3%;width:31%;padding:.85cqw}
+.section-head{display:flex;align-items:center;justify-content:space-between;color:var(--gold);font-size:1cqw;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin:0 0 .55cqw}
+.section-head .rule{height:1px;flex:1;margin-left:.7cqw;background:linear-gradient(90deg,var(--line),transparent)}
+.member{display:flex;align-items:center;text-align:left;gap:.65cqw;width:100%;padding:.55cqw;border:1px solid #344650;border-radius:.3cqw;background:#101d26;margin-top:.35cqw}
+.member.active{border-color:var(--gold);background:linear-gradient(100deg,#3b3528,#17242b 48%);box-shadow:inset .18cqw 0 var(--gold)}
+.sigil{width:3.5cqw;height:3.5cqw;flex:none;display:grid;place-items:center;border:1px solid #68715e;background:#24372d;color:#a6dfae;clip-path:polygon(12% 0,88% 0,100% 12%,100% 88%,88% 100%,12% 100%,0 88%,0 12%)}
+.sigil.magus{background:#27273e;color:#b4b5ed;border-color:#575979}
+.icon{width:1.5cqw;height:1.5cqw;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sigil .icon{width:2.5cqw;height:2.5cqw}
+.member-info{flex:1;min-width:0}.name-line,.vitals,.atb-line{display:flex;align-items:center;justify-content:space-between;gap:.4cqw}
+.name{font:700 1.36cqw FangSerif,Georgia,serif;letter-spacing:.035em}.tag{font-size:.76cqw;letter-spacing:.08em;color:var(--gold);font-weight:700}
+.vitals{font-size:1cqw;color:var(--muted);margin:.16cqw 0}.vital{flex:1;display:flex;align-items:center;gap:.28cqw}.vital+ .vital{margin-left:.35cqw}
+.track{height:.38cqw;background:#080f17;border-radius:1px;overflow:hidden;box-shadow:inset 0 1px 2px #0009;flex:1;min-width:1cqw}
+.fill{height:100%;background:var(--hp)}.mp .fill{background:var(--mp)}.atb .fill{background:var(--atb)}
+.atb-line{font-size:.9cqw;color:var(--atb);letter-spacing:.04em}.atb-line .track{height:.48cqw}
+.actions{right:2%;bottom:3%;width:29.5%;padding:.9cqw}
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:.48cqw}
+.action{display:flex;align-items:center;gap:.45cqw;justify-content:flex-start;min-height:2.7cqw;padding:.45cqw .65cqw;border:1px solid #465762;border-radius:.25cqw;background:linear-gradient(#263a46,#1b2b35);font-size:1.17cqw;font-weight:600}
+.action:hover,.action.focus{border-color:var(--gold);background:linear-gradient(#423e31,#2a302d);color:#ffe5ac}
+.action .icon{color:var(--gold);flex:none}.action.primary{border-color:#ad915d}
+.menu-title{font:700 1.35cqw FangSerif,Georgia,serif;color:var(--cream);letter-spacing:.02em}
+.action-note{font-size:.9cqw;color:var(--muted);margin-top:.55cqw}
+.enemy{right:2%;top:3%;width:25%;padding:1cqw}
+.enemy .section-head{font-size:.95cqw}.enemy-name{font:700 1.55cqw FangSerif,Georgia,serif;color:var(--cream)}
+.enemy .track{height:.55cqw;margin:.45cqw 0}.enemy .fill{background:#d58a75}
+.enemy-detail{font-size:1cqw;color:var(--muted)}
+.status-dot{display:inline-block;width:.65cqw;height:.65cqw;transform:rotate(45deg);background:#bb8ce4;border:1px solid #e2baff;margin-left:.35cqw}
+.combo{left:2%;top:3%;padding:.5cqw .8cqw;display:flex;gap:.6cqw;align-items:center;font-size:.95cqw;color:var(--gold)}
+.pips{display:flex;gap:.23cqw}.pip{width:.53cqw;height:.53cqw;transform:rotate(45deg);border:1px solid var(--gold)}.pip.on{background:var(--gold)}
+.world-hit{position:absolute;border:0;background:transparent;padding:0;width:5%;height:13%;transform:translate(-50%,-50%);border-radius:50%;z-index:1}
+.world-hit .ring{position:absolute;width:95%;height:22%;left:2.5%;bottom:-1%;border:2px solid var(--focus);border-radius:50%;opacity:0;box-shadow:0 0 7px #8ee4ee80}
+.world-hit.marked .ring,.world-hit:hover .ring{opacity:1}
+.world-hit.enemy-hit .ring{border-color:var(--gold);box-shadow:0 0 7px #d9b87880}
+.world-hit:focus-visible{outline-offset:0}
+.stage.targeting .party,.stage.targeting .combo{display:none}
+.stage.targeting .world-hit:not(.valid){pointer-events:none}
+.stage.targeting .world-hit:not(.marked):hover .ring{opacity:0}
+.stage.targeting .world-hit.marked .ring{border-width:3px;box-shadow:0 0 10px #ffd58e}
+.stage.targeting .world-hit.marked:before{
+  content:"";position:absolute;left:50%;top:-19%;transform:translateX(-50%);
+  width:0;height:0;border-left:.55cqw solid transparent;border-right:.55cqw solid transparent;
+  border-top:.8cqw solid var(--gold);filter:drop-shadow(0 1px 2px #07111b)
+}
+.stage.targeting .hint{left:2%;width:39%;bottom:3.5%;text-align:left;font-size:1.05cqw}
+.stage.targeting .action-grid{grid-template-columns:1fr 1fr}
+body.compact .stage.targeting .action-grid{grid-template-columns:1fr}
+.hint{position:absolute;bottom:3.5%;left:36%;width:30%;text-align:center;font-size:.86cqw;color:#f2dfb7;text-shadow:0 1px 4px #000}
+.stage.acting .party,.stage.acting .actions,.stage.acting .enemy,.stage.acting .combo,.stage.acting .hint,.stage.acting .world-hit{opacity:0;pointer-events:none}
+.party,.actions,.enemy,.combo,.hint{transition:opacity .16s ease}
+.impact{position:absolute;left:77.5%;top:49%;transform:translate(-50%,-50%);font:700 3cqw FangSerif,Georgia,serif;color:#e3f8ff;text-shadow:0 2px 2px #122433,2px 2px #122433;display:none;pointer-events:none;z-index:4}
+.stage.acting .impact{display:block;animation:impact .75s ease-out both}
+@keyframes impact{0%{opacity:0;transform:translate(-50%,0) scale(.7)}20%{opacity:1;transform:translate(-50%,-30%) scale(1.08)}100%{opacity:0;transform:translate(-50%,-100%) scale(1)}}
+.shield-fx{display:none;position:absolute;left:76%;top:54%;width:4cqw;height:5cqw;border:.25cqw solid #8ee4ee;border-radius:45% 45% 55% 55%;box-shadow:0 0 1cqw #8ee4ee;background:#55ccff44;transform:rotate(-10deg);pointer-events:none;z-index:3}
+.stage.acting.parry .shield-fx{display:block;animation:shield .75s ease-out both}
+@keyframes shield{0%{opacity:0;scale:.55}20%{opacity:1;scale:1.1}100%{opacity:0;scale:1.3}}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 22px}
+.tools button{padding:7px 12px;background:#1b2a35;border:1px solid #42535e;border-radius:5px;font-size:13px}
+.tools button:hover{border-color:var(--gold)}.tools span{color:var(--muted);font-size:13px;margin-right:4px}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.note{border-top:1px solid var(--line);padding-top:10px}.note h2{font-size:20px;color:var(--gold);margin-bottom:4px}.note p{font-size:14px;color:var(--muted)}
+.variants{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+.variants span{color:var(--muted);font-size:13px;margin-right:4px}
+.variants button{background:#182630;border:1px solid #43535b;border-radius:4px;padding:6px 12px;font-size:13px}
+.variants button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.contrast-control{display:flex;align-items:center;gap:6px;margin-left:8px;color:var(--muted);font-size:13px}
+.contrast-control input{width:100px;accent-color:var(--gold)}
+body:not(.compact) .contrast-control{display:none}
+/* Variante ligera, anclada a los bordes de la escena. */
+body.compact .panel{background:none;border:0;border-radius:0;box-shadow:none;text-shadow:0 1px 2px #050a10,0 0 5px #080d15}
+body.compact .panel:before,body.compact .panel:after{display:none}
+body.compact .party{left:2%;bottom:3%;width:25%;padding:.55cqw .65cqw}
+body.compact :is(.party,.actions,.enemy,.combo){isolation:isolate}
+body.compact :is(.party,.actions,.enemy,.combo):before{
+  content:"";display:block;position:absolute;inset:-.35cqw -.9cqw;width:auto;height:auto;
+  border:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgb(7 15 23 / var(--shade)) 9%,rgb(7 15 23 / var(--shade)) 88%,transparent);
+  -webkit-backdrop-filter:blur(var(--backdrop-blur));
+  backdrop-filter:blur(var(--backdrop-blur));
+  mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)
+}
+body.compact .section-head{margin:0 0 .35cqw;font-size:.92cqw;letter-spacing:.14em}
+body.compact .section-head .rule{background:linear-gradient(90deg,#d9b87880,transparent)}
+body.compact .member{position:relative;background:none;border:0;border-radius:0;box-shadow:none;padding:.3cqw .15cqw;gap:.5cqw;margin:.2cqw 0 0}
+body.compact .member.active{box-shadow:none}
+body.compact .member.active .name{color:#ffe1a1}
+body.compact .member.active .name:before{content:"◆";font:.7cqw system-ui;margin-right:.35cqw;color:var(--gold)}
+body.compact .member:hover .name{color:var(--focus)}
+body.compact .sigil{width:2.1cqw;height:2.1cqw;background:none;border:0;clip-path:none}
+body.compact .sigil .icon{width:1.8cqw;height:1.8cqw}
+body.compact .name{font-size:1.35cqw}
+body.compact .tag{font-size:.72cqw}
+body.compact .vitals{font-size:.93cqw;margin:.08cqw 0}
+body.compact .track{height:.32cqw;background:#0b141dcf;box-shadow:0 1px 2px #0008}
+body.compact .atb-line{font-size:.8cqw}
+body.compact .atb-line .track{height:.38cqw}
+body.compact .actions{right:2%;bottom:3%;width:18%;padding:.55cqw .65cqw}
+body.compact .action-grid{grid-template-columns:1fr;gap:.08cqw;margin-top:.3cqw!important}
+body.compact .action{background:none;border:0;border-bottom:1px solid transparent;border-radius:0;padding:.25cqw .2cqw;min-height:1.8cqw;font-size:1.12cqw;text-shadow:0 1px 3px #000}
+body.compact .action:hover,body.compact .action:focus-visible{background:none;color:#ffe1a1;border-bottom-color:var(--gold)}
+body.compact .action.primary{border-bottom-color:#d9b87880}
+body.compact .action .icon{width:1.25cqw;height:1.25cqw}
+body.compact .menu-title{font-size:1.25cqw}
+body.compact .action-note{display:none}
+body.compact .enemy{right:2%;top:3%;width:19%;padding:.55cqw .65cqw}
+body.compact .enemy-name{font-size:1.35cqw}
+body.compact .enemy-detail{font-size:.85cqw}
+body.compact .enemy .track{height:.4cqw;margin:.3cqw 0}
+body.compact .combo{padding:0;font-size:.85cqw}
+body.compact .stage:before{background:linear-gradient(0deg,#08101c55,transparent 24%,transparent 83%,#08101c38)}
+@media(max-width:700px){main{padding:12px}.notes{grid-template-columns:1fr}.tools{gap:5px}.tools button{padding:5px 8px}.party,.actions,.enemy{border-radius:3px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body class="compact">
+<main>
+<div class="eyebrow">Fang · Propuesta de interfaz</div>
+<h1>HUD de combate</h1>
+<p class="intro">Maqueta interactiva sobre una captura del proyecto. Los datos y las zonas de clic son ilustrativos.</p>
+<div class="variants" aria-label="Diseño del HUD">
+<span>Diseño</span>
+<button id="variantPanels" aria-pressed="false">Con paneles</button>
+<button id="variantCompact" aria-pressed="true">Compacto translúcido</button>
+<label class="contrast-control">Opacidad <input id="shade" type="range" min="0" max="90" value="68"><output id="shadeValue" for="shade">68%</output></label>
+<label class="contrast-control">Desenfoque <input id="blur" type="range" min="0" max="20" value="8"><output id="blurValue" for="blur">8 px</output></label>
+</div>
+<div class="stage" id="stage" aria-label="Vista previa del combate">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="sword" viewBox="0 0 24 24"><path d="M4 20l4-4m-3-4 7 7m-4-6L18 3l3 0 0 3-10 10"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M17 3a9 9 0 1 0 4 14A9 9 0 0 1 17 3zM19 3v6m-3-3h6"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6zM12 5v14m-6-8 6 3 6-3"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M8 3h8l-2 5 6 8v4H4v-4l6-8zM9 8h6"/></symbol>
+</defs></svg>
+<div class="panel combo"><span>COMBO</span><span class="pips" aria-label="Combo 1 de 5"><i class="pip on"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></span></div>
+<div id="world"></div>
+<section class="panel party" aria-label="Grupo aliado">
+<div class="section-head">Grupo <i class="rule"></i></div>
+<div id="members"></div>
+</section>
+<section class="panel enemy" id="enemy" aria-label="Información del objetivo"></section>
+<section class="panel actions" id="actions" aria-label="Acciones de combate"></section>
+<div class="hint" id="hint"></div>
+<div class="shield-fx"></div><div class="impact" id="impact">−24</div>
+</div>
+<div class="tools" aria-label="Controles de la maqueta">
+<span>Probar la maqueta</span>
+<button id="reset">Vista inicial</button><button id="ready">Completar ATB de Magus</button>
+<button id="anim">Ver ataque</button><button id="parry">Ver parry</button>
+<button id="inspect">Mostrar / ocultar objetivo</button>
+</div>
+<div class="notes">
+<section class="note"><h2>01 · Grupo fijo</h2><p>Vida, maná y ATB permanecen en el borde inferior izquierdo. Pulsa un aliado con ATB listo para cambiar de actor.</p></section>
+<section class="note"><h2>02 · Objetivo contextual</h2><p>La ficha del enemigo aparece al inspeccionarlo o elegirlo. El anillo bajo sus pies identifica el objetivo.</p></section>
+<section class="note"><h2>03 · Acciones estables</h2><p>El menú conserva su lugar. Durante los efectos se despeja la escena y vuelve la interfaz al terminar.</p></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function setVariant(compact,updateUrl=true){
+ document.body.classList.toggle('compact',compact);
+ $('variantPanels').setAttribute('aria-pressed',String(!compact));
+ $('variantCompact').setAttribute('aria-pressed',String(compact));
+ if(updateUrl){
+  try{
+   const url=new URL(location.href);
+   url.searchParams.set('vista',compact?'compacta':'paneles');
+   history.replaceState(null,'',url.href);
+  }catch(e){}
+ }
+}
+$('variantPanels').onclick=()=>setVariant(false);
+$('variantCompact').onclick=()=>setVariant(true);
+setVariant(new URLSearchParams(location.search).get('vista')!=='paneles',false);
+$('shade').oninput=()=>{
+ const value=Number($('shade').value);
+ document.documentElement.style.setProperty('--shade',String(value/100));
+ $('shadeValue').textContent=value+'%';
+};
+$('blur').oninput=()=>{
+ const value=Number($('blur').value);
+ document.documentElement.style.setProperty('--backdrop-blur',value+'px');
+ $('blurValue').textContent=value+' px';
+};
+const icon=id=>'<svg class="icon" aria-hidden="true"><use href="#'+id+'"></use></svg>';
+const allies=[
+ {name:'Link',hp:10,maxHp:10,mp:8,maxMp:12,atb:100,icon:'sword',x:32.5,y:32},
+ {name:'Magus',hp:8,maxHp:12,mp:8,maxMp:10,atb:68,icon:'moon',status:'Veneno',x:35,y:50}
+];
+const foes=[{name:'Magus enemigo',hp:78,status:'Veneno',x:78,y:48},{name:'Guardia',hp:62,x:50,y:52}];
+let actor=0, target=0, allyTarget=0, targetKind='foe', phase='actions', command='', inspect=true, pointerArmed=null, timer;
+const bar=(v,cls)=>'<div class="track '+cls+'"><div class="fill" style="width:'+v+'%"></div></div>';
+function render(){
+ const a=allies[actor], foe=foes[target];
+ $('members').innerHTML=allies.map((m,i)=>'<button class="member '+(i===actor?'active':'')+'" data-ally="'+i+'" aria-label="'+m.name+', ATB '+m.atb+' por ciento">'+
+ '<span class="sigil '+(i?'magus':'')+'">'+icon(m.icon)+'</span><span class="member-info">'+
+ '<span class="name-line"><span class="name">'+m.name+(m.status?'<i class="status-dot" title="'+m.status+'" aria-label="'+m.status+'"></i>':'')+'</span><span class="tag">'+(i===actor?'ACTIVO':m.atb===100?'LISTO':'CARGANDO')+'</span></span>'+
+ '<span class="vitals"><span class="vital">HP '+m.hp+'/'+m.maxHp+bar(m.hp/m.maxHp*100,'hp')+'</span><span class="vital mp">MP '+m.mp+'/'+m.maxMp+bar(m.mp/m.maxMp*100,'mp')+'</span></span>'+
+ '<span class="atb-line">ATB '+bar(m.atb,'atb')+'<span>'+(m.atb===100?'LISTO':m.atb+'%')+'</span></span></span></button>').join('');
+ const friendlyTarget=phase==='target'&&targetKind==='ally';
+ const shown=friendlyTarget?allies[allyTarget]:foe;
+ $('enemy').style.display=(inspect||phase==='target')?'block':'none';
+ $('enemy').innerHTML='<div class="section-head">'+(phase==='target'?'Objetivo':'Inspección')+' <i class="rule"></i></div><div class="enemy-name">'+shown.name+'</div>'+
+ (friendlyTarget?bar(shown.hp/shown.maxHp*100,'hp')+'<div class="enemy-detail">HP '+shown.hp+'/'+shown.maxHp+' · MP '+shown.mp+'/'+shown.maxMp+' · '+(shown.status||'Sin estados')+'</div>':
+ bar(foe.hp,'hp')+'<div class="enemy-detail">Salud estimada · '+foe.hp+'% · '+(foe.status||'Sin estados')+'</div>');
+ const btn=(label,ico,act,primary=false)=>'<button class="action '+(primary?'primary':'')+'" data-action="'+act+'">'+icon(ico)+label+'</button>';
+ let title=a.name+' · Elige acción', content='', note='';
+ if(phase==='actions'){
+   content=btn('Atacar','sword','attack',true)+btn('Habilidades','spark','skills')+btn('Objetos','bag','items')+btn('Defender','shield','defend');
+   note='Selecciona un aliado listo para cambiar de turno.';
+ }else if(phase==='skills'){
+   title=a.name+' · Habilidades';content=btn('Rayo','spark','skill',true)+btn('Volver','shield','back');note='Coste de ejemplo · 2 MP';
+ }else if(phase==='items'){
+   title='Objetos';content=btn('Poción','bag','item',true)+btn('Volver','shield','back');note='Selección de objeto de ejemplo.';
+ }else if(phase==='target'){
+   title=command+' · '+(targetKind==='ally'?allies[allyTarget].name:foe.name);content=btn('Confirmar','spark','confirm',true)+btn('Volver','shield','back');note=pointerArmed?'Pulsa otra vez el objetivo para ejecutar.':'Selecciona un objetivo.';
+ }else{title='Acción en curso';note='';}
+ $('actions').innerHTML='<div class="section-head">'+(phase==='target'?'Objetivo':'Acciones')+' <i class="rule"></i></div><div class="menu-title">'+title+'</div><div class="action-grid" style="margin-top:.6cqw">'+content+'</div><div class="action-note">'+note+'</div>';
+ $('world').innerHTML=[...allies.map((m,i)=>({ ...m,type:'ally',i})),...foes.map((m,i)=>({...m,type:'foe',i}))].map(m=>
+ '<button class="world-hit '+(m.type==='foe'||phase==='target'?'enemy-hit ':'')+(phase==='target'&&m.type===targetKind?'valid ':'')+
+ ((phase==='target'?(m.type===targetKind&&m.i===(targetKind==='ally'?allyTarget:target)):
+ ((m.type==='foe'&&targetKind==='foe'&&m.i===target&&inspect)||(m.type==='ally'&&m.i===actor)))?'marked':'')+
+ '" style="left:'+m.x+'%;top:'+m.y+'%" data-world="'+m.type+':'+m.i+'" aria-label="'+m.name+'"'+
+ (phase==='target'&&m.type!==targetKind?' disabled tabindex="-1"':'')+'><span class="ring"></span></button>').join('');
+ $('hint').textContent=phase==='target'?'Clic o toque para elegir · Repetir para confirmar · Flechas o control para elegir · Espacio para confirmar · Esc para volver':'';
+ $('stage').classList.toggle('targeting',phase==='target');
+ $('stage').classList.toggle('acting',phase==='acting');
+}
+function selectAlly(i){if(phase==='target'&&targetKind==='ally'){allyTarget=i;render();return;}if(phase==='actions'&&allies[i].atb===100){actor=i;render();}}
+function moveTarget(dx,dy){
+ if(phase!=='target')return;
+ pointerArmed=null;
+ const list=targetKind==='ally'?allies:foes;
+ const index=targetKind==='ally'?allyTarget:target, from=list[index];
+ let best=-1,score=Infinity;
+ list.forEach((p,i)=>{
+  if(i===index)return;
+  const x=p.x-from.x,y=p.y-from.y,forward=x*dx+y*dy;
+  if(forward<=0)return;
+  const sideways=Math.abs(x*dy-y*dx),cost=forward+sideways*2;
+  if(cost<score){score=cost;best=i;}
+ });
+ if(best<0)best=(index+(dx>0||dy>0?1:-1)+list.length)%list.length;
+ if(targetKind==='ally')allyTarget=best;else target=best;
+ render();
+}
+function confirmTarget(){if(phase==='target')playEffect(false);}
+function playEffect(parry=false, label=null){
+ const point=parry?allies[actor]:targetKind==='ally'?allies[allyTarget]:foes[target];
+ clearTimeout(timer);phase='acting';$('stage').classList.toggle('parry',parry);$('impact').textContent=label||(parry?'PARRY!':targetKind==='ally'?'+5':'−24');
+ $('impact').style.left=point.x+'%';$('impact').style.top=(point.y-8)+'%';
+ const shield=document.querySelector('.shield-fx');shield.style.left=point.x+'%';shield.style.top=point.y+'%';render();
+ timer=setTimeout(()=>{phase='actions';targetKind='foe';$('stage').classList.remove('parry');render();},1100);
+}
+function action(a){
+ if(a==='attack'||a==='skill'||a==='item'){pointerArmed=null;command=a==='attack'?'Atacar':a==='skill'?'Rayo':'Poción';targetKind=a==='item'?'ally':'foe';allyTarget=actor;phase='target';inspect=true;}
+ if(a==='skills')phase='skills';if(a==='items')phase='items';if(a==='back'){phase='actions';targetKind='foe';pointerArmed=null;}
+ if(a==='defend'){targetKind='ally';allyTarget=actor;playEffect(false,'GUARDIA');return;}
+ if(a==='confirm'){confirmTarget();return;}render();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ally!==undefined)selectAlly(+b.dataset.ally);
+ if(b.dataset.action)action(b.dataset.action);
+ if(b.dataset.world){
+  const [type,i]=b.dataset.world.split(':');
+  if(phase==='target'){
+   if(type!==targetKind)return;
+   const key=type+':'+i;
+   if(pointerArmed===key){confirmTarget();return;}
+   if(type==='ally')allyTarget=+i;else target=+i;
+   pointerArmed=key;render();
+  }else if(type==='ally')selectAlly(+i);
+  else if(phase==='actions'){target=+i;inspect=true;render();}
+ }
+});
+$('reset').onclick=()=>{clearTimeout(timer);actor=target=allyTarget=0;targetKind='foe';phase='actions';inspect=true;pointerArmed=null;allies[1].atb=68;$('stage').classList.remove('parry');render();};
+$('ready').onclick=()=>{allies[1].atb=100;render();};
+$('anim').onclick=()=>{targetKind='foe';playEffect(false);};$('parry').onclick=()=>playEffect(true);
+$('inspect').onclick=()=>{inspect=!inspect;render();};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&phase!=='acting')action('back');
+ if(phase!=='target')return;
+ const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+ if(dirs[e.key]){e.preventDefault();moveTarget(...dirs[e.key]);}
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)confirmTarget();}
+});
+let lastPadMove=0,previousPadConfirm=false,previousPadBack=false;
+function pollGamepad(now){
+ let pad=null;
+ try{pad=Array.from(navigator.getGamepads?.()||[]).find(Boolean);}catch(e){}
+ const pressed=i=>!!pad?.buttons[i]?.pressed;
+ const confirm=pressed(0),back=pressed(1);
+ if(phase==='target'&&pad){
+  const x=pressed(14)?-1:pressed(15)?1:Math.abs(pad.axes[0]||0)>.65?Math.sign(pad.axes[0]):0;
+  const y=pressed(12)?-1:pressed(13)?1:Math.abs(pad.axes[1]||0)>.65?Math.sign(pad.axes[1]):0;
+  if((x||y)&&now-lastPadMove>250){moveTarget(x,y);lastPadMove=now;}
+  if(confirm&&!previousPadConfirm)confirmTarget();
+  else if(back&&!previousPadBack)action('back');
+ }
+ previousPadConfirm=confirm;previousPadBack=back;
+ requestAnimationFrame(pollGamepad);
+}
+requestAnimationFrame(pollGamepad);
+render();
+</script>
+</body>
+</html>

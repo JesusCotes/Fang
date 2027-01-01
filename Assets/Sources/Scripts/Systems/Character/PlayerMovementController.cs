@@ -406,6 +406,7 @@ public class PlayerMovementController : MonoBehaviour
     private void StartGrab(PushableObject pushable)
     {
         mode = MovementMode.Grabbing;
+        PartyWorld.Current?.BeginLeaderGrab();
         grabbedObject = pushable;
         grabDirection = lastMovementDirection;
         grabStartTimer = grabStartDuration;
@@ -476,6 +477,7 @@ public class PlayerMovementController : MonoBehaviour
         SetGrabVelocity(Vector2.zero);
         grabbedObject = null;
         mode = MovementMode.Normal;
+        PartyWorld.Current?.EndLeaderGrab();
 
         rb.bodyType = previousBodyType;
 

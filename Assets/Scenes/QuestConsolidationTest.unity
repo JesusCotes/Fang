@@ -26923,6 +26923,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DialogueInteractable
   speakerName: Guardia
+  portrait: {fileID: 21300000, guid: 6f4867461f2d4166b9b4ca0ad6fdfcad, type: 3}
   story: {fileID: 6231892579173505729, guid: 517a86b5c156dc5449fce671793f87c8, type: 3}
 --- !u!61 &1884812639
 BoxCollider2D:

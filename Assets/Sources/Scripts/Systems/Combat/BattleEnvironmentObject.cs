@@ -7,7 +7,7 @@ public class BattleEnvironmentObject : MonoBehaviour
     public enum Effect { DamageEnemies, HealAllies }
 
     public string displayName = "Elemento del entorno";
-    [Tooltip("Distancia al centro inicial del encuentro para ofrecer la acción.")]
+    [Tooltip("Distancia al centro inicial del encuentro para permitir seleccionarlo como objetivo.")]
     [Min(0)] public float encounterRadius = 5f;
     public Effect effect = Effect.DamageEnemies;
     [Min(1)] public float power = 4f;

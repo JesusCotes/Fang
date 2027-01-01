@@ -8,10 +8,21 @@ public class RecruitableCharacter : MonoBehaviour, IInteractable
     [SerializeField] private string displayName = "Aliado";
     [Tooltip("Opcional. Sin historia se muestra una confirmación de reclutamiento.")]
     [SerializeField] private InkFile story;
+    [Tooltip("Retrato opcional para la conversación.")]
+    [SerializeField] private Sprite portrait;
     [Tooltip("Bandera opcional necesaria para unirse al grupo.")]
     [SerializeField] private string requiredFlag;
 
     public string DisplayName => displayName;
+    public Sprite Portrait
+    {
+        get
+        {
+            if (portrait != null) return portrait;
+            var sprite = GetComponentInChildren<SpriteRenderer>();
+            return sprite != null ? sprite.sprite : null;
+        }
+    }
     public bool HasJoined => PartyRoster.Contains(companionPrefab);
 
     private void OnEnable()

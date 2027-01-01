@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fang · Interfaz de exploración</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="translucent">
+<main>
+  <header>
+    <div class="eyebrow">Fang · Diseño de interfaz</div>
+    <h1>Interfaz de exploración</h1>
+    <p>Propuesta visual interactiva · Base 2D RPG</p>
+  </header>
+  <nav class="tabs" aria-label="Vistas de la propuesta">
+    <button data-view="dialogue">Diálogos</button>
+    <button data-view="choice">Decisiones</button>
+    <button data-view="inventory">Inventario</button>
+    <button data-view="quests">Libro de misiones</button>
+  </nav>
+  <div class="appearance" aria-label="Apariencia de la interfaz">
+    <span>Estilo</span>
+    <button data-style="translucent" aria-pressed="true">Compacto translúcido</button>
+    <button data-style="panels" aria-pressed="false">Con paneles</button>
+    <label id="opacityControl">Oscuridad del fondo
+      <input id="opacity" type="range" min="15" max="90" value="68">
+      <output id="opacityValue" for="opacity">68%</output>
+    </label>
+    <label id="blurControl">Desenfoque
+      <input id="blur" type="range" min="0" max="20" value="8">
+      <output id="blurValue" for="blur">8 px</output>
+    </label>
+  </div>
+  <div class="stage" id="stage" aria-label="Vista previa sobre el escenario">
+    <div id="screen" tabindex="-1"></div>
+  </div>
+  <div class="below">
+    <section><div class="eyebrow">En esta vista</div><h2 id="caption"></h2><p id="description"></p></section>
+    <section><div class="eyebrow">Controles de prueba</div><p id="controls"></p><button id="restart">Reiniciar vista</button></section>
+  </div>
+  <footer>Maqueta de diseño · Datos e ilustraciones de ejemplo · Aún sin integración en Unity</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

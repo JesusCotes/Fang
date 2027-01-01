@@ -38,16 +38,19 @@ public sealed class BattleTargetHighlight
         return line;
     }
 
-    public void Update(SpriteRenderer sprite, BaseCharacter character, bool visible)
+    public void Update(SpriteRenderer sprite, BaseCharacter character, bool visible, Color? tint = null, bool showArrow = true)
     {
         bool active = visible && character != null && character.gameObject.activeInHierarchy &&
             sprite != null && sprite.enabled;
         root.SetActive(active);
         if (!active) return;
+        arrow.enabled = arrowBorder.enabled = showArrow;
+        Color color = tint ?? new Color(1f, .82f, .19f, 1);
+        ring.startColor = ring.endColor = arrow.startColor = arrow.endColor = color;
 
         Bounds bounds = sprite.bounds;
         float pulse = .5f + .5f * Mathf.Sin(Time.unscaledTime * 5f);
-        float width = Mathf.Max(.25f, bounds.extents.x * .95f) * (1f + .06f * pulse);
+        float width = Mathf.Max(.18f, bounds.extents.x * .60f) * (1f + .03f * pulse);
         float height = Mathf.Max(.08f, width * .24f);
         Vector3 center = new Vector3(bounds.center.x, bounds.min.y + height * .3f, bounds.center.z);
         for (int i = 0; i < RingPoints; i++)
@@ -66,8 +69,8 @@ public sealed class BattleTargetHighlight
             arrowBorder.SetPosition(i, point);
             arrow.SetPosition(i, point);
         }
-        float stroke = Mathf.Max(.025f, width * .075f);
-        SetLine(ringBorder, sprite, stroke * 2.1f, 20);
+        float stroke = Mathf.Max(.012f, width * .04f);
+        SetLine(ringBorder, sprite, stroke * 2f, 20);
         SetLine(ring, sprite, stroke, 21);
         SetLine(arrowBorder, sprite, stroke * 2.5f, 20);
         SetLine(arrow, sprite, stroke * 1.4f, 21);

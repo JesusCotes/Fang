@@ -382,6 +382,14 @@ public class WorldBattleMotion : MonoBehaviour
         jumpHeight = 0f;
     }
 
+    public void ShowParry(BaseCharacter target, BaseCharacter attacker, BattleParryVisualSettings settings)
+    {
+        if (target == null) return;
+        var go = new GameObject("Parry impact");
+        go.transform.SetParent(transform, false);
+        go.AddComponent<BattleParryVisual>().Initialize(target, attacker, settings);
+    }
+
     public void ShowImpact(BaseCharacter target, BattleEffect effect, float amount, bool defeated, Vector2 facing, bool reaction = true, bool periodic = false, BattleHitReaction hitReaction = BattleHitReaction.Standard)
     {
         if (target == null) return;
