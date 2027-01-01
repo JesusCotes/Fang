@@ -18,9 +18,13 @@ public sealed class IdleBlink : StateMachineBehaviour
     private Phase phase;
     private float remaining;
     private BaseCharacter character;
+    private bool hasBlinkTime;
 
     public override void OnStateEnter(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {
+        hasBlinkTime = System.Array.Exists(animator.parameters,
+            p => p.nameHash == BlinkTime && p.type == AnimatorControllerParameterType.Float);
+        if (!hasBlinkTime) return;
         character = animator.GetComponent<BaseCharacter>();
         WaitOpen(animator);
     }
@@ -35,6 +39,7 @@ public sealed class IdleBlink : StateMachineBehaviour
 
     public override void OnStateUpdate(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {
+        if (!hasBlinkTime) return;
         if (!enableBlinking || animator.IsInTransition(layerIndex) ||
             (character && character.characterState != CharacterState.Exploration))
         {
@@ -61,6 +66,6 @@ public sealed class IdleBlink : StateMachineBehaviour
 
     public override void OnStateExit(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {
-        animator.SetFloat(BlinkTime, 0f);
+        if (hasBlinkTime) animator.SetFloat(BlinkTime, 0f);
     }
 }

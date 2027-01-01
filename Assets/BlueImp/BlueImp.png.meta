@@ -1,0 +1,978 @@
+fileFormatVersion: 2
+guid: c87cebdc5dc553a4c8cd489f6f5837a0
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8849438274589496221
+    second: BlueImp_0
+  - first:
+      213: 1603111414158311182
+    second: BlueImp_1
+  - first:
+      213: 4944804781038026167
+    second: BlueImp_2
+  - first:
+      213: 897089663049777316
+    second: BlueImp_3
+  - first:
+      213: 7655341092388331066
+    second: BlueImp_4
+  - first:
+      213: 5618625693961337134
+    second: BlueImp_5
+  - first:
+      213: 5328931009475837715
+    second: BlueImp_6
+  - first:
+      213: 4866437110792571918
+    second: BlueImp_7
+  - first:
+      213: 5302486176534922358
+    second: BlueImp_8
+  - first:
+      213: -8191058675403483570
+    second: BlueImp_9
+  - first:
+      213: -1589852969705025839
+    second: BlueImp_10
+  - first:
+      213: 3267000068883559560
+    second: BlueImp_11
+  - first:
+      213: -2693112791501476040
+    second: BlueImp_12
+  - first:
+      213: -7976404723603019623
+    second: BlueImp_13
+  - first:
+      213: -8651801737287786989
+    second: BlueImp_14
+  - first:
+      213: -6224373100219686856
+    second: BlueImp_15
+  - first:
+      213: -90969756695145948
+    second: BlueImp_16
+  - first:
+      213: -4027225347422919174
+    second: BlueImp_17
+  - first:
+      213: -2066810100287871641
+    second: BlueImp_18
+  - first:
+      213: -9101256560279830143
+    second: BlueImp_19
+  - first:
+      213: -6675664572765748248
+    second: BlueImp_20
+  - first:
+      213: 2996802598332885351
+    second: BlueImp_21
+  - first:
+      213: -3607114432339598407
+    second: BlueImp_22
+  - first:
+      213: -3599084523556869671
+    second: BlueImp_23
+  - first:
+      213: 879145659943750673
+    second: BlueImp_24
+  - first:
+      213: 4502120233476484928
+    second: BlueImp_25
+  - first:
+      213: -3595404832756569672
+    second: BlueImp_26
+  - first:
+      213: -3502943680780624552
+    second: BlueImp_27
+  - first:
+      213: -3997239169445427168
+    second: BlueImp_28
+  - first:
+      213: -3269037367521584703
+    second: BlueImp_29
+  - first:
+      213: -2124979432233239191
+    second: BlueImp_Walk_Front_01
+  - first:
+      213: -944987703501025
+    second: BlueImp_Walk_Front_02
+  - first:
+      213: -832033045565867662
+    second: BlueImp_Walk_Front_03
+  - first:
+      213: 6441139079209687855
+    second: BlueImp_Walk_Left_01
+  - first:
+      213: 3223589558819480126
+    second: BlueImp_Walk_Left_02
+  - first:
+      213: 7777031430382088974
+    second: BlueImp_Walk_Left_03
+  - first:
+      213: -7584915419408696765
+    second: BlueImp_Walk_Back_01
+  - first:
+      213: 3190823645453307802
+    second: BlueImp_Walk_Back_02
+  - first:
+      213: 7376193724084355973
+    second: BlueImp_Walk_Back_03
+  - first:
+      213: 4422762294651348217
+    second: BlueImp_Walk_Right_01
+  - first:
+      213: -3847396728984288255
+    second: BlueImp_Walk_Right_02
+  - first:
+      213: -1606234789500273124
+    second: BlueImp_Walk_Right_03
+  - first:
+      213: 5686589920087906580
+    second: BlueImp_Attack_Front_01
+  - first:
+      213: 637392526790664660
+    second: BlueImp_Attack_Front_02
+  - first:
+      213: -4520390065341211956
+    second: BlueImp_Attack_Front_03
+  - first:
+      213: -6032398739892846976
+    second: BlueImp_Attack_Left_01
+  - first:
+      213: 2548174677385379972
+    second: BlueImp_Attack_Left_02
+  - first:
+      213: -4080835170433081758
+    second: BlueImp_Attack_Left_03
+  - first:
+      213: 2811852306310995292
+    second: BlueImp_Attack_Back_01
+  - first:
+      213: -1285465001700286930
+    second: BlueImp_Attack_Back_02
+  - first:
+      213: 5002509498151339023
+    second: BlueImp_Attack_Back_03
+  - first:
+      213: 3570903038250564450
+    second: BlueImp_Attack_Right_01
+  - first:
+      213: 1924557356006578151
+    second: BlueImp_Attack_Right_02
+  - first:
+      213: 5855533879783507725
+    second: BlueImp_Attack_Right_03
+  - first:
+      213: 6056177712359702290
+    second: BlueImp_Cast_01
+  - first:
+      213: 4932796279361360815
+    second: BlueImp_Cast_02
+  - first:
+      213: -6751011701960084596
+    second: BlueImp_Jump_01
+  - first:
+      213: -5091089554860524641
+    second: BlueImp_Dead_Stunned_01
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: BlueImp_Walk_Front_01
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 566
+        width: 20
+        height: 23
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96df9ba077e8282e0800000000000000
+      internalID: -2124979432233239191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Walk_Front_02
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 566
+        width: 20
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1f9d97e984acfff0800000000000000
+      internalID: -944987703501025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Walk_Front_03
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 566
+        width: 19
+        height: 22
+      alignment: 9
+      pivot: {x: 0.47368421052631576, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 279f8a57a560474f0800000000000000
+      internalID: -832033045565867662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Walk_Left_01
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 512
+        width: 16
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2b1e2dadd5836950800000000000000
+      internalID: 6441139079209687855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Walk_Left_02
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 512
+        width: 16
+        height: 23
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e32e71bdf9d7cbc20800000000000000
+      internalID: 3223589558819480126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Walk_Left_03
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 512
+        width: 16
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e03f8f6a1e09deb60800000000000000
+      internalID: 7777031430382088974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Walk_Back_01
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 458
+        width: 19
+        height: 23
+      alignment: 9
+      pivot: {x: 0.47368421052631576, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34af2c6dc97fcb690800000000000000
+      internalID: -7584915419408696765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Walk_Back_02
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 458
+        width: 19
+        height: 23
+      alignment: 9
+      pivot: {x: 0.47368421052631576, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9f49282335184c20800000000000000
+      internalID: 3190823645453307802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Walk_Back_03
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 458
+        width: 19
+        height: 23
+      alignment: 9
+      pivot: {x: 0.47368421052631576, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 583838e7c118d5660800000000000000
+      internalID: 7376193724084355973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Walk_Right_01
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 404
+        width: 16
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f46faacfdec06d30800000000000000
+      internalID: 4422762294651348217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Walk_Right_02
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 404
+        width: 16
+        height: 23
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10444e23f0d4b9ac0800000000000000
+      internalID: -3847396728984288255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Walk_Right_03
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 404
+        width: 16
+        height: 23
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1e36f918f185b9e0800000000000000
+      internalID: -1606234789500273124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Attack_Front_01
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 350
+        width: 20
+        height: 28
+      alignment: 9
+      pivot: {x: 0.55, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 419182a4763daee40800000000000000
+      internalID: 5686589920087906580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Attack_Front_02
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 350
+        width: 19
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5263157894736842, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d1a8d5402978d800800000000000000
+      internalID: 637392526790664660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Attack_Front_03
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 350
+        width: 19
+        height: 23
+      alignment: 9
+      pivot: {x: 0.47368421052631576, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccad1258f295441c0800000000000000
+      internalID: -4520390065341211956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Attack_Left_01
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 295
+        width: 15
+        height: 23
+      alignment: 9
+      pivot: {x: 0.4666666666666667, y: 0.043478260869565216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08e3c2d9e4d984ca0800000000000000
+      internalID: -6032398739892846976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Attack_Left_02
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 296
+        width: 15
+        height: 22
+      alignment: 9
+      pivot: {x: 0.4666666666666667, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48083374e5fec5320800000000000000
+      internalID: 2548174677385379972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Attack_Left_03
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 296
+        width: 16
+        height: 23
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26e5a6f9806fd57c0800000000000000
+      internalID: -4080835170433081758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Attack_Back_01
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 242
+        width: 21
+        height: 21
+      alignment: 9
+      pivot: {x: 0.42857142857142855, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5d978656c4b50720800000000000000
+      internalID: 2811852306310995292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Attack_Back_02
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 242
+        width: 19
+        height: 21
+      alignment: 9
+      pivot: {x: 0.47368421052631576, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2e1572446c192ee0800000000000000
+      internalID: -1285465001700286930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Attack_Back_03
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 242
+        width: 16
+        height: 21
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0404d652eb7c6540800000000000000
+      internalID: 5002509498151339023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Attack_Right_01
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 187
+        width: 15
+        height: 23
+      alignment: 9
+      pivot: {x: 0.4666666666666667, y: 0.043478260869565216}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26bb942d4656e8130800000000000000
+      internalID: 3570903038250564450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Attack_Right_02
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 188
+        width: 15
+        height: 22
+      alignment: 9
+      pivot: {x: 0.4666666666666667, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e713a2f7b665ba10800000000000000
+      internalID: 1924557356006578151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Attack_Right_03
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 188
+        width: 16
+        height: 23
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d07c2ca2a09034150800000000000000
+      internalID: 5855533879783507725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Cast_01
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 134
+        width: 21
+        height: 24
+      alignment: 9
+      pivot: {x: 0.47619047619047616, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21f76d9da8ddb0450800000000000000
+      internalID: 6056177712359702290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Cast_02
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 134
+        width: 27
+        height: 24
+      alignment: 9
+      pivot: {x: 0.48148148148148145, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa3d3bcb410d47440800000000000000
+      internalID: 4932796279361360815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Jump_01
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 80
+        width: 19
+        height: 24
+      alignment: 9
+      pivot: {x: 0.47368421052631576, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c83f92e10a69f42a0800000000000000
+      internalID: -6751011701960084596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueImp_Dead_Stunned_01
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 26
+        width: 19
+        height: 29
+      alignment: 9
+      pivot: {x: 0.47368421052631576, y: 0.0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9b36da0601d859b0800000000000000
+      internalID: -5091089554860524641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      BlueImp_0: 8849438274589496221
+      BlueImp_1: 1603111414158311182
+      BlueImp_10: -1589852969705025839
+      BlueImp_11: 3267000068883559560
+      BlueImp_12: -2693112791501476040
+      BlueImp_13: -7976404723603019623
+      BlueImp_14: -8651801737287786989
+      BlueImp_15: -6224373100219686856
+      BlueImp_16: -90969756695145948
+      BlueImp_17: -4027225347422919174
+      BlueImp_18: -2066810100287871641
+      BlueImp_19: -9101256560279830143
+      BlueImp_2: 4944804781038026167
+      BlueImp_20: -6675664572765748248
+      BlueImp_21: 2996802598332885351
+      BlueImp_22: -3607114432339598407
+      BlueImp_23: -3599084523556869671
+      BlueImp_24: 879145659943750673
+      BlueImp_25: 4502120233476484928
+      BlueImp_26: -3595404832756569672
+      BlueImp_27: -3502943680780624552
+      BlueImp_28: -3997239169445427168
+      BlueImp_29: -3269037367521584703
+      BlueImp_3: 897089663049777316
+      BlueImp_4: 7655341092388331066
+      BlueImp_5: 5618625693961337134
+      BlueImp_6: 5328931009475837715
+      BlueImp_7: 4866437110792571918
+      BlueImp_8: 5302486176534922358
+      BlueImp_9: -8191058675403483570
+      BlueImp_Attack_Back_01: 2811852306310995292
+      BlueImp_Attack_Back_02: -1285465001700286930
+      BlueImp_Attack_Back_03: 5002509498151339023
+      BlueImp_Attack_Front_01: 5686589920087906580
+      BlueImp_Attack_Front_02: 637392526790664660
+      BlueImp_Attack_Front_03: -4520390065341211956
+      BlueImp_Attack_Left_01: -6032398739892846976
+      BlueImp_Attack_Left_02: 2548174677385379972
+      BlueImp_Attack_Left_03: -4080835170433081758
+      BlueImp_Attack_Right_01: 3570903038250564450
+      BlueImp_Attack_Right_02: 1924557356006578151
+      BlueImp_Attack_Right_03: 5855533879783507725
+      BlueImp_Cast_01: 6056177712359702290
+      BlueImp_Cast_02: 4932796279361360815
+      BlueImp_Dead_Stunned_01: -5091089554860524641
+      BlueImp_Jump_01: -6751011701960084596
+      BlueImp_Walk_Back_01: -7584915419408696765
+      BlueImp_Walk_Back_02: 3190823645453307802
+      BlueImp_Walk_Back_03: 7376193724084355973
+      BlueImp_Walk_Front_01: -2124979432233239191
+      BlueImp_Walk_Front_02: -944987703501025
+      BlueImp_Walk_Front_03: -832033045565867662
+      BlueImp_Walk_Left_01: 6441139079209687855
+      BlueImp_Walk_Left_02: 3223589558819480126
+      BlueImp_Walk_Left_03: 7777031430382088974
+      BlueImp_Walk_Right_01: 4422762294651348217
+      BlueImp_Walk_Right_02: -3847396728984288255
+      BlueImp_Walk_Right_03: -1606234789500273124
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

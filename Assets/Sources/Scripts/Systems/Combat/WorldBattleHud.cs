@@ -413,14 +413,9 @@ public class WorldBattleHud : MonoBehaviour
         bool hideCombatantUI = manager != null && manager.state == BattleState.Busy;
         foreach (var card in actorCards)
         {
-            bool selected = manager != null && manager.IsTargetHighlighted(card.Character);
-            bool active = manager != null && manager.state == BattleState.PlayerTurn && manager.CommandingCharacter == card.Character;
-            bool inspected = manager != null && manager.ShowEnemyInspection && currentPage == Page.Actions &&
-                !card.IsFriendly && frontTarget == card.Character;
-            bool show = !hideCombatantUI && (selected || active || inspected);
+            bool show = !hideCombatantUI && manager != null && manager.IsTargetHighlighted(card.Character);
             if (show && card.Highlight == null) card.Highlight = new BattleTargetHighlight(manager.transform);
-            card.Highlight?.Update(card.Sprite, card.Character, show,
-                active && !selected ? FangUiCanvas.Theme.focus : FangUiCanvas.Theme.gold, selected);
+            card.Highlight?.Update(card.Sprite, card.Character, show, FangUiCanvas.Theme.gold);
         }
         if (hideCombatantUI)
         {

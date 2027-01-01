@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::QuestDefinition
   questId: ruta_corredor_prueba
   displayName: Ruta del corredor (prueba)
-  description: Activa la placa, derrota a Magus y alcanza la zona marcada para recibir
+  description: Activa la placa, derrota al Blue Imp y alcanza la zona marcada para recibir
     una insignia.
   objectives:
   - type: 4
@@ -23,7 +23,7 @@ MonoBehaviour:
     required: 1
   - type: 3
     targetId: Entrance/Magus
-    description: Derrota a Magus.
+    description: Derrota al Blue Imp de la entrada.
     required: 1
   - type: 5
     targetId: meta_corredor

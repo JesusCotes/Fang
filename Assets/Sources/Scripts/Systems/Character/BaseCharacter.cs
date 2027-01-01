@@ -4,7 +4,7 @@ using UnityEngine.AI;
 // Orquestador universal para todo character (Player y NPC): mismos componentes en todos los prefabs,
 // solo varían characterData, sprites y Animator Controller. Centraliza identidad, salud, estado de
 // combate y decide qué otro componente (Player/NPC) está activo según SetCharacterType.
-[RequireComponent(typeof(Rigidbody2D), typeof(Animator), typeof(NavMeshAgent))]
+[RequireComponent(typeof(Rigidbody2D), typeof(NavMeshAgent))]
 [RequireComponent(typeof(CharacterAnimator), typeof(PlayerMovementController), typeof(NPCMovementAI))]
 [RequireComponent(typeof(EnemyCombatTrigger))]
 public class BaseCharacter : MonoBehaviour

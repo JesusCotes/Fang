@@ -2,7 +2,7 @@ using UnityEngine;
 
 // Input, caminar/correr, detección de obstáculos y Roll del Player.
 // BaseCharacter llama a Tick() en su Update() solo cuando currentType == Player y no está en Battle.
-[RequireComponent(typeof(Rigidbody2D), typeof(Animator), typeof(CharacterAnimator))]
+[RequireComponent(typeof(Rigidbody2D), typeof(CharacterAnimator))]
 public class PlayerMovementController : MonoBehaviour
 {
     // Debe coincidir con la convención de RollDirection (Int) del Animator: 0=Front, 1=Back, 2=Left, 3=Right
@@ -11,7 +11,6 @@ public class PlayerMovementController : MonoBehaviour
 
     private BaseCharacter baseCharacter;
     private Rigidbody2D rb;
-    private Animator anim;
     private CharacterAnimator characterAnimator;
     private float speed;
     private Vector2 lastMovementDirection = Vector2.down; // Última dirección cardinal válida, usada al iniciar el Roll
@@ -65,7 +64,7 @@ public class PlayerMovementController : MonoBehaviour
         if (mode == MovementMode.Rolling)
         {
             mode = MovementMode.Normal;
-            anim.ResetTrigger("Roll");
+            characterAnimator.ResetTrigger("Roll");
         }
         rb.linearVelocity = Vector2.zero;
         characterAnimator.UpdateAnimations(Vector2.zero);
@@ -101,7 +100,7 @@ public class PlayerMovementController : MonoBehaviour
         if (mode == MovementMode.Rolling)
         {
             mode = MovementMode.Normal;
-            anim.ResetTrigger("Roll");
+            characterAnimator.ResetTrigger("Roll");
         }
         StopMovementInput();
     }
@@ -109,9 +108,9 @@ public class PlayerMovementController : MonoBehaviour
     private void StopMovementInput()
     {
         rb.linearVelocity = Vector2.zero;
-        anim.SetFloat("Horizontal", 0f);
-        anim.SetFloat("Vertical", 0f);
-        anim.SetBool("Run", false);
+        characterAnimator.SetFloat("Horizontal", 0f);
+        characterAnimator.SetFloat("Vertical", 0f);
+        characterAnimator.SetBool("Run", false);
     }
 
     [Header("Debug")]
@@ -125,7 +124,6 @@ public class PlayerMovementController : MonoBehaviour
     {
         baseCharacter = GetComponent<BaseCharacter>();
         rb = GetComponent<Rigidbody2D>();
-        anim = GetComponent<Animator>();
         characterAnimator = GetComponent<CharacterAnimator>();
     }
 
@@ -203,13 +201,13 @@ public class PlayerMovementController : MonoBehaviour
         if (Input.GetKey("z") || Input.GetButton("Fire1"))
         {
             speed = data.runSpeed;
-            anim.SetBool("Run", true);
+            characterAnimator.SetBool("Run", true);
         }
         else
         {
             input *= 0.5f; // Al caminar se reduce la magnitud del input (movimiento más suave que correr)
             speed = data.walkSpeed;
-            anim.SetBool("Run", false);
+            characterAnimator.SetBool("Run", false);
         }
 
         // Detección de obstáculos: si hay algo en la dirección del movimiento, se cancela el input de este frame
@@ -230,8 +228,8 @@ public class PlayerMovementController : MonoBehaviour
         rollTimer = rollDuration;
         characterAnimator.SetActionFacingDirection(rollDirection);
 
-        anim.SetInteger("RollDirection", (int)ToRollDirection(rollDirection));
-        anim.SetTrigger("Roll");
+        characterAnimator.SetInteger("RollDirection", (int)ToRollDirection(rollDirection));
+        characterAnimator.SetTrigger("Roll");
     }
 
     // Movimiento del Roll: se compromete con rollDirection, respeta obstáculos, y vuelve a Normal cuando el timer expira.
@@ -287,10 +285,10 @@ public class PlayerMovementController : MonoBehaviour
 
         lastMovementDirection = Vector2.up;
         characterAnimator.SetFacingDirection(lastMovementDirection);
-        anim.SetBool("Run", false);
-        anim.SetFloat("Horizontal", 0f);
-        anim.SetFloat("Vertical", 0f);
-        anim.SetFloat("ClimbSpeed", 0f);
+        characterAnimator.SetBool("Run", false);
+        characterAnimator.SetFloat("Horizontal", 0f);
+        characterAnimator.SetFloat("Vertical", 0f);
+        characterAnimator.SetFloat("ClimbSpeed", 0f);
     }
 
     // Enganche desde abajo: se alinea con el centro de la escalera y empieza a escalar inmediatamente.
@@ -316,7 +314,7 @@ public class PlayerMovementController : MonoBehaviour
         climbMountTo = new Vector2(ladder.CenterX, targetBodyY) - offset;
         climbMountTimer = 0f;
 
-        anim.SetTrigger("ClimbStart");
+        characterAnimator.SetTrigger("ClimbStart");
     }
 
     private void TickClimbMount()
@@ -342,8 +340,8 @@ public class PlayerMovementController : MonoBehaviour
     {
         mode = MovementMode.Climbing;
         rb.linearVelocity = Vector2.zero;
-        anim.SetFloat("ClimbSpeed", 0f);
-        anim.SetBool("Climb", true);
+        characterAnimator.SetFloat("ClimbSpeed", 0f);
+        characterAnimator.SetBool("Climb", true);
     }
 
     // Solo movimiento vertical. La animación avanza al subir, retrocede al bajar y se congela sin input.
@@ -366,7 +364,7 @@ public class PlayerMovementController : MonoBehaviour
         }
 
         rb.linearVelocity = new Vector2(0f, v * climbSpeed);
-        anim.SetFloat("ClimbSpeed", v);
+        characterAnimator.SetFloat("ClimbSpeed", v);
     }
 
     private void EndClimb()
@@ -377,9 +375,9 @@ public class PlayerMovementController : MonoBehaviour
         rb.linearVelocity = Vector2.zero;
         rb.bodyType = previousBodyType;
 
-        anim.ResetTrigger("ClimbStart");
-        anim.SetFloat("ClimbSpeed", 1f);
-        anim.SetBool("Climb", false); // link-climb -> Idle_Back
+        characterAnimator.ResetTrigger("ClimbStart");
+        characterAnimator.SetFloat("ClimbSpeed", 1f);
+        characterAnimator.SetBool("Climb", false); // link-climb -> Idle_Back
     }
 
     private void OnDisable()
@@ -416,13 +414,13 @@ public class PlayerMovementController : MonoBehaviour
         rb.bodyType = RigidbodyType2D.Kinematic;
         rb.linearVelocity = Vector2.zero;
 
-        anim.SetBool("Run", false);
-        anim.SetFloat("Horizontal", 0f);
-        anim.SetFloat("Vertical", 0f);
-        anim.SetInteger("GrabDirection", (int)ToRollDirection(grabDirection));
-        anim.SetInteger("GrabMove", 0);
-        anim.SetBool("Grab", true);
-        anim.SetTrigger("GrabStart");
+        characterAnimator.SetBool("Run", false);
+        characterAnimator.SetFloat("Horizontal", 0f);
+        characterAnimator.SetFloat("Vertical", 0f);
+        characterAnimator.SetInteger("GrabDirection", (int)ToRollDirection(grabDirection));
+        characterAnimator.SetInteger("GrabMove", 0);
+        characterAnimator.SetBool("Grab", true);
+        characterAnimator.SetTrigger("GrabStart");
     }
 
     // Mientras se mantenga grabKey: input hacia el objeto = empujar, input contrario = halar.
@@ -445,7 +443,7 @@ public class PlayerMovementController : MonoBehaviour
         Vector2 input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
         float along = Vector2.Dot(input, grabDirection);
         int move = along > 0.5f ? 1 : (along < -0.5f ? -1 : 0); // 1 = empujar, -1 = halar
-        anim.SetInteger("GrabMove", move);
+        characterAnimator.SetInteger("GrabMove", move);
 
         Vector2 velocity = Vector2.zero;
         if (move != 0)
@@ -481,9 +479,9 @@ public class PlayerMovementController : MonoBehaviour
 
         rb.bodyType = previousBodyType;
 
-        anim.ResetTrigger("GrabStart");
-        anim.SetInteger("GrabMove", 0);
-        anim.SetBool("Grab", false); // -> Idle_xxxx en la dirección del agarre
+        characterAnimator.ResetTrigger("GrabStart");
+        characterAnimator.SetInteger("GrabMove", 0);
+        characterAnimator.SetBool("Grab", false); // -> Idle_xxxx en la dirección del agarre
     }
 
     // Punto de referencia del cuerpo (mismo que el origen del Raycast de obstáculos)

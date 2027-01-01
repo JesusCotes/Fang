@@ -5,7 +5,7 @@ internal sealed class BattleIdleVariation
 {
     private static readonly System.Random random = new System.Random();
     private static readonly int Idle = Animator.StringToHash("Base Layer.Locomotion.Idle_Attack");
-    private static readonly int Speed = Animator.StringToHash("IdleVariationSpeed");
+    private static readonly int Speed = Animator.StringToHash("Speed");
     private readonly Animator animator;
     private readonly CharacterAnimator facing;
     private readonly SpriteRenderer sprite;
@@ -35,7 +35,7 @@ internal sealed class BattleIdleVariation
 
     public void Stop()
     {
-        if (playing != 0 && animator && animator.isActiveAndEnabled &&
+        if (playing != 0 && facing && facing.Ready && animator.HasState(0, Idle) &&
             animator.GetCurrentAnimatorStateInfo(0).fullPathHash == playing)
             animator.Play(Idle, 0, 0f);
         playing = 0;
@@ -43,13 +43,13 @@ internal sealed class BattleIdleVariation
 
     public void Tick(BattleTimeGauge gauge, bool available, float delta)
     {
-        if (!animator || !animator.isActiveAndEnabled || !facing || !sprite) return;
+        if (!facing || !facing.Ready || !sprite) return;
         float charge = gauge.Progress(Actor);
         if (charge < previousCharge) ResetCharge();
         previousCharge = charge;
         if (!available || !profile.enableIdleVariation || Actor.IsDefeated || Actor.IsStunned ||
             Actor.IsBroken || Actor.IsGuarding || charge >= 1f || sprite.forceRenderingOff || !sprite.enabled ||
-            facing.DefeatActive || animator.GetFloat("Speed") > .01f)
+            facing.DefeatActive || (facing.Supports(Speed, AnimatorControllerParameterType.Float) && animator.GetFloat("Speed") > .01f))
         {
             Stop();
             return;
@@ -71,7 +71,7 @@ internal sealed class BattleIdleVariation
         int state = Animator.StringToHash("Base Layer." + profile.idleVariationState + "." + side);
         if (!animator.HasState(0, state)) return;
         playing = state;
-        animator.SetFloat(Speed, Mathf.Max(.1f, profile.idleVariationSpeed));
+        facing.SetFloat("IdleVariationSpeed", Mathf.Max(.1f, profile.idleVariationSpeed));
         animator.Play(state, 0, 0f);
     }
 }

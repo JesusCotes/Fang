@@ -67,7 +67,7 @@ public class BattleManager : Singleton<BattleManager>
     private readonly BattleTimeGauge timeGauge = new BattleTimeGauge();
     private readonly List<BattleIdleVariation> idleVariations = new List<BattleIdleVariation>();
     private readonly List<EnemyDeathVisual> deaths = new List<EnemyDeathVisual>();
-    private bool continueRequested;
+    private readonly List<EnemyDeathVisual> finishingDeaths = new List<EnemyDeathVisual>();
     private readonly Dictionary<BaseCharacter, float> enemySpeeds = new Dictionary<BaseCharacter, float>();
     private sealed class PositionMove
     {
@@ -166,6 +166,8 @@ public class BattleManager : Singleton<BattleManager>
     {
         abilityEffects?.Clear();
         ClearDeaths(false);
+        foreach (var death in finishingDeaths) death.Release(true);
+        finishingDeaths.Clear();
         ClearBattlePoses();
         terrain.End();
         ActionVisualActor = null;
@@ -572,12 +574,15 @@ public class BattleManager : Singleton<BattleManager>
                 if (pair.Key.IsDefeated)
                 {
                     var view = pair.Value;
-                    view.PlayDefeatAnimation();
+                    bool animated = view.PlayDefeatAnimation();
+                    if (!enemyParty.Contains(view) || deaths.Exists(d => d.Owner == view)) continue;
                     var profile = view.characterData.battleVisuals;
-                    if (profile && profile.enemyDeathMode != EnemyDeathMode.Default &&
-                        enemyParty.Contains(view) && !deaths.Exists(d => d.Owner == view) &&
-                        view.TryGetComponent<SpriteRenderer>(out var renderer))
-                        deaths.Add(new EnemyDeathVisual(view, renderer, profile));
+                    var fallback = view.characterData.visualFallbacks;
+                    bool custom = profile && profile.enemyDeathMode != EnemyDeathMode.Default;
+                    if (!custom && (animated || fallback == null || !fallback.enabled || !fallback.fadeOnDefeat)) continue;
+                    var renderer = view.GetComponentInChildren<SpriteRenderer>();
+                    if (renderer && renderer.sprite)
+                        deaths.Add(new EnemyDeathVisual(view, renderer, custom ? profile : null));
                 }
             }
     }
@@ -1560,22 +1565,31 @@ public class BattleManager : Singleton<BattleManager>
     public void ContinueAfterVictory()
     {
         if (state != BattleState.Won) return;
-        if (deaths.Exists(d => d.Pending)) continueRequested = true;
-        else RestoreExploration(true);
+        RestoreExploration(true);
     }
 
     private void LateUpdate()
     {
         abilityEffects?.Refresh();
         foreach (var death in deaths) death.Tick(Time.deltaTime);
-        if (continueRequested && state == BattleState.Won && !deaths.Exists(d => d.Pending))
-            RestoreExploration(true);
+        for (int i = finishingDeaths.Count - 1; i >= 0; i--)
+        {
+            var death = finishingDeaths[i];
+            death.Tick(Time.deltaTime);
+            if (death.Pending) continue;
+            death.Release(true);
+            finishingDeaths.RemoveAt(i);
+        }
     }
 
     private void ClearDeaths(bool victory)
     {
-        continueRequested = false;
-        foreach (var death in deaths) death.Release(victory);
+        // El jugador puede continuar mientras la imagen independiente termina de desaparecer.
+        foreach (var death in deaths)
+        {
+            if (victory && death.FinishAfterVictory) finishingDeaths.Add(death);
+            else death.Release(victory);
+        }
         deaths.Clear();
     }
     public void ExitAfterDefeat()

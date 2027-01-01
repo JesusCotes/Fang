@@ -1337,74 +1337,74 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1390419814}
     m_Modifications:
-    - target: {fileID: 3763385806391075361, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+    - target: {fileID: 6368724473253305924, guid: d138ea194dbd14c438adbd4dde6e9940,
         type: 3}
       propertyPath: encounterId
       value: Throne/Magus
       objectReference: {fileID: 0}
-    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+    - target: {fileID: 2565072872513753949, guid: d138ea194dbd14c438adbd4dde6e9940,
         type: 3}
       propertyPath: m_LocalPosition.x
       value: -6
       objectReference: {fileID: 0}
-    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+    - target: {fileID: 2565072872513753949, guid: d138ea194dbd14c438adbd4dde6e9940,
         type: 3}
       propertyPath: m_LocalPosition.y
       value: 10.5
       objectReference: {fileID: 0}
-    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+    - target: {fileID: 2565072872513753949, guid: d138ea194dbd14c438adbd4dde6e9940,
         type: 3}
       propertyPath: m_LocalPosition.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+    - target: {fileID: 2565072872513753949, guid: d138ea194dbd14c438adbd4dde6e9940,
         type: 3}
       propertyPath: m_LocalRotation.w
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+    - target: {fileID: 2565072872513753949, guid: d138ea194dbd14c438adbd4dde6e9940,
         type: 3}
       propertyPath: m_LocalRotation.x
       value: -0
       objectReference: {fileID: 0}
-    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+    - target: {fileID: 2565072872513753949, guid: d138ea194dbd14c438adbd4dde6e9940,
         type: 3}
       propertyPath: m_LocalRotation.y
       value: -0
       objectReference: {fileID: 0}
-    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+    - target: {fileID: 2565072872513753949, guid: d138ea194dbd14c438adbd4dde6e9940,
         type: 3}
       propertyPath: m_LocalRotation.z
       value: -0
       objectReference: {fileID: 0}
-    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+    - target: {fileID: 2565072872513753949, guid: d138ea194dbd14c438adbd4dde6e9940,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+    - target: {fileID: 2565072872513753949, guid: d138ea194dbd14c438adbd4dde6e9940,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+    - target: {fileID: 2565072872513753949, guid: d138ea194dbd14c438adbd4dde6e9940,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7405329125688189784, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+    - target: {fileID: 3017498683603788352, guid: d138ea194dbd14c438adbd4dde6e9940,
         type: 3}
       propertyPath: m_Name
-      value: Magus
+      value: BlueImp
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 0611b960c427b1949b3e7b7a023cc0e2, type: 3}
+  m_SourcePrefab: {fileID: 100100000, guid: d138ea194dbd14c438adbd4dde6e9940, type: 3}
 --- !u!4 &343943960 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 3960633526322079761, guid: 0611b960c427b1949b3e7b7a023cc0e2,
+  m_CorrespondingSourceObject: {fileID: 2565072872513753949, guid: d138ea194dbd14c438adbd4dde6e9940,
     type: 3}
   m_PrefabInstance: {fileID: 343943959}
   m_PrefabAsset: {fileID: 0}
@@ -2246,7 +2246,7 @@ PrefabInstance:
     - target: {fileID: 5622743154601478593, guid: 94dbe185e61314d4cac0e7e0184a64e9,
         type: 3}
       propertyPath: lockedMessage
-      value: Completa la ruta y derrota a Magus antes de entrar.
+      value: Completa la ruta y derrota al Blue Imp del trono antes de entrar.
       objectReference: {fileID: 0}
     - target: {fileID: 5622743154601478593, guid: 94dbe185e61314d4cac0e7e0184a64e9,
         type: 3}

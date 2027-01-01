@@ -11,6 +11,10 @@ public class WorldBattleMotion : MonoBehaviour
     private BaseCharacter actor;
     private Vector2 homeFacing;
     private BattleSpriteSampler sampler;
+    private CharacterVisualFallbacks fallback;
+    private Vector2 actionFacing;
+    private bool fallbackCast;
+    private SpriteRenderer castGlow;
     private bool usingActorAnimator;
     private bool usingJumpAnimator;
     private BattleTeleportVisual teleport;
@@ -85,15 +89,8 @@ public class WorldBattleMotion : MonoBehaviour
         // Deja que se lea la posición antes de iniciar la acción.
         if (traveled.Count > 1) yield return new WaitForSeconds(.18f);
         if (castEffect.HasValue) ShowCast(attacker, castEffect.Value);
-        var profile = attacker.characterData.battleVisuals;
         float recovery = attacker == target ? .15f : traveled.Count > 1 ? .32f : .42f;
-        var customClip = actionClips?.ForDirection(facing);
-        usingActorAnimator = customClip == null && attacker.PlayActionAnimation(casting, facing, windupSeconds + recovery);
-        if (!usingActorAnimator)
-        {
-            sampler = new BattleSpriteSampler(customClip != null ? customClip : profile != null ? profile.ActionClip(casting, facing) : null);
-            BeginProxy();
-        }
+        BeginActionVisual(casting, facing, windupSeconds + recovery, actionClips?.ForDirection(facing));
         yield return AnimateProgress(windupSeconds, 0f, .6f, windupProgress);
         impact();
         if (recovery > 0f) yield return AnimateProgress(recovery, .6f, 1f);
@@ -104,12 +101,7 @@ public class WorldBattleMotion : MonoBehaviour
         {
             // El segundo ataque se anima en el mismo lugar antes del regreso.
             const float secondWindup = .16f, secondRecovery = .20f;
-            usingActorAnimator = attacker.PlayActionAnimation(false, facing, secondWindup + secondRecovery);
-            if (!usingActorAnimator)
-            {
-                sampler = new BattleSpriteSampler(profile != null ? profile.ActionClip(false, facing) : null);
-                BeginProxy();
-            }
+            BeginActionVisual(false, facing, secondWindup + secondRecovery);
             yield return AnimateProgress(secondWindup, 0f, .6f);
             if (target != null) followUpImpact();
             yield return AnimateProgress(secondRecovery, .6f, 1f);
@@ -219,8 +211,9 @@ public class WorldBattleMotion : MonoBehaviour
         {
             actor.FaceBattleTarget(facing);
             BeginProxy();
-            if (!proxy) { StopRoutePresentation(); yield break; }
-            teleport = new BattleTeleportVisual(proxy, source, profile);
+            // El destino y los tiempos del traslado no dependen del efecto.
+            if (proxy && source && source.sprite)
+                teleport = new BattleTeleportVisual(proxy, source, profile);
             yield return TeleportPhase(profile.vanishSeconds, false);
             if (profile.invisibleSeconds > 0) yield return new WaitForSeconds(profile.invisibleSeconds);
             if (!actor || !BattleApproachPlanner.CanLand(actor, landing, obstacles, landingShape) ||
@@ -267,9 +260,9 @@ public class WorldBattleMotion : MonoBehaviour
     private IEnumerator TeleportPhase(float duration, bool appearing)
     {
         duration = Mathf.Max(.05f, duration);
-        for (float time = 0; actor && teleport != null && time < duration; time += Time.deltaTime)
+        for (float time = 0; actor && time < duration; time += Time.deltaTime)
         {
-            teleport.Render(appearing ? 1f - time / duration : time / duration);
+            teleport?.Render(appearing ? 1f - time / duration : time / duration);
             yield return null;
         }
         teleport?.Render(appearing ? 0f : 1f);
@@ -378,15 +371,51 @@ public class WorldBattleMotion : MonoBehaviour
         }
     }
 
+    // El clip personalizado y el Animator tienen prioridad sobre la presentación genérica.
+    private void BeginActionVisual(bool casting, Vector2 facing, float duration, AnimationClip custom = null)
+    {
+        usingActorAnimator = !custom && actor.PlayActionAnimation(casting, facing, duration);
+        if (usingActorAnimator) return;
+        var profile = actor.characterData.battleVisuals;
+        var clip = custom ? custom : profile ? profile.ActionClip(casting, facing) : null;
+        progress = 0;
+        if (clip) sampler = new BattleSpriteSampler(clip);
+        else
+        {
+            var settings = actor.characterData.visualFallbacks;
+            if (settings == null || !settings.enabled) return;
+            fallback = settings;
+            actionFacing = facing.normalized;
+            fallbackCast = casting;
+        }
+        BeginProxy();
+        if (proxy && fallback != null && casting)
+        {
+            var material = Resources.Load<Material>("Shaders/BattleSpriteFlash");
+            if (!material) return;
+            castGlow = new GameObject("Cast glow", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            castGlow.transform.SetParent(proxy.transform, false);
+            castGlow.gameObject.layer = proxy.gameObject.layer;
+            castGlow.sharedMaterial = material;
+            castGlow.sortingLayerID = proxy.sortingLayerID;
+            castGlow.sortingOrder = proxy.sortingOrder + 1;
+            var properties = new MaterialPropertyBlock();
+            properties.SetColor("_FlashColor", fallback.castTint);
+            properties.SetFloat("_FlashAmount", 1);
+            castGlow.SetPropertyBlock(properties);
+        }
+    }
+
     private void BeginProxy()
     {
         if (actor == null || proxy != null) return;
         source = actor.GetComponentInChildren<SpriteRenderer>();
-        if (source == null) return;
+        if (!source || !source.sprite) { source = null; return; }
         BattleSpriteVisibility.Hide(source);
         var go = new GameObject("Battle visual", typeof(SpriteRenderer));
         go.transform.SetParent(source.transform, false);
         proxy = go.GetComponent<SpriteRenderer>();
+        go.layer = source.gameObject.layer;
         proxy.sortingLayerID = source.sortingLayerID;
         proxy.sortingOrder = source.sortingOrder;
         proxy.sharedMaterial = source.sharedMaterial;
@@ -404,6 +433,7 @@ public class WorldBattleMotion : MonoBehaviour
         proxy.flipX = source.flipX;
         proxy.flipY = source.flipY;
         proxy.transform.position = source.transform.position + Vector3.up * jumpHeight;
+        fallback?.DrawAction(proxy, actionFacing, fallbackCast, progress, castGlow);
     }
 
     private void EndProxy()
@@ -415,6 +445,8 @@ public class WorldBattleMotion : MonoBehaviour
         source = proxy = null;
         sampler?.Dispose();
         sampler = null;
+        fallback = null;
+        castGlow = null;
         jumpHeight = 0f;
     }
 

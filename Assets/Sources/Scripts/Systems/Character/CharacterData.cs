@@ -32,6 +32,7 @@ public class CharacterData : ScriptableObject
     public List<BattleAbility> abilities = new List<BattleAbility>();
     public List<BattleItemStack> startingItems = new List<BattleItemStack>();
     public BattleVisualProfile battleVisuals;
+    public CharacterVisualFallbacks visualFallbacks = new CharacterVisualFallbacks();
     [Min(.1f)] public float battleApproachSpeed = 3f;
     [Header("Battle jump")]
     [Min(.1f)] public float battleJumpMinDistance = 3f;

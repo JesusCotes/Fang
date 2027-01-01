@@ -13,21 +13,22 @@ internal sealed class EnemyDeathVisual
     private readonly Sprite fallback;
     private float elapsed;
     private bool done;
+    internal bool FinishAfterVictory => mode != EnemyDeathMode.UntilVictory && Pending;
     internal bool Pending => !done && body && (mode == EnemyDeathMode.Fade || elapsed < hit + hold);
 
     internal EnemyDeathVisual(BaseCharacter owner, SpriteRenderer renderer, BattleVisualProfile profile)
     {
         Owner = owner;
         source = renderer;
-        mode = profile.enemyDeathMode;
+        mode = profile ? profile.enemyDeathMode : EnemyDeathMode.Fade;
         var animator = owner.GetComponent<CharacterAnimator>();
         Vector2 facing = animator ? animator.FacingDirection : Vector2.down;
-        var hitClip = profile.hurt?.ForDirection(facing);
+        var hitClip = profile ? profile.hurt?.ForDirection(facing) : null;
         hit = hitClip ? Mathf.Max(0, profile.deathHitDuration) : 0;
-        hold = Mathf.Max(0, profile.deathHoldDuration);
-        fade = Mathf.Max(0, profile.deathFadeDuration);
+        hold = profile ? Mathf.Max(0, profile.deathHoldDuration) : .12f;
+        fade = Mathf.Max(0, profile ? profile.deathFadeDuration : owner.characterData.visualFallbacks.fadeSeconds);
         hurt = new BattleSpriteSampler(hitClip);
-        dead = new BattleSpriteSampler(profile.defeat?.ForDirection(facing));
+        dead = new BattleSpriteSampler(profile ? profile.defeat?.ForDirection(facing) : null);
         var go = new GameObject("Defeat " + owner.name, typeof(SpriteRenderer));
         SceneManager.MoveGameObjectToScene(go, owner.gameObject.scene);
         go.layer = source.gameObject.layer;

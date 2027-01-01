@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::QuestDefinition
   questId: ruta_corredor
   displayName: Ruta del corredor
-  description: Abre la entrada con la llave, resuelve la placa, derrota al eco y
-    a Magus, y llega a la sala.
+  description: Abre la entrada con la llave, resuelve la placa, derrota a los Blue Imp del corredor y del trono y llega a la sala.
   objectives:
   - type: 0
     targetId: llave_guardia
@@ -31,12 +30,12 @@ MonoBehaviour:
     required: 1
   - type: 3
     targetId: Corridors/eco
-    description: Derrota al eco del corredor.
+    description: Derrota al Blue Imp del corredor.
     required: 1
     parallelGroup: combates_ruta
   - type: 3
     targetId: Throne/Magus
-    description: Derrota a Magus en el trono.
+    description: Derrota al Blue Imp del trono.
     required: 1
     parallelGroup: combates_ruta
   - type: 5
