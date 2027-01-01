@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Veneno
   m_EditorClassIdentifier: Assembly-CSharp::BattleAbility
   displayName: Veneno
+  visualProfile: {fileID: 11400000, guid: a9f29a121f019514182062ba7c452971, type: 2}
   manaCost: 3
   effect: 3
   element: 0

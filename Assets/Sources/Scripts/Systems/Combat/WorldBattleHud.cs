@@ -189,13 +189,15 @@ public class WorldBattleHud : MonoBehaviour
                 card.LastProgress = progress;
                 card.TimeFill.anchorMax = new Vector2(progress, 1);
             }
-            int gaugeState = actor.IsDefeated ? 3 : actor.IsStunned ? 2 : acting ? 4 : ready ? 1 : 0;
+            int gaugeState = actor.IsDefeated ? 3 : actor.IsStunned ? 2 : acting ? 4 : ready ? 1 :
+                actor.HasStatus(BattleEffect.Slow) ? 5 : 0;
             if (card.GaugeState != gaugeState)
             {
                 card.GaugeState = gaugeState;
                 card.TimeImage.color = gaugeState == 3 ? Color.gray :
                     gaugeState == 2 ? new Color(.65f, .55f, .3f) :
                     gaugeState == 4 ? new Color(.3f, .86f, 1f) :
+                    gaugeState == 5 ? new Color(.37f, .51f, 1f) :
                     gaugeState == 1 ? new Color(.45f, .9f, 1f) : new Color(.26f, .72f, .84f);
                 card.TimeLabel.text = gaugeState == 3 ? "KO" : gaugeState == 2 ? "ATURDIDO" :
                     gaugeState == 4 ? "EN TURNO" : gaugeState == 1 ? "ATB LISTO" : "";

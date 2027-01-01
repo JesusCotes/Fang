@@ -5,7 +5,16 @@ using UnityEngine.AI;
 // Planifica el recorrido visual alrededor del objetivo sin mover los cuerpos del combate.
 public static class BattleApproachPlanner
 {
-    private static readonly float[] Angles = { 0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180 };
+    private static readonly float[] Angles = { 0, 30, -30, 60, -60 };
+
+    // La proyección sobre la malla puede cambiar de lado un destino válido.
+    // Comprueba tanto el centro físico como la posición usada para mirar al rival.
+    private static bool SameSide(Vector2 origin, Vector2 end, Vector2 offset,
+        Vector2 targetCenter, Vector2 targetPosition)
+    {
+        return Vector2.Dot(origin + offset - targetCenter, end + offset - targetCenter) > 0f &&
+               Vector2.Dot(origin - targetPosition, end - targetPosition) > 0f;
+    }
 
     // Calcula de antemano un rodeo transitable para el cuerpo completo.
     public static bool TryFormationDetour(BaseCharacter actor, Vector3 destination, LayerMask obstacles,
@@ -129,6 +138,8 @@ public static class BattleApproachPlanner
         if (radial.sqrMagnitude < .001f) return false;
         radial.Normalize();
         float separation = PartyNavigation.BodyRadius(actor) + PartyNavigation.BodyRadius(target) + .18f;
+        if (Vector2.Distance(center, targetCenter) - separation < actor.characterData.battleJumpMinDistance)
+            return false;
         var navCenter = new Vector3(center.x, center.y, actor.transform.position.z);
         bool hasNav = NavMesh.SamplePosition(navCenter, out NavMeshHit startHit, .75f, NavMesh.AllAreas)
             && Vector2.Distance(startHit.position, center) <= .75f;
@@ -145,7 +156,8 @@ public static class BattleApproachPlanner
                 end = (Vector2)hit.position - offset;
             }
             else if (actor.CurrentType != CharacterType.Player) continue;
-            if (Vector2.Distance(end + offset, targetCenter) < separation - .08f ||
+            if (!SameSide(origin, end, offset, targetCenter, target.transform.position) ||
+                Vector2.Distance(end + offset, targetCenter) < separation - .08f ||
                 Vector2.Distance(origin, end) < Mathf.Max(.1f, actor.characterData.battleJumpMinDistance) ||
                 !CanLand(actor, end, obstacles)) continue;
             landing = end;
@@ -188,6 +200,7 @@ public static class BattleApproachPlanner
                 if (!NavMesh.SamplePosition(requested, out NavMeshHit endHit, .3f, NavMesh.AllAreas) ||
                     Vector2.Distance(endHit.position, endCenter) > .3f) continue;
                 end = (Vector2)endHit.position - bodyOffset;
+                if (!SameSide(origin, end, bodyOffset, targetCenter, target.transform.position)) continue;
                 if (Vector2.Distance(end + bodyOffset, targetCenter) < separation - .08f) continue;
                 if (gridGoals.Count < 3) gridGoals.Add(end + bodyOffset);
                 var path = new NavMeshPath();
@@ -206,6 +219,7 @@ public static class BattleApproachPlanner
             else
             {
                 var direct = new List<Vector2> { origin, end };
+                if (!SameSide(origin, end, bodyOffset, targetCenter, target.transform.position)) continue;
                 if (ClearRoute(direct, bodyOffset, radius, actor, obstacles)) return Offsets(direct, origin);
             }
 

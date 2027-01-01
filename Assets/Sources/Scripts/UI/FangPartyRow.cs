@@ -18,9 +18,17 @@ public sealed class FangPartyRow : MonoBehaviour
     private Vector2 from, target;
     private Vector3 markerScale;
     private bool initialized, entered;
+    private Image atbImage;
+    private Color normalAtb;
+
+    public void SetSlowed(bool slowed)
+    {
+        if (atbImage) atbImage.color = slowed ? new Color32(98, 158, 255, 255) : normalAtb;
+    }
 
     public void Prepare(int index)
     {
+        if (!atbImage && Atb && Atb.TryGetComponent(out atbImage)) normalAtb = atbImage.color;
         delay = Mathf.Min(index * stagger, .2f);
         markerScale = Marker.transform.localScale;
         if (!TryGetComponent(out fade)) fade = gameObject.AddComponent<CanvasGroup>();

@@ -149,7 +149,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: idle_front
+      name: Magus_0
       rect:
         serializedVersion: 2
         x: 7
@@ -164,14 +164,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ca92fbd6aa9f3f244b80e76368a40e9f
-      internalID: 1686713636
+      spriteID: 23b863999d68f974f865a4e482d50083
+      internalID: -1713530896
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: idle_left
+      name: Magus_1
       rect:
         serializedVersion: 2
         x: 31
@@ -186,14 +186,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2819b085447f4784a8b717a325808c87
-      internalID: 1879865870
+      spriteID: e7308cb24b3bb50418b27acab0f69a73
+      internalID: -1383317340
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: idle_back
+      name: Magus_2
       rect:
         serializedVersion: 2
         x: 50
@@ -208,14 +208,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 92c6c5dfe7d409145b91d940f0fd7d8f
-      internalID: 54916637
+      spriteID: 32d57ceb91826c147adfec04187cd64d
+      internalID: 831452396
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_3
+      name: Magus_3
       rect:
         serializedVersion: 2
         x: 77
@@ -230,14 +230,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 94963a5933c6d02438fff0665af3521f
-      internalID: -2113651124
+      spriteID: 3a2d32ad28a9b2b4697c8d5b7e7eb530
+      internalID: -137151028
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_4
+      name: Magus_4
       rect:
         serializedVersion: 2
         x: 101
@@ -252,520 +252,520 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bc30e4a946fcae640bf4900887fcdb95
-      internalID: -1855452693
+      spriteID: d1cb7bcc897ef0c45916cb5f6ec51eec
+      internalID: 251737214
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_5
+      name: Magus_5
       rect:
         serializedVersion: 2
         x: 125
         y: 333
         width: 36
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 07c56e777179cf64fad02aaf89f266bd
-      internalID: 1123998940
+      spriteID: b1f57c7bdc523e1449d374b56283d887
+      internalID: 408716352
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_6
+      name: Magus_6
       rect:
         serializedVersion: 2
         x: 164
         y: 333
         width: 36
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 06f279513d4ab2e4a83583ffadd8bfa3
-      internalID: -729888349
+      spriteID: f9eda73fb76eafe4d84b5d7ecd0b8aad
+      internalID: 781706461
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_7
+      name: Magus_7
       rect:
         serializedVersion: 2
         x: 203
         y: 333
         width: 36
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0ebb36374ad07374fb94b10d4760956b
-      internalID: 344599867
+      spriteID: beb4216dbb6899140988181e719be5f1
+      internalID: -1161695661
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_8
+      name: Magus_8
       rect:
         serializedVersion: 2
         x: 246
         y: 333
         width: 30
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 9
+      pivot: {x: 0.3333333333333333, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b24f3d9aebd7aa544b415aa636884f6f
-      internalID: 382482998
+      spriteID: 8ef35f5684cf3424bb8353e5792bf4e2
+      internalID: 160990696
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_9
+      name: Magus_9
       rect:
         serializedVersion: 2
         x: 283
         y: 332
         width: 31
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 9
+      pivot: {x: 0.3225806451612903, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: af726c654c0c90b48be0e46c4ea310bd
-      internalID: -89445270
+      spriteID: ce766973e1e66f341bbe91d8fb80c16a
+      internalID: -141091472
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_10
+      name: Magus_10
       rect:
         serializedVersion: 2
         x: 319
         y: 332
         width: 30
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 9
+      pivot: {x: 0.5666666666666667, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 14a5613d741e1cb45858f950da79aa25
-      internalID: -59469066
+      spriteID: 13125d82d0bbf21498f0c9e88d77f560
+      internalID: 2004653373
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_11
+      name: Magus_11
       rect:
         serializedVersion: 2
         x: 353
         y: 331
         width: 26
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 9
+      pivot: {x: 0.5769230769230769, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f3e5d762950102d49af2520afebdd14a
-      internalID: 1953668512
+      spriteID: 5d07cc5622e95dd4d94617696ad9ee28
+      internalID: 1323429604
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_12
+      name: Magus_12
       rect:
         serializedVersion: 2
         x: 386
         y: 335
         width: 25
         height: 29
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bb1207c9952413f4eb2271a414b06f4f
-      internalID: 1500937937
+      spriteID: 9f6a6b90e8068fb428651222011ae198
+      internalID: -1329336743
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_13
+      name: Magus_13
       rect:
         serializedVersion: 2
         x: 418
         y: 335
         width: 18
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 509f9bde0b38bd347aec7b59407dbb15
-      internalID: 1790889430
+      spriteID: 835ca2ce79102f64ca2e05eea61cb308
+      internalID: 1393458057
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_14
+      name: Magus_14
       rect:
         serializedVersion: 2
         x: 438
         y: 334
         width: 29
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e41e240e3bcf248429d6b0122f1dd605
-      internalID: -2117776123
+      spriteID: 008ae1e84e6d8184f8759ce8aa6de737
+      internalID: -1053880459
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_15
+      name: Magus_15
       rect:
         serializedVersion: 2
         x: 472
         y: 333
         width: 21
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f84bcbde9b99fdf4399c8cecaf4cba25
-      internalID: -150978217
+      spriteID: 66e5833f56f1bf248aab8b187e5bfbc4
+      internalID: 672558812
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_16
+      name: Magus_16
       rect:
         serializedVersion: 2
         x: 497
         y: 332
         width: 30
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 379bba294056cc04b8ca8ae0b85b5a98
-      internalID: 86392455
+      spriteID: b91157ada2fe73c44afe658d6d9f879f
+      internalID: 650490759
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_17
+      name: Magus_17
       rect:
         serializedVersion: 2
         x: 537
         y: 332
         width: 18
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8a04681566a226e4fb8c686445840cbf
-      internalID: 1744060737
+      spriteID: 13f05bbaa012ed54ba6ba7dfa689a94c
+      internalID: -2040683446
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_18
+      name: Magus_18
       rect:
         serializedVersion: 2
         x: 560
         y: 332
         width: 18
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6deda6a5adf69484ca300fe38225b935
-      internalID: 1528945808
+      spriteID: 581496775e035b94da06bc76cf6be199
+      internalID: 1993891289
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_19
+      name: Magus_19
       rect:
         serializedVersion: 2
         x: 583
         y: 332
         width: 15
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 59ee8296b10086442b5f30f377a0bf3a
-      internalID: -900019961
+      spriteID: 11747f5aa8308ed4292238db16c1b0a6
+      internalID: -676000956
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_20
+      name: Magus_20
       rect:
         serializedVersion: 2
         x: 603
         y: 332
         width: 15
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e233e27d6afcec14c9dfc19272f2f2f4
-      internalID: -841225829
+      spriteID: 63365ca27fd54104bb25c3bb6154e584
+      internalID: -2018859232
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_21
+      name: Magus_21
       rect:
         serializedVersion: 2
         x: 623
         y: 332
         width: 19
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c8d324c84ca1a0e448a49187826571ac
-      internalID: 2128788068
+      spriteID: e50a1dc06154e4842b1f45a1e68ebdd9
+      internalID: -1188628524
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_22
+      name: Magus_22
       rect:
         serializedVersion: 2
         x: 646
         y: 332
         width: 19
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ac75985abac2cac4588f5aa2dd21b9ff
-      internalID: 1623373
+      spriteID: eda6191ea5e8f1b4fa9cd60610226120
+      internalID: 1078484582
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_23
+      name: Magus_23
       rect:
         serializedVersion: 2
         x: 670
         y: 330
         width: 19
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c548873a93828d14495a3dd75bf6a4d9
-      internalID: -138566156
+      spriteID: 607b3900e5320784d9d458bba48d1383
+      internalID: -1270426333
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_24
+      name: Magus_24
       rect:
         serializedVersion: 2
         x: 692
         y: 330
         width: 19
         height: 31
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5c532fb0490766e498ed7b8ccd7a8890
-      internalID: 432819940
+      spriteID: 63a742d1ce65b7646ae0bc71b375524f
+      internalID: 1270703655
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_25
+      name: Magus_25
       rect:
         serializedVersion: 2
         x: 714
         y: 330
         width: 16
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 04a20dea092924c4498e2504c695b20c
-      internalID: 2031591000
+      spriteID: 095f1f5dd67bb9d46b3e46e8cfe2cb00
+      internalID: 848679967
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_26
+      name: Magus_26
       rect:
         serializedVersion: 2
         x: 733
         y: 330
         width: 16
         height: 31
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 095f4d810d09ea64784e9ee430ccef86
-      internalID: -55883560
+      spriteID: cce045ba1ce19ec43898556049382030
+      internalID: 2041393702
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_27
+      name: Magus_27
       rect:
         serializedVersion: 2
         x: 753
         y: 330
         width: 16
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 17779bddebe3a304f8d95c43fe538691
-      internalID: -2008822937
+      spriteID: c4ef113fdf39b044db0c33b3ccc1868c
+      internalID: 1746281116
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_front_1
+      name: Magus_28
       rect:
         serializedVersion: 2
         x: 6
@@ -780,14 +780,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5757be2ed79360e4c98bab563ca5a5a0
-      internalID: -1635376189
+      spriteID: ec1df23f29702fb4eb01d2d426d77d53
+      internalID: 895478848
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_front_2
+      name: Magus_29
       rect:
         serializedVersion: 2
         x: 31
@@ -802,14 +802,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bd6129e4d176ca745875ebee9c89d6e2
-      internalID: 1352906970
+      spriteID: ff500486649c96f40bd6de998b6219e4
+      internalID: 1361086645
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_front_3
+      name: Magus_30
       rect:
         serializedVersion: 2
         x: 58
@@ -824,14 +824,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 66f174bf87a308d44adfa7cbba61ccc1
-      internalID: -806367719
+      spriteID: bca209141e6a4114eb9af8ff040420e6
+      internalID: 1472280456
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_front_4
+      name: Magus_31
       rect:
         serializedVersion: 2
         x: 83
@@ -846,14 +846,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6fc9fa7f72c5d154ead18ab24fbfb811
-      internalID: 2054982875
+      spriteID: 21a22b3d25876174680ff85b541ceb37
+      internalID: -198529277
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_front_5
+      name: Magus_32
       rect:
         serializedVersion: 2
         x: 110
@@ -868,14 +868,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8b9b2ac1957cf364a9f68f0d5f9d3855
-      internalID: -602770082
+      spriteID: d4f6014a0d2a8d9438337200b5b7c841
+      internalID: -1866308491
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_front_6
+      name: Magus_33
       rect:
         serializedVersion: 2
         x: 137
@@ -890,14 +890,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3d6a077fcf0e5894aa2358321a639dbf
-      internalID: 166934272
+      spriteID: 9e6529c5ff83aac43aff345dcad06fad
+      internalID: 1106333473
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: run_front_1
+      name: Magus_34
       rect:
         serializedVersion: 2
         x: 170
@@ -912,14 +912,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 20a120aab690e02439acd75c9738e1c2
-      internalID: 719415727
+      spriteID: 59d758a6e8606bb4b872ce43bff351a2
+      internalID: 725504963
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: run_front_2
+      name: Magus_35
       rect:
         serializedVersion: 2
         x: 206
@@ -934,14 +934,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6fd152b90030f0a43acc7e542653f4dd
-      internalID: 886176995
+      spriteID: 688a9113ff092b7429caaf3018486784
+      internalID: -1345852766
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: run_front_3
+      name: Magus_36
       rect:
         serializedVersion: 2
         x: 240
@@ -956,14 +956,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 400ce0f87c6bda14dbae0161ae9a8d7a
-      internalID: 819648392
+      spriteID: 1ccc86d5030d83a489fe5f1813aeb984
+      internalID: -475880964
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: run_front_4
+      name: Magus_37
       rect:
         serializedVersion: 2
         x: 275
@@ -978,432 +978,432 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8e21be3514ec25d4194c902b3ed0edc3
-      internalID: -1233377929
+      spriteID: 3c97450f67988844897ab1360534f87a
+      internalID: 500499409
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_38
+      name: Magus_38
       rect:
         serializedVersion: 2
         x: 318
         y: 285
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 556c2ae249a56b94482488112b2947a6
-      internalID: 1401976051
+      spriteID: 4a380c0610631694d82ee25ceb4ba1fd
+      internalID: 353858066
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_39
+      name: Magus_39
       rect:
         serializedVersion: 2
         x: 344
         y: 285
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3ea128ab7eb05a54bba217219695fe81
-      internalID: 364375286
+      spriteID: 47066c90422e0db4781bb853dbb361c1
+      internalID: 25158310
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_40
+      name: Magus_40
       rect:
         serializedVersion: 2
         x: 369
         y: 285
         width: 24
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7b9bcddad27196145ab52a2ba1064930
-      internalID: 583152917
+      spriteID: a71de6dcb7114724385bc3e999116e60
+      internalID: -1734337881
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_41
+      name: Magus_41
       rect:
         serializedVersion: 2
         x: 396
         y: 285
         width: 16
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 408215a03fdfbb44e8f7299d83c7b166
-      internalID: 1959229609
+      spriteID: 6fc37ca7aca041446933a87cbc33ca3b
+      internalID: 1363414721
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_42
+      name: Magus_42
       rect:
         serializedVersion: 2
         x: 416
         y: 285
         width: 32
         height: 31
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cc1da7c04036b714d9161e374c59a167
-      internalID: -875767835
+      spriteID: 56490273ef6894043944049ab8ce8f8e
+      internalID: -577386933
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_43
+      name: Magus_43
       rect:
         serializedVersion: 2
         x: 451
         y: 285
         width: 30
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 93ac5c4424d05524b96efd226f0edb34
-      internalID: -1555134314
+      spriteID: ae3ed8677a4b85b41a69503ec9b156af
+      internalID: -1025429060
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_44
+      name: Magus_44
       rect:
         serializedVersion: 2
         x: 486
         y: 285
         width: 21
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0504d0878a1f39449a62df68760f049e
-      internalID: 1958176218
+      spriteID: df8c2bad3f472a249a6695a2ad246b9a
+      internalID: 440387797
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_45
+      name: Magus_45
       rect:
         serializedVersion: 2
         x: 521
         y: 284
         width: 23
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: dec7fcb18d859eb4f84cb54856479756
-      internalID: -564908145
+      spriteID: 99ab4d29d3f4c914ca657e34a24f6c2e
+      internalID: -73550066
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_46
+      name: Magus_46
       rect:
         serializedVersion: 2
         x: 547
         y: 283
         width: 23
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e9d58c9744c0b2e439446f227e8b7bc0
-      internalID: -859376814
+      spriteID: ae614f9aa07018f47b657ebc67373af3
+      internalID: -123706491
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_47
+      name: Magus_47
       rect:
         serializedVersion: 2
         x: 576
         y: 282
         width: 23
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fccdce117d7091b4f97bf560f083b3f7
-      internalID: -1050165744
+      spriteID: 9e998658be8d4f841a70eb510798e3a3
+      internalID: 1129109675
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_48
+      name: Magus_48
       rect:
         serializedVersion: 2
         x: 601
         y: 281
         width: 23
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ba52b6eecee89e241af7292ad8bb7d73
-      internalID: -1631455357
+      spriteID: 5f812076bc56cbb479bfa545767308da
+      internalID: -1659449402
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_49
+      name: Magus_49
       rect:
         serializedVersion: 2
         x: 635
         y: 280
         width: 15
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8f99ab68653e93a47b3f094b8ba165d8
-      internalID: -1793037323
+      spriteID: 8afe781da039035499e611a589c38961
+      internalID: 778737471
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_50
+      name: Magus_50
       rect:
         serializedVersion: 2
         x: 655
         y: 280
         width: 15
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fb03e3c7a1d88a04bb7c72f168e93cb8
-      internalID: 192834768
+      spriteID: 98fca286471ff3a459c404f7b4f43da7
+      internalID: -2051431565
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_51
+      name: Magus_51
       rect:
         serializedVersion: 2
         x: 675
         y: 280
         width: 15
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3b6ab7245efac8d4484a2b1e67f195c2
-      internalID: -287686784
+      spriteID: efad9452f2f5dcc45b366956acc5e5ef
+      internalID: 782103754
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_52
+      name: Magus_52
       rect:
         serializedVersion: 2
         x: 695
         y: 280
         width: 20
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 84ca56b3e38446149b4322f24db249ab
-      internalID: 561606831
+      spriteID: efd9828ac2de97d4e9a01f78b913786a
+      internalID: -106167625
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_53
+      name: Magus_53
       rect:
         serializedVersion: 2
         x: 718
         y: 280
         width: 20
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f91169a97f38ddc4da19c1bae38812d3
-      internalID: -816768805
+      spriteID: 640c7d9c2a9f0c145aef9dd3b470a362
+      internalID: -2118460658
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_54
+      name: Magus_54
       rect:
         serializedVersion: 2
         x: 740
         y: 280
         width: 21
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: aaed9e57cd210b249ba2a5159fddbf97
-      internalID: -1117407190
+      spriteID: 2e7482cdc24c7fb4398fa1372ba81b3c
+      internalID: 1080287579
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_55
+      name: Magus_55
       rect:
         serializedVersion: 2
         x: 766
         y: 280
         width: 16
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c885936ca6bf28943b39558e747a9a86
-      internalID: -1527652050
+      spriteID: 15f5a22d5ba387446ab529acfaa9d846
+      internalID: 524310137
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_56
+      name: Magus_56
       rect:
         serializedVersion: 2
         x: 788
         y: 280
         width: 16
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 47daea37042b4e94e80aafe92cb8ddea
-      internalID: 1354833360
+      spriteID: f4d50a4dc212ca947959df93c52e4011
+      internalID: -125987784
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_left_1
+      name: Magus_57
       rect:
         serializedVersion: 2
         x: 8
@@ -1418,14 +1418,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: eccdc318607f6e9499c5de7a5e991c76
-      internalID: 1916885360
+      spriteID: 5ea4b4ab6ad7eae4ca9659dc7147ab96
+      internalID: -1095472356
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_left_2
+      name: Magus_58
       rect:
         serializedVersion: 2
         x: 30
@@ -1440,14 +1440,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 97342abf785c6c047affaaae936e9429
-      internalID: 865344192
+      spriteID: e63279148c421cc4db6ee3b90f1c3130
+      internalID: 1247359823
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_left_3
+      name: Magus_59
       rect:
         serializedVersion: 2
         x: 52
@@ -1462,14 +1462,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bd3e46cbb8d272b40b5622e5137af932
-      internalID: -2137146091
+      spriteID: af31a3c5b765b1949898c8d46f66dd3f
+      internalID: 310831610
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_left_4
+      name: Magus_60
       rect:
         serializedVersion: 2
         x: 78
@@ -1484,14 +1484,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 62044a8278416044f96d51b2df5b9387
-      internalID: -1775026881
+      spriteID: a3b73148d51f3dc4ebbbb39a3e2389c7
+      internalID: 97721178
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_left_5
+      name: Magus_61
       rect:
         serializedVersion: 2
         x: 102
@@ -1506,14 +1506,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e05b0d8e3b832a949ada0dce4b0740e2
-      internalID: -2130275844
+      spriteID: fd19df653223fa446b40211da3ffe78e
+      internalID: 791573748
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_left_6
+      name: Magus_62
       rect:
         serializedVersion: 2
         x: 123
@@ -1528,14 +1528,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e7db3e03465bf464f9dc66861daaca13
-      internalID: -234293872
+      spriteID: 82cd9841ca89917419f154e99f3112d7
+      internalID: -2041901192
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: run_left_1
+      name: Magus_63
       rect:
         serializedVersion: 2
         x: 153
@@ -1550,14 +1550,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fca63c709d9724a4a815813e4e817504
-      internalID: -1029241764
+      spriteID: a3a34c427eb61f542870c254dd6c7693
+      internalID: 1505459882
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: run_left_2
+      name: Magus_64
       rect:
         serializedVersion: 2
         x: 190
@@ -1572,14 +1572,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 02482713f5d9613438ce5855a94c7a3a
-      internalID: 1267086250
+      spriteID: bbbf445cd7cb6614db75b7d67396ef59
+      internalID: 1729306444
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: run_left_3
+      name: Magus_65
       rect:
         serializedVersion: 2
         x: 226
@@ -1594,14 +1594,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b31620acd9974e843bfb94cb6a5c72ea
-      internalID: 1359318547
+      spriteID: a7791963586e0784cbe56fdc79477464
+      internalID: 902696732
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: run_left_4
+      name: Magus_66
       rect:
         serializedVersion: 2
         x: 263
@@ -1616,344 +1616,344 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e406911290b518347ba623e35f33b055
-      internalID: -4221951
+      spriteID: 30a409b2faaa1ec409cb541ac8598334
+      internalID: -977686252
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_67
+      name: Magus_67
       rect:
         serializedVersion: 2
         x: 315
         y: 238
         width: 21
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b49873d603fb76a498afdb224b4f45e3
-      internalID: 851591558
+      spriteID: d52f0f222c230ab46bc9b67f0feebf38
+      internalID: 920395653
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_68
+      name: Magus_68
       rect:
         serializedVersion: 2
         x: 339
         y: 238
         width: 20
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f43a0d614628f2d45993cf73ff0d1baa
-      internalID: -2126667479
+      spriteID: 84a2f5fea872e4e46b23efaf51c812fb
+      internalID: -1674781047
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_69
+      name: Magus_69
       rect:
         serializedVersion: 2
         x: 362
         y: 238
         width: 21
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3c00c8391d79f83479363cf9ed0aa315
-      internalID: 630084299
+      spriteID: c0c2c68414d3aa54987a3826fc466f6c
+      internalID: 794536127
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_70
+      name: Magus_70
       rect:
         serializedVersion: 2
         x: 387
         y: 238
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 304227cc8a7f8e34bbdb9859b9bce2e5
-      internalID: 1063079939
+      spriteID: 909bf9e50edc7b146945c9704b629950
+      internalID: -59686033
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_71
+      name: Magus_71
       rect:
         serializedVersion: 2
         x: 412
         y: 238
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 961047302e4707444a11b52c3a6426f2
-      internalID: -668183296
+      spriteID: 6172c77e4e682c8419ce061e80a1961f
+      internalID: 1391228495
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_72
+      name: Magus_72
       rect:
         serializedVersion: 2
         x: 438
         y: 238
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ec22ef6dd0348314bad3342619e2d626
-      internalID: 2058249877
+      spriteID: 4a2d7538d7733ef4281feac9b0ee304e
+      internalID: -470842208
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_73
+      name: Magus_73
       rect:
         serializedVersion: 2
         x: 463
         y: 238
         width: 21
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e8f0f65f163216c4fb4d7094f67a6c1f
-      internalID: -1527531733
+      spriteID: 783a96353cd1e7143b3c85d6d8c6cf36
+      internalID: -1068115838
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_74
+      name: Magus_74
       rect:
         serializedVersion: 2
         x: 487
         y: 238
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a44a8fc3a265a5946bf25ccff06ff6ce
-      internalID: -2139189911
+      spriteID: 59e81ceab7346674189b79a8b73af803
+      internalID: -320719748
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_75
+      name: Magus_75
       rect:
         serializedVersion: 2
         x: 512
         y: 238
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c489b31bb2ca88a4588224ae4db1bf32
-      internalID: -544068638
+      spriteID: 8b52065320df9ce45b063593290b8243
+      internalID: 1204442857
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_76
+      name: Magus_76
       rect:
         serializedVersion: 2
         x: 537
         y: 238
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 63f55cce321e6f240a8d9a6304baaddc
-      internalID: -1386773051
+      spriteID: 40a6e739bcc59814d8f1c0a8afc4b52a
+      internalID: 1659352348
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_77
+      name: Magus_77
       rect:
         serializedVersion: 2
         x: 564
         y: 238
         width: 30
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b6fab8be94bc55b4d8de0c739b5036c0
-      internalID: 204448958
+      spriteID: 6ed2d335cd62819458e162c24b6b45ce
+      internalID: 854167863
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_78
+      name: Magus_78
       rect:
         serializedVersion: 2
         x: 598
         y: 238
         width: 32
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7a7473ce8cd23364aaede43346afc62b
-      internalID: -533174147
+      spriteID: bf086953f7477f7438b416f013de6aff
+      internalID: -28282794
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_79
+      name: Magus_79
       rect:
         serializedVersion: 2
         x: 633
         y: 238
         width: 30
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 75adae492bcd8e940af8bf4de928ab28
-      internalID: 1140637311
+      spriteID: fede04432f7cb534ab4f7e11c562ae9c
+      internalID: 748368679
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_80
+      name: Magus_80
       rect:
         serializedVersion: 2
         x: 667
         y: 238
         width: 31
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4220e61b2564d4d47b59758269846925
-      internalID: -1859119565
+      spriteID: 7613f4663ee1037418ee404f6cb87391
+      internalID: -510306845
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_81
+      name: Magus_81
       rect:
         serializedVersion: 2
         x: 718
         y: 212
         width: 48
         height: 48
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f7b44be1d3a50ab41b6be1527abc7bbf
-      internalID: 1414841660
+      spriteID: cce2ed2ede9b2f545ade8919c11d68b9
+      internalID: -831104028
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_back_1
+      name: Magus_82
       rect:
         serializedVersion: 2
         x: 6
@@ -1968,14 +1968,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9a74e6c6c28906048a87a6fd912a08ba
-      internalID: -930177808
+      spriteID: 5da48a950893d6e4781a740f12d8638e
+      internalID: -1109245965
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_back_2
+      name: Magus_83
       rect:
         serializedVersion: 2
         x: 30
@@ -1990,14 +1990,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b5964cb8f66a16543af1dfc4eb21664a
-      internalID: 1773916617
+      spriteID: 9886815c706e27746b869b598876ebfe
+      internalID: -1451285052
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_back_3
+      name: Magus_84
       rect:
         serializedVersion: 2
         x: 58
@@ -2012,14 +2012,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d361dc291e6e0ec42b26ccb80d549f56
-      internalID: -2145036174
+      spriteID: 413f46e74fe8dad46a6be6352aa5386a
+      internalID: 1470857276
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_back_4
+      name: Magus_85
       rect:
         serializedVersion: 2
         x: 84
@@ -2034,14 +2034,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4b5d30484e16e314ebfe2b07f0abe74a
-      internalID: 25508457
+      spriteID: 8372bb3807f07d84598753e7cce3766d
+      internalID: -112555979
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_back_5
+      name: Magus_86
       rect:
         serializedVersion: 2
         x: 109
@@ -2056,14 +2056,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 15129b442b4449c49a7f4bc105aa3d46
-      internalID: -1296552558
+      spriteID: 04ed58efc49ac2442b4f14e4648ef30c
+      internalID: 346758416
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: walk_back_6
+      name: Magus_87
       rect:
         serializedVersion: 2
         x: 137
@@ -2078,14 +2078,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bc8f9f1bda76e5a48a1f2c43c92a16d0
-      internalID: 857196214
+      spriteID: b62de9217e30fc44aa202eab973da683
+      internalID: -1648829021
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: run_back_1
+      name: Magus_88
       rect:
         serializedVersion: 2
         x: 166
@@ -2100,14 +2100,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a366e088f858231458aac7c3ec0f81b3
-      internalID: 973093730
+      spriteID: 5917525238cd98343ad159bf4bd9b11f
+      internalID: 1615294209
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: run_back_2
+      name: Magus_89
       rect:
         serializedVersion: 2
         x: 197
@@ -2122,14 +2122,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7065b17b85dc62541a8163fa6a108a23
-      internalID: 1916531304
+      spriteID: 2420cb75fc1d08643969890dd61a2634
+      internalID: -297594121
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: run_back_3
+      name: Magus_90
       rect:
         serializedVersion: 2
         x: 230
@@ -2144,14 +2144,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d06fbf149fdd69e4a88c1d976f9968be
-      internalID: -1216952156
+      spriteID: eff8899b8c138be47bd277a3516f5796
+      internalID: -1698008072
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: run_back_4
+      name: Magus_91
       rect:
         serializedVersion: 2
         x: 262
@@ -2166,1900 +2166,1702 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f11d35dfe8650af4faa0d226500bf6dc
-      internalID: -1525943333
+      spriteID: 4d17f3722b36d774da1bc4d23e6690d3
+      internalID: 2102179668
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_92
+      name: Magus_92
       rect:
         serializedVersion: 2
         x: 307
         y: 200
         width: 29
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5ee5fb38af955ff4db7d09527a6a5f2b
-      internalID: 1515413021
+      spriteID: edf9bc7509e955f47801d99c19902827
+      internalID: -1980149868
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_93
+      name: Magus_93
       rect:
         serializedVersion: 2
         x: 339
         y: 200
         width: 20
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 348e72fda430cbc4c8c7ce1576579520
-      internalID: 1215078630
+      spriteID: df9a168f6ca4c3a47b06792c67d8c424
+      internalID: -1893578334
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_94
+      name: Magus_94
       rect:
         serializedVersion: 2
         x: 363
         y: 200
         width: 21
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e0330914f559a634fb13557747e61f82
-      internalID: 2110469014
+      spriteID: 609c0892205684946b30a86dacc34db3
+      internalID: 2103014312
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_95
+      name: Magus_95
       rect:
         serializedVersion: 2
         x: 388
         y: 200
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fdac0f276d017ac4db596f2f3ea7f6c2
-      internalID: 581705135
+      spriteID: 6e1651bfe181fd94295896265cfdea4a
+      internalID: 1747650623
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_96
+      name: Magus_96
       rect:
         serializedVersion: 2
         x: 414
         y: 200
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 09f3a9184529e0d42af4730cbf309494
-      internalID: 112860773
+      spriteID: 4b9f1d878cf92d74ebd22235b11f4d60
+      internalID: 2111691329
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_97
+      name: Magus_97
       rect:
         serializedVersion: 2
         x: 439
         y: 200
         width: 21
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9e9d5e5b2c499f24287024736e25c5fb
-      internalID: -1003374605
+      spriteID: 958529c9be5b74f4cb9d21a644358ace
+      internalID: -374113306
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_98
+      name: Magus_98
       rect:
         serializedVersion: 2
         x: 463
         y: 200
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 30ea3dd688faef844ac777ce7d7843e6
-      internalID: -1854576436
+      spriteID: 2fddf8f693782e74c8ad4f961b06dcf3
+      internalID: -1653068242
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_99
+      name: Magus_99
       rect:
         serializedVersion: 2
         x: 488
         y: 200
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ef7eb8b2cbbad324fbc7a5b308173ad9
-      internalID: 315727433
+      spriteID: 9b8e752c4c0152e4fafadaa6d29f4ac8
+      internalID: -559302985
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_100
+      name: Magus_100
       rect:
         serializedVersion: 2
         x: 514
         y: 200
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1fdaa9a67894edf499cf8c0ed50376ac
-      internalID: -813208142
+      spriteID: 0399c351bde7f0a478c82214e5c8874f
+      internalID: -1222030634
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_101
+      name: Magus_101
       rect:
         serializedVersion: 2
         x: 541
         y: 200
         width: 30
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2b5cc251cd74339479cff0fafaf2f9bd
-      internalID: -417248870
+      spriteID: 6f5978523b7891e4086c3088ac3407e2
+      internalID: -691714785
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_102
+      name: Magus_102
       rect:
         serializedVersion: 2
         x: 576
         y: 199
         width: 32
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3c58bcfd063564c48b3995fbcf3a585a
-      internalID: -1796245125
+      spriteID: 3d33f8369a3d0d44ca8efb138af12e7b
+      internalID: 636688906
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_103
+      name: Magus_103
       rect:
         serializedVersion: 2
         x: 612
         y: 199
         width: 30
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 01267d7ee596dd2419570514cb85dac6
-      internalID: 921583687
+      spriteID: ccd35d3c34f951142a95616b7bde3d0b
+      internalID: -1965511478
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_104
+      name: Magus_104
       rect:
         serializedVersion: 2
         x: 647
         y: 199
         width: 31
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c2a9a7838032c3b44a3fdefca0a2b25d
-      internalID: 1110827018
+      spriteID: 11219d1f4b99bb046859a0fde5c27487
+      internalID: -1479344535
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_105
+      name: Magus_105
       rect:
         serializedVersion: 2
         x: 732
         y: 194
         width: 16
         height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 74d96fa4473895c4289efebff872e000
-      internalID: -1559058142
+      spriteID: 7d7f66ee92702de49be9fba9a1dd26b4
+      internalID: 2105476637
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_106
+      name: Magus_106
       rect:
         serializedVersion: 2
         x: 12
         y: 159
         width: 30
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6201b075b6639ae49915e256e6fcf310
-      internalID: 879956630
+      spriteID: 861c7cc1e1e0b4c4fa6b02bcc33c6a7e
+      internalID: -370086015
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_107
+      name: Magus_107
       rect:
         serializedVersion: 2
         x: 50
         y: 158
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d49b50d363deae04daddd734c25fc53e
-      internalID: -329545782
+      spriteID: ed4c91f6e3737e84180817bc15dc7aae
+      internalID: 2049695508
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_108
+      name: Magus_108
       rect:
         serializedVersion: 2
         x: 76
         y: 158
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a0bc37fd5e570b8429908af0c2ea4c3d
-      internalID: 83784889
+      spriteID: 36a433bea18fc8247bd1066e8af41e6b
+      internalID: 89290206
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_109
+      name: Magus_109
       rect:
         serializedVersion: 2
         x: 102
         y: 158
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8702d9e31f7f068449aaca6368170d23
-      internalID: -251260213
+      spriteID: c7d4bf9b284773d498e2f20a9d5a7661
+      internalID: -859091798
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_110
+      name: Magus_110
       rect:
         serializedVersion: 2
         x: 127
         y: 158
         width: 22
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: dbd1cde0db7e6374f87f53ef5087c76b
-      internalID: -621776998
+      spriteID: 173258918c53c4e4dbb750efecb87966
+      internalID: 529215762
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_111
+      name: Magus_111
       rect:
         serializedVersion: 2
         x: 162
         y: 157
         width: 20
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8e36c9e4eb9598448ad8c5103faa4f94
-      internalID: 474909613
+      spriteID: 553090226bc69f345ad599f85642aad2
+      internalID: -1258489117
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_112
+      name: Magus_112
       rect:
         serializedVersion: 2
         x: 186
         y: 157
         width: 20
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c741f027bda12d04f80c1def4c9a4f49
-      internalID: 786007952
+      spriteID: 40284040f56de464e9372e6e4725299e
+      internalID: 1450011977
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_113
+      name: Magus_113
       rect:
         serializedVersion: 2
         x: 210
         y: 157
         width: 20
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9aab9d568f5c8cd4c860f474e6b89b24
-      internalID: -66406737
+      spriteID: 9409061a599584e49b5ded8597086d2a
+      internalID: -2048651716
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_114
+      name: Magus_114
       rect:
         serializedVersion: 2
         x: 233
         y: 157
         width: 20
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: aa508629493ade14d936d8b122acb947
-      internalID: 1831250277
+      spriteID: 80ffc14a28c05a34e8e78f69f237b556
+      internalID: -1882019501
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_115
+      name: Magus_115
       rect:
         serializedVersion: 2
         x: 313
         y: 158
         width: 16
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 165f1d3d65ed61744853536f142195f9
-      internalID: 1992574078
+      spriteID: 13c8f2ce435331f45a69b5677e52832c
+      internalID: -1678834121
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_116
+      name: Magus_116
       rect:
         serializedVersion: 2
         x: 333
         y: 158
         width: 18
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a9b9f97b1aa1adb488182f916502af48
-      internalID: 715515269
+      spriteID: 0f127a5b3f7bb4642aa66212d011f7ad
+      internalID: -723120500
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_117
+      name: Magus_117
       rect:
         serializedVersion: 2
         x: 355
         y: 158
         width: 23
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0c3bca50dca43464ca4f10db45c95804
-      internalID: -1678978027
+      spriteID: c801a60da7249d748b3e21cec5911bb4
+      internalID: 110356418
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_118
+      name: Magus_118
       rect:
         serializedVersion: 2
         x: 385
         y: 158
         width: 18
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6a93126e038cdae468e6408a75429b28
-      internalID: 1447722007
+      spriteID: 1a94abc997e7331408109d7fe6c39943
+      internalID: 756961818
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_119
+      name: Magus_119
       rect:
         serializedVersion: 2
         x: 408
         y: 158
         width: 18
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 248cf2fe60d10034fa6e08bdfe54f13a
-      internalID: -1926115768
+      spriteID: 5dec553c2123d0b4aac5afe23a41ab63
+      internalID: 730797258
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_120
+      name: Magus_120
       rect:
         serializedVersion: 2
         x: 431
         y: 158
         width: 23
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 27569ce1a409f3f42857f583ff349a58
-      internalID: 2108256997
+      spriteID: 4e1b9b4dfe27b454fbc4aef64af126a1
+      internalID: -996564572
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_121
+      name: Magus_121
       rect:
         serializedVersion: 2
         x: 461
         y: 158
         width: 16
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9fdcfdc5cfff3474bb63424912ae2d3c
-      internalID: -443863033
+      spriteID: 9aa9f5fe62f84a64f873ca1f338bae27
+      internalID: -693064565
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_122
+      name: Magus_122
       rect:
         serializedVersion: 2
         x: 485
         y: 158
         width: 16
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fa4a2c455668a094791b76bce3bc41d5
-      internalID: -1520540485
+      spriteID: ef29e938466f3124ebc09582688a60b7
+      internalID: -1227772590
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_123
+      name: Magus_123
       rect:
         serializedVersion: 2
         x: 508
         y: 158
         width: 16
         height: 36
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e015783ff889a6447a6a8e00df41e6c3
-      internalID: -227324889
+      spriteID: c412c0ca277efbe40b86192e75b0dc0b
+      internalID: -2020948103
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_124
+      name: Magus_124
       rect:
         serializedVersion: 2
         x: 532
         y: 158
         width: 24
         height: 36
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e244c467dbdf8f44294a64a30cc487b0
-      internalID: -2044001639
+      spriteID: 1b0f359dfbc0f434e91bd656e5947ed7
+      internalID: -360240854
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_125
+      name: Magus_125
       rect:
         serializedVersion: 2
         x: 561
         y: 157
         width: 24
         height: 36
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e606041fc7ba41a408894055dde62748
-      internalID: 1110094887
+      spriteID: 023e8ba9a8df0014cae7995eba2fcace
+      internalID: -1822909795
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_126
+      name: Magus_126
       rect:
         serializedVersion: 2
         x: 591
         y: 156
         width: 24
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d794a26b4724a1d438e6183da28e0f70
-      internalID: 685643624
+      spriteID: 515d4d2fa5520e04a9b1001b1ea7a52a
+      internalID: 62414384
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_127
+      name: Magus_127
       rect:
         serializedVersion: 2
         x: 619
         y: 156
         width: 24
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 37d2825754a9911489acfc802d662a9c
-      internalID: -1188369384
+      spriteID: 0aecb4459cdd3134d832c8d9d57b5a02
+      internalID: -1788927323
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_128
+      name: Magus_128
       rect:
         serializedVersion: 2
         x: 647
         y: 156
         width: 24
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 341b83bd906ff0f40932a5ee39761ff2
-      internalID: 641695837
+      spriteID: 68dcf2f3d6f4d4e41afae46948da85a6
+      internalID: 1079479210
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_129
+      name: Magus_129
       rect:
         serializedVersion: 2
         x: 718
         y: 174
         width: 48
         height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 515f97ec8bf504645872194403446cf9
-      internalID: 6375136
+      spriteID: 84a96f49556e30344a46bb13952ba73f
+      internalID: -1695649536
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_130
+      name: Magus_130
       rect:
         serializedVersion: 2
         x: 734
         y: 153
         width: 16
         height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 99c9c3a42c939804ab5754d685bfc912
-      internalID: 1228417973
+      spriteID: 20232d646ab4a2e4d9e3786ab1320739
+      internalID: 822705734
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_131
+      name: Magus_131
       rect:
         serializedVersion: 2
         x: 15
         y: 117
         width: 24
         height: 31
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3d8ce9d3db3efb642b83056aaaacbb35
-      internalID: -281372582
+      spriteID: 9577596970814794d94185e010f9db63
+      internalID: 1282160218
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_132
+      name: Magus_132
       rect:
         serializedVersion: 2
         x: 45
         y: 117
         width: 32
         height: 31
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: bb728dbea5126024ba9cdeea0409df5e
-      internalID: -1473699966
+      spriteID: ffa576219e0b96c48b6e9934482f227f
+      internalID: 2083075046
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_133
+      name: Magus_133
       rect:
         serializedVersion: 2
         x: 82
         y: 117
         width: 24
         height: 31
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ff915d6329296a34298e1eef7dab6ce1
-      internalID: -1098928092
+      spriteID: 5a064fbeb9ad2034eb38da70b9e8f6ab
+      internalID: -1241203577
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_134
+      name: Magus_134
       rect:
         serializedVersion: 2
         x: 110
         y: 117
         width: 24
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c55bff75c3090664d96e05a45965e304
-      internalID: 1033226108
+      spriteID: aa16eda691b31dd4fa44ca92114f085d
+      internalID: -1143330815
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_135
+      name: Magus_135
       rect:
         serializedVersion: 2
         x: 314
         y: 115
         width: 28
         height: 31
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ad10c09a445b68246bc031a0dd0f790a
-      internalID: 1055335957
+      spriteID: bbb5aa7837e220347ad26e487f97c6f5
+      internalID: -151911928
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_136
+      name: Magus_136
       rect:
         serializedVersion: 2
         x: 346
         y: 114
         width: 24
         height: 31
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9c2004d1b13a0eb4cb2ca44b1f56f982
-      internalID: 2116735123
+      spriteID: f918093c37ab9b74db6b0d4573542474
+      internalID: 1854706062
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_137
+      name: Magus_137
       rect:
         serializedVersion: 2
         x: 374
         y: 114
         width: 26
         height: 29
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f4fb50f3372774b45b55d48001b0bd44
-      internalID: 1337176913
+      spriteID: ba8c2f79462269c4680204185277c662
+      internalID: -917999216
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_138
+      name: Magus_138
       rect:
         serializedVersion: 2
         x: 405
         y: 113
         width: 24
         height: 24
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c3bd44772cfb1f64aa862536cf3d94a7
-      internalID: -408774448
+      spriteID: 711099a01aa4cd04f8f4259a0dda05b7
+      internalID: 1189603321
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_139
+      name: Magus_139
       rect:
         serializedVersion: 2
         x: 433
         y: 113
         width: 24
         height: 23
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9c74253363b2da942bf00682655b6b18
-      internalID: 494104391
+      spriteID: b487bdcb5eeb9e54d9ed14fca75115f2
+      internalID: 1899819465
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_140
+      name: Magus_140
       rect:
         serializedVersion: 2
         x: 463
         y: 113
         width: 22
         height: 27
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a1c6891df96fdea4389452a6ec820edd
-      internalID: 826987180
+      spriteID: b89e574fdb68d4047bc158a2c3b767e2
+      internalID: -26259803
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_141
+      name: Magus_141
       rect:
         serializedVersion: 2
         x: 489
         y: 113
         width: 22
         height: 26
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5a5da5b0da1c89a448b10e3b113ac2fd
-      internalID: 1571233385
+      spriteID: 68965a76a8e43524aba69a63f24ade60
+      internalID: -1060452263
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_142
+      name: Magus_142
       rect:
         serializedVersion: 2
         x: 514
         y: 112
         width: 24
         height: 23
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 88d5cd8c0039adb46a8fc059b31c8cc8
-      internalID: 1114776749
+      spriteID: 38a0666ecfc04194282e963932fdef77
+      internalID: 1290066394
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_143
+      name: Magus_143
       rect:
         serializedVersion: 2
         x: 542
         y: 112
         width: 24
         height: 24
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cb1c59ac9b0dbc84789711bacf2aaa1c
-      internalID: 392661954
+      spriteID: 68d1041fae8ba5c439380374aabc3bb5
+      internalID: -1888466511
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_144
+      name: Magus_144
       rect:
         serializedVersion: 2
         x: 569
         y: 112
         width: 32
         height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 37cd90931e2cbe94ea68920ef4db921f
-      internalID: -820420065
+      spriteID: a8ca6b8759f0d7d40b42f344baaaa26d
+      internalID: 205562356
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_145
+      name: Magus_145
       rect:
         serializedVersion: 2
         x: 609
         y: 109
         width: 15
         height: 16
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 85095ace2c710c84b88cd46c1e04e0d7
-      internalID: 1656664516
+      spriteID: 69db8c56a23359b48808fd824e403bda
+      internalID: -368233640
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_146
+      name: Magus_146
       rect:
         serializedVersion: 2
         x: 7
         y: 76
         width: 32
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d6fcab5e1a0fa304b8ce72ec32616c98
-      internalID: -367810940
+      spriteID: 10bce85f5b4c421478f3acdbeffebddc
+      internalID: 1399446445
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_147
+      name: Magus_147
       rect:
         serializedVersion: 2
         x: 45
         y: 76
         width: 32
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c85dc57f4d1de6a42bef0bf5b13b83d5
-      internalID: -1313878327
+      spriteID: 29c2eea1c9d2d9340b33f07247d61df5
+      internalID: 1567643394
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_148
+      name: Magus_148
       rect:
         serializedVersion: 2
         x: 81
         y: 76
         width: 32
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4b5fcb7935fb7c8469000c44be5824dd
-      internalID: 1454888466
+      spriteID: e9a2b2ac1f3b2da409e5ccdf21434682
+      internalID: -826692275
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_149
+      name: Magus_149
       rect:
         serializedVersion: 2
         x: 119
         y: 76
         width: 20
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 28f1ae1ad97ff2b4c88380e288a7468d
-      internalID: 513534307
+      spriteID: 678b43ae20e82304c9d685035f10ea87
+      internalID: 1332243173
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_150
+      name: Magus_150
       rect:
         serializedVersion: 2
         x: 10
         y: 37
         width: 22
         height: 30
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f25c13e9374b3214184531e133e1262d
-      internalID: 811949614
+      spriteID: 9798c8fcbe5b62e468209fcf46907066
+      internalID: -119167532
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_151
+      name: Magus_151
       rect:
         serializedVersion: 2
         x: 37
         y: 37
         width: 30
         height: 30
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2b8228e59f46c55468e1e904808a14b6
-      internalID: -1013507179
+      spriteID: 063a88c3bb56cdd49b3e1328c93ebd23
+      internalID: -2009402638
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_152
+      name: Magus_152
       rect:
         serializedVersion: 2
         x: 72
         y: 36
         width: 28
         height: 31
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6ae2096fa17da0b4da3dfc76b4947918
-      internalID: 953587838
+      spriteID: c51119dd17ff36b40bc8d886d80b4039
+      internalID: -387687560
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_153
+      name: Magus_153
       rect:
         serializedVersion: 2
         x: 109
         y: 36
         width: 26
         height: 30
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5ea572c9e01581c49abf009efd9b4a83
-      internalID: -1587964899
+      spriteID: d9bc12753b15f564ea55d49aa8ce2909
+      internalID: -1662655882
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_154
+      name: Magus_154
       rect:
         serializedVersion: 2
         x: 140
         y: 36
         width: 20
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 68e9c91a820575d4db70001019fdbb27
-      internalID: 2074052838
+      spriteID: ed46ee5dc81628840bb0a47c62ab76ab
+      internalID: 1791030892
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_155
+      name: Magus_155
       rect:
         serializedVersion: 2
         x: 168
         y: 36
         width: 24
         height: 30
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 27aa00766f075194dbcf510a4f4ec140
-      internalID: 116417929
+      spriteID: 426dc3438ac10234b993217b058603f8
+      internalID: 1313734971
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_156
+      name: Magus_156
       rect:
         serializedVersion: 2
         x: 199
         y: 35
         width: 24
         height: 31
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2b8279c38c8fab44c80068fdd8ae4e55
-      internalID: 1256894419
+      spriteID: a69ce273c60b3504883805293ae2589f
+      internalID: 1387699077
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_157
+      name: Magus_157
       rect:
         serializedVersion: 2
         x: 237
         y: 35
         width: 16
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ccebf22fd8fd57c489a7c776983e74b3
-      internalID: 1629366984
+      spriteID: 52c6a5b4014c01c4bb689a84cfcb5319
+      internalID: 639339826
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_158
+      name: Magus_158
       rect:
         serializedVersion: 2
         x: 259
         y: 35
         width: 31
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2fd7f1110ff7aaf4682c83d2445ab405
-      internalID: -1974902240
+      spriteID: 96f778ffd3829a6498fd236aee458d5a
+      internalID: -1116675293
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_159
+      name: Magus_159
       rect:
         serializedVersion: 2
         x: 295
         y: 36
         width: 31
         height: 31
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d2e701d68500ffe40add5bebecce0e9e
-      internalID: -876771561
+      spriteID: a0dba3a64377b294dbbc28173ff437a5
+      internalID: 2144302804
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_160
+      name: Magus_160
       rect:
         serializedVersion: 2
         x: 332
         y: 36
         width: 26
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c83b12ef29d71c5478fbddfa16538f84
-      internalID: 1290524
+      spriteID: 0330aeadf5895f8479973013580b1911
+      internalID: -269387935
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_161
+      name: Magus_161
       rect:
         serializedVersion: 2
         x: 363
         y: 36
         width: 32
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3689adc565a6a704c9f1f084132f10a4
-      internalID: -93780420
+      spriteID: 64e96d28491111847b0ae9ab8fd017c8
+      internalID: -657413159
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_162
+      name: Magus_162
       rect:
         serializedVersion: 2
         x: 398
         y: 36
         width: 23
         height: 31
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fe058870aefdc5b48a43e486dd88cc4e
-      internalID: -1690799708
+      spriteID: decd5236df8f5e4458b4cdca4bdacf84
+      internalID: -384074023
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_163
+      name: Magus_163
       rect:
         serializedVersion: 2
         x: 435
         y: 37
         width: 18
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3f36d176c3546a445bd4ea47428c721d
-      internalID: -1751744202
+      spriteID: cc41c38d9b5480445afea2d56fd15dca
+      internalID: -1718385086
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_164
+      name: Magus_164
       rect:
         serializedVersion: 2
         x: 456
         y: 36
         width: 21
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 9
+      pivot: {x: 0.5714285714285714, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9692a4142751e8944b1edd684b4e25b8
-      internalID: 184440631
+      spriteID: 856da7c2464d0e748bfb3c64108fc80a
+      internalID: 651211461
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_165
+      name: Magus_165
       rect:
         serializedVersion: 2
         x: 481
         y: 36
         width: 21
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: dc83e7fe44871484d89fdc0e5e09c757
-      internalID: 679721745
+      spriteID: 7e13414d9c8ebd549a0b8333dfe27aef
+      internalID: 310751482
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_166
+      name: Magus_166
       rect:
         serializedVersion: 2
         x: 506
         y: 35
         width: 18
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f081498a9c18b76489109ae5bd0a6b52
-      internalID: -1293289719
+      spriteID: da910a87ea7d29941909ab5a54b6fa38
+      internalID: -1131761433
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_167
+      name: Magus_167
       rect:
         serializedVersion: 2
         x: 528
         y: 31
         width: 23
         height: 36
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 9
+      pivot: {x: 0.6086956521739131, y: 0.1111111111111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c393af251aff87f4aa179015f1c34875
-      internalID: 1651382296
+      spriteID: b89c9cd7780c4944299bb08288a4c0ac
+      internalID: 835742266
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 3615_168
+      name: Magus_168
       rect:
         serializedVersion: 2
         x: 553
         y: 34
         width: 21
         height: 32
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4439f3cb10e44cc468ce806b0218250b
-      internalID: -1407173845
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 3615_169
-      rect:
-        serializedVersion: 2
-        x: 638
-        y: 25
-        width: 49
-        height: 11
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 140ba375fa9faab4d9f8387791a4d3bb
-      internalID: -1378121566
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 3615_170
-      rect:
-        serializedVersion: 2
-        x: 691
-        y: 25
-        width: 10
-        height: 11
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4502a1525a1e78f4da1092b1dbf74215
-      internalID: -1518058755
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 3615_171
-      rect:
-        serializedVersion: 2
-        x: 701
-        y: 22
-        width: 44
-        height: 14
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6dfeca1f902e72f46ba9a492f675c5e4
-      internalID: 1844247254
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 3615_172
-      rect:
-        serializedVersion: 2
-        x: 750
-        y: 22
-        width: 47
-        height: 14
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 7196db9fb87ecbb4ebee54838f094a1c
-      internalID: 1482244222
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 3615_173
-      rect:
-        serializedVersion: 2
-        x: 638
-        y: 3
-        width: 48
-        height: 14
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 9d343d959ea38494cb49dd8043862e72
-      internalID: -2045381132
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 3615_174
-      rect:
-        serializedVersion: 2
-        x: 690
-        y: 3
-        width: 17
-        height: 14
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 078477128f48f7341bca95334dff9a52
-      internalID: 1148664081
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 3615_175
-      rect:
-        serializedVersion: 2
-        x: 710
-        y: 3
-        width: 44
-        height: 14
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e3cb0a79493f095499dacf0d241d6ea9
-      internalID: 1622946997
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 3615_176
-      rect:
-        serializedVersion: 2
-        x: 754
-        y: 6
-        width: 8
-        height: 11
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3e7aef6048d69204a9541f16b0b9d937
-      internalID: -1117644270
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 3615_177
-      rect:
-        serializedVersion: 2
-        x: 762
-        y: 6
-        width: 8
-        height: 11
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c25320b05f566e14dbf147aae19e706e
-      internalID: -93672074
+      spriteID: 127581120d0af9846bf125cfc112dd31
+      internalID: 348278463
       vertices: []
       indices: 
       edges: []
@@ -4076,186 +3878,188 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.0},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":7,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      3615_10: -59469066
-      3615_100: -813208142
-      3615_101: -417248870
-      3615_102: -1796245125
-      3615_103: 921583687
-      3615_104: 1110827018
-      3615_105: -1559058142
-      3615_106: 879956630
-      3615_107: -329545782
-      3615_108: 83784889
-      3615_109: -251260213
-      3615_11: 1953668512
-      3615_110: -621776998
-      3615_111: 474909613
-      3615_112: 786007952
-      3615_113: -66406737
-      3615_114: 1831250277
-      3615_115: 1992574078
-      3615_116: 715515269
-      3615_117: -1678978027
-      3615_118: 1447722007
-      3615_119: -1926115768
-      3615_12: 1500937937
-      3615_120: 2108256997
-      3615_121: -443863033
-      3615_122: -1520540485
-      3615_123: -227324889
-      3615_124: -2044001639
-      3615_125: 1110094887
-      3615_126: 685643624
-      3615_127: -1188369384
-      3615_128: 641695837
-      3615_129: 6375136
-      3615_13: 1790889430
-      3615_130: 1228417973
-      3615_131: -281372582
-      3615_132: -1473699966
-      3615_133: -1098928092
-      3615_134: 1033226108
-      3615_135: 1055335957
-      3615_136: 2116735123
-      3615_137: 1337176913
-      3615_138: -408774448
-      3615_139: 494104391
-      3615_14: -2117776123
-      3615_140: 826987180
-      3615_141: 1571233385
-      3615_142: 1114776749
-      3615_143: 392661954
-      3615_144: -820420065
-      3615_145: 1656664516
-      3615_146: -367810940
-      3615_147: -1313878327
-      3615_148: 1454888466
-      3615_149: 513534307
-      3615_15: -150978217
-      3615_150: 811949614
-      3615_151: -1013507179
-      3615_152: 953587838
-      3615_153: -1587964899
-      3615_154: 2074052838
-      3615_155: 116417929
-      3615_156: 1256894419
-      3615_157: 1629366984
-      3615_158: -1974902240
-      3615_159: -876771561
-      3615_16: 86392455
-      3615_160: 1290524
-      3615_161: -93780420
-      3615_162: -1690799708
-      3615_163: -1751744202
-      3615_164: 184440631
-      3615_165: 679721745
-      3615_166: -1293289719
-      3615_167: 1651382296
-      3615_168: -1407173845
-      3615_169: -1378121566
-      3615_17: 1744060737
-      3615_170: -1518058755
-      3615_171: 1844247254
-      3615_172: 1482244222
-      3615_173: -2045381132
-      3615_174: 1148664081
-      3615_175: 1622946997
-      3615_176: -1117644270
-      3615_177: -93672074
-      3615_18: 1528945808
-      3615_19: -900019961
-      3615_20: -841225829
-      3615_21: 2128788068
-      3615_22: 1623373
-      3615_23: -138566156
-      3615_24: 432819940
-      3615_25: 2031591000
-      3615_26: -55883560
-      3615_27: -2008822937
-      3615_3: -2113651124
-      3615_38: 1401976051
-      3615_39: 364375286
-      3615_4: -1855452693
-      3615_40: 583152917
-      3615_41: 1959229609
-      3615_42: -875767835
-      3615_43: -1555134314
-      3615_44: 1958176218
-      3615_45: -564908145
-      3615_46: -859376814
-      3615_47: -1050165744
-      3615_48: -1631455357
-      3615_49: -1793037323
-      3615_5: 1123998940
-      3615_50: 192834768
-      3615_51: -287686784
-      3615_52: 561606831
-      3615_53: -816768805
-      3615_54: -1117407190
-      3615_55: -1527652050
-      3615_56: 1354833360
-      3615_6: -729888349
-      3615_67: 851591558
-      3615_68: -2126667479
-      3615_69: 630084299
-      3615_7: 344599867
-      3615_70: 1063079939
-      3615_71: -668183296
-      3615_72: 2058249877
-      3615_73: -1527531733
-      3615_74: -2139189911
-      3615_75: -544068638
-      3615_76: -1386773051
-      3615_77: 204448958
-      3615_78: -533174147
-      3615_79: 1140637311
-      3615_8: 382482998
-      3615_80: -1859119565
-      3615_81: 1414841660
-      3615_9: -89445270
-      3615_92: 1515413021
-      3615_93: 1215078630
-      3615_94: 2110469014
-      3615_95: 581705135
-      3615_96: 112860773
-      3615_97: -1003374605
-      3615_98: -1854576436
-      3615_99: 315727433
-      idle_back: 54916637
-      idle_front: 1686713636
-      idle_left: 1879865870
-      run_back_1: 973093730
-      run_back_2: 1916531304
-      run_back_3: -1216952156
-      run_back_4: -1525943333
-      run_front_1: 719415727
-      run_front_2: 886176995
-      run_front_3: 819648392
-      run_front_4: -1233377929
-      run_left_1: -1029241764
-      run_left_2: 1267086250
-      run_left_3: 1359318547
-      run_left_4: -4221951
-      walk_back_1: -930177808
-      walk_back_2: 1773916617
-      walk_back_3: -2145036174
-      walk_back_4: 25508457
-      walk_back_5: -1296552558
-      walk_back_6: 857196214
-      walk_front_1: -1635376189
-      walk_front_2: 1352906970
-      walk_front_3: -806367719
-      walk_front_4: 2054982875
-      walk_front_5: -602770082
-      walk_front_6: 166934272
-      walk_left_1: 1916885360
-      walk_left_2: 865344192
-      walk_left_3: -2137146091
-      walk_left_4: -1775026881
-      walk_left_5: -2130275844
-      walk_left_6: -234293872
+      Magus_0: -1713530896
+      Magus_1: -1383317340
+      Magus_10: 2004653373
+      Magus_100: -1222030634
+      Magus_101: -691714785
+      Magus_102: 636688906
+      Magus_103: -1965511478
+      Magus_104: -1479344535
+      Magus_105: 2105476637
+      Magus_106: -370086015
+      Magus_107: 2049695508
+      Magus_108: 89290206
+      Magus_109: -859091798
+      Magus_11: 1323429604
+      Magus_110: 529215762
+      Magus_111: -1258489117
+      Magus_112: 1450011977
+      Magus_113: -2048651716
+      Magus_114: -1882019501
+      Magus_115: -1678834121
+      Magus_116: -723120500
+      Magus_117: 110356418
+      Magus_118: 756961818
+      Magus_119: 730797258
+      Magus_12: -1329336743
+      Magus_120: -996564572
+      Magus_121: -693064565
+      Magus_122: -1227772590
+      Magus_123: -2020948103
+      Magus_124: -360240854
+      Magus_125: -1822909795
+      Magus_126: 62414384
+      Magus_127: -1788927323
+      Magus_128: 1079479210
+      Magus_129: -1695649536
+      Magus_13: 1393458057
+      Magus_130: 822705734
+      Magus_131: 1282160218
+      Magus_132: 2083075046
+      Magus_133: -1241203577
+      Magus_134: -1143330815
+      Magus_135: -151911928
+      Magus_136: 1854706062
+      Magus_137: -917999216
+      Magus_138: 1189603321
+      Magus_139: 1899819465
+      Magus_14: -1053880459
+      Magus_140: -26259803
+      Magus_141: -1060452263
+      Magus_142: 1290066394
+      Magus_143: -1888466511
+      Magus_144: 205562356
+      Magus_145: -368233640
+      Magus_146: 1399446445
+      Magus_147: 1567643394
+      Magus_148: -826692275
+      Magus_149: 1332243173
+      Magus_15: 672558812
+      Magus_150: -119167532
+      Magus_151: -2009402638
+      Magus_152: -387687560
+      Magus_153: -1662655882
+      Magus_154: 1791030892
+      Magus_155: 1313734971
+      Magus_156: 1387699077
+      Magus_157: 639339826
+      Magus_158: -1116675293
+      Magus_159: 2144302804
+      Magus_16: 650490759
+      Magus_160: -269387935
+      Magus_161: -657413159
+      Magus_162: -384074023
+      Magus_163: -1718385086
+      Magus_164: 651211461
+      Magus_165: 310751482
+      Magus_166: -1131761433
+      Magus_167: 835742266
+      Magus_168: 348278463
+      Magus_169: 2102921452
+      Magus_17: -2040683446
+      Magus_170: -12126169
+      Magus_171: -547417926
+      Magus_172: 1696135086
+      Magus_173: -1921649096
+      Magus_174: 2082540930
+      Magus_175: 82832022
+      Magus_176: -906584417
+      Magus_177: -1968959178
+      Magus_18: 1993891289
+      Magus_19: -676000956
+      Magus_2: 831452396
+      Magus_20: -2018859232
+      Magus_21: -1188628524
+      Magus_22: 1078484582
+      Magus_23: -1270426333
+      Magus_24: 1270703655
+      Magus_25: 848679967
+      Magus_26: 2041393702
+      Magus_27: 1746281116
+      Magus_28: 895478848
+      Magus_29: 1361086645
+      Magus_3: -137151028
+      Magus_30: 1472280456
+      Magus_31: -198529277
+      Magus_32: -1866308491
+      Magus_33: 1106333473
+      Magus_34: 725504963
+      Magus_35: -1345852766
+      Magus_36: -475880964
+      Magus_37: 500499409
+      Magus_38: 353858066
+      Magus_39: 25158310
+      Magus_4: 251737214
+      Magus_40: -1734337881
+      Magus_41: 1363414721
+      Magus_42: -577386933
+      Magus_43: -1025429060
+      Magus_44: 440387797
+      Magus_45: -73550066
+      Magus_46: -123706491
+      Magus_47: 1129109675
+      Magus_48: -1659449402
+      Magus_49: 778737471
+      Magus_5: 408716352
+      Magus_50: -2051431565
+      Magus_51: 782103754
+      Magus_52: -106167625
+      Magus_53: -2118460658
+      Magus_54: 1080287579
+      Magus_55: 524310137
+      Magus_56: -125987784
+      Magus_57: -1095472356
+      Magus_58: 1247359823
+      Magus_59: 310831610
+      Magus_6: 781706461
+      Magus_60: 97721178
+      Magus_61: 791573748
+      Magus_62: -2041901192
+      Magus_63: 1505459882
+      Magus_64: 1729306444
+      Magus_65: 902696732
+      Magus_66: -977686252
+      Magus_67: 920395653
+      Magus_68: -1674781047
+      Magus_69: 794536127
+      Magus_7: -1161695661
+      Magus_70: -59686033
+      Magus_71: 1391228495
+      Magus_72: -470842208
+      Magus_73: -1068115838
+      Magus_74: -320719748
+      Magus_75: 1204442857
+      Magus_76: 1659352348
+      Magus_77: 854167863
+      Magus_78: -28282794
+      Magus_79: 748368679
+      Magus_8: 160990696
+      Magus_80: -510306845
+      Magus_81: -831104028
+      Magus_82: -1109245965
+      Magus_83: -1451285052
+      Magus_84: 1470857276
+      Magus_85: -112555979
+      Magus_86: 346758416
+      Magus_87: -1648829021
+      Magus_88: 1615294209
+      Magus_89: -297594121
+      Magus_9: -141091472
+      Magus_90: -1698008072
+      Magus_91: 2102179668
+      Magus_92: -1980149868
+      Magus_93: -1893578334
+      Magus_94: 2103014312
+      Magus_95: 1747650623
+      Magus_96: 2111691329
+      Magus_97: -374113306
+      Magus_98: -1653068242
+      Magus_99: -559302985
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

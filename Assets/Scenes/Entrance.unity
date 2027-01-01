@@ -1928,6 +1928,15 @@ MonoBehaviour:
     steamAccuracyPenalty: 0.25
     mudSpeedMultiplier: 0.65
     spreadRadius: 3
+  visualPriorities:
+    enabled: 1
+    duringImpact: 0.18
+    duringPulse: 0.4
+    impactStartProgress: 0.78
+    impactSeconds: 0.32
+    pulseSeconds: 0.28
+    fadeSeconds: 0.1
+    recoverySeconds: 0.22
 --- !u!1001 &343943959
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6040,7 +6049,7 @@ Tilemap:
       - {fileID: -1195266805, guid: e08c3479342257d4c8923d0deb151208, type: 3}
       - {fileID: 1718667101, guid: e08c3479342257d4c8923d0deb151208, type: 3}
       - {fileID: 1126115038, guid: e08c3479342257d4c8923d0deb151208, type: 3}
-      m_AnimationSpeed: 10
+      m_AnimationSpeed: 10.000001
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -10, y: 5, z: 0}
@@ -6073,7 +6082,7 @@ Tilemap:
       - {fileID: -1195266805, guid: e08c3479342257d4c8923d0deb151208, type: 3}
       - {fileID: 1718667101, guid: e08c3479342257d4c8923d0deb151208, type: 3}
       - {fileID: 1126115038, guid: e08c3479342257d4c8923d0deb151208, type: 3}
-      m_AnimationSpeed: 10
+      m_AnimationSpeed: 10.000001
       m_AnimationTimeOffset: 0
       m_Flags: 0
   - first: {x: -4, y: 13, z: 0}

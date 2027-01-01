@@ -13,6 +13,7 @@ public class WorldBattleMotion : MonoBehaviour
     private BattleSpriteSampler sampler;
     private bool usingActorAnimator;
     private bool usingJumpAnimator;
+    private BattleTeleportVisual teleport;
     private float progress, jumpHeight;
     private PlayerMovementController mover;
     private NavMeshAgent movingAgent;
@@ -130,7 +131,7 @@ public class WorldBattleMotion : MonoBehaviour
         if (actor == null || points.Count < 2) yield break;
         if (jump)
         {
-            // Tanto la ida como el regreso usan un único segmento en el aire.
+            // Ambos desplazamientos utilizan la misma validación de destino.
             yield return JumpDirect(points[0], points[points.Count - 1], obstacles, traveled, lookTarget);
             yield break;
         }
@@ -213,6 +214,27 @@ public class WorldBattleMotion : MonoBehaviour
 
         float duration = Mathf.Max(.18f, Vector2.Distance(start, landing) / Mathf.Max(.1f, actor.characterData.battleJumpSpeed));
         Vector2 facing = lookTarget != null ? PositionOf(lookTarget) - jumpStart : landing - start;
+        var profile = actor.characterData.battleVisuals;
+        if (profile && profile.teleportInsteadOfJump)
+        {
+            actor.FaceBattleTarget(facing);
+            BeginProxy();
+            if (!proxy) { StopRoutePresentation(); yield break; }
+            teleport = new BattleTeleportVisual(proxy, source, profile);
+            yield return TeleportPhase(profile.vanishSeconds, false);
+            if (profile.invisibleSeconds > 0) yield return new WaitForSeconds(profile.invisibleSeconds);
+            if (!actor || !BattleApproachPlanner.CanLand(actor, landing, obstacles, landingShape) ||
+                !FinishJump(landing))
+            {
+                StopRoutePresentation();
+                yield break;
+            }
+            traveled.Add(PositionOf(actor));
+            yield return TeleportPhase(profile.appearSeconds, true);
+            routeCompleted = actor != null;
+            StopRoutePresentation();
+            yield break;
+        }
         usingJumpAnimator = actor.PlayJumpAnimation(facing, duration);
         BeginProxy();
         float elapsed = 0f;
@@ -240,6 +262,17 @@ public class WorldBattleMotion : MonoBehaviour
         traveled.Add(PositionOf(actor));
         routeCompleted = true;
         StopRoutePresentation();
+    }
+
+    private IEnumerator TeleportPhase(float duration, bool appearing)
+    {
+        duration = Mathf.Max(.05f, duration);
+        for (float time = 0; actor && teleport != null && time < duration; time += Time.deltaTime)
+        {
+            teleport.Render(appearing ? 1f - time / duration : time / duration);
+            yield return null;
+        }
+        teleport?.Render(appearing ? 0f : 1f);
     }
 
     private void SetJumpPosition(Vector2 position)
@@ -364,6 +397,7 @@ public class WorldBattleMotion : MonoBehaviour
 
     private void SyncProxy()
     {
+        if (teleport != null) return;
         if (source == null || proxy == null) return;
         proxy.sprite = sampler != null ? sampler.Sample(progress, source.sprite) : source.sprite;
         proxy.color = source.color;
@@ -374,6 +408,8 @@ public class WorldBattleMotion : MonoBehaviour
 
     private void EndProxy()
     {
+        teleport?.Dispose();
+        teleport = null;
         BattleSpriteVisibility.Release(source);
         if (proxy != null) Destroy(proxy.gameObject);
         source = proxy = null;

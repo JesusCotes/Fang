@@ -13,10 +13,15 @@ MonoBehaviour:
   m_Name: Lentitud
   m_EditorClassIdentifier: Assembly-CSharp::BattleAbility
   displayName: Lentitud
+  visualProfile: {fileID: 11400000, guid: 54337cd1767ccae419933a25f66aa169, type: 2}
   manaCost: 3
   effect: 6
+  element: 0
+  hitReaction: 0
   target: 0
+  range: 0
   power: 0
+  staminaDamage: 0
   durationTurns: 3
   durationSeconds: 8
   tickInterval: 2

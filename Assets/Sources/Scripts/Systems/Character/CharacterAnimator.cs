@@ -27,6 +27,11 @@ public class CharacterAnimator : MonoBehaviour
     private bool actionActive;
     private bool supportsActions;
     private bool supportsJump;
+    private bool supportsCombatIdle;
+    private bool supportsStunnedSpeed;
+    private string poseState;
+    private int poseHash;
+    private Vector2 poseDirection;
     private AnimatorCullingMode defeatPreviousCulling;
     public bool DefeatActive { get; private set; }
 
@@ -49,6 +54,8 @@ public class CharacterAnimator : MonoBehaviour
             anim.SetFloat("ActionSpeed", 1f);
         }
         if (!supportsDirectionalBlendTrees || anim.layerCount == 0) return;
+        if (supportsCombatIdle && character != null)
+            anim.SetBool("CombatIdle", character.characterState == CharacterState.Battle);
 
         // Los clips derechos existentes animan scale.x=-1; los otros no siempre
         // tienen esa curva. Asignar el signo (sin multiplicarlo) evita que un hijo
@@ -252,8 +259,46 @@ public class CharacterAnimator : MonoBehaviour
         actionActive = false;
     }
 
+    // El impacto usa un sprite temporal. La postura sigue el estado efectivo del combatiente.
+    public void SetBattlePose(BattleParticipant actor)
+    {
+        if (poseHash == 0 && (actor == null || !(actor.IsBroken || actor.IsGuarding || actor.IsStunned))) return;
+        if (!anim || !anim.isActiveAndEnabled || anim.layerCount == 0) return;
+        var profile = character != null && character.characterData != null ? character.characterData.battleVisuals : null;
+        var current = anim.GetCurrentAnimatorStateInfo(0);
+        string state = null;
+        if (actor != null && profile && !DefeatActive && !actionActive && blendSpeed < .01f)
+        {
+            if (actor.IsStunned) state = profile.enableStunnedAnimation ? profile.stunnedState : null;
+            else if (actor.IsBroken) state = profile.breakState;
+            else if (actor.IsGuarding) state = profile.guardState;
+        }
+        if (string.IsNullOrEmpty(state))
+        {
+            if (poseHash != 0 && current.fullPathHash == poseHash && !DefeatActive && !actionActive)
+            {
+                int idle = Animator.StringToHash("Base Layer.Locomotion.Idle_Attack");
+                if (!anim.HasState(0, idle)) idle = Animator.StringToHash("Base Layer.Locomotion.Idle");
+                if (anim.HasState(0, idle)) anim.Play(idle, 0, 0f);
+            }
+            poseHash = 0;
+            return;
+        }
+        if (poseHash != 0 && current.fullPathHash == poseHash && poseState == state && poseDirection == facingDirection) return;
+        string side = facingDirection == Vector2.up ? "Back" : facingDirection == Vector2.left ? "Left" :
+            facingDirection == Vector2.right ? "Right" : "Front";
+        int hash = Animator.StringToHash("Base Layer." + state + "." + side);
+        if (!anim.HasState(0, hash)) return;
+        poseState = state;
+        poseDirection = facingDirection;
+        poseHash = hash;
+        if (actor.IsStunned && supportsStunnedSpeed) anim.SetFloat("StunnedSpeed", Mathf.Max(.1f, profile.stunnedSpeed));
+        anim.Play(hash, 0, 0f);
+    }
+
     private void OnDisable()
     {
+        poseHash = 0;
         if (actionActive) StopAction();
     }
 
@@ -264,6 +309,8 @@ public class CharacterAnimator : MonoBehaviour
         if (parametersCached && cachedController == controller) return;
 
         cachedController = controller;
+        supportsCombatIdle = false;
+        supportsStunnedSpeed = false;
         parametersCached = true;
         bool attack = false, cast = false, speed = false, jump = false;
         int supportedParameters = 0;
@@ -271,6 +318,10 @@ public class CharacterAnimator : MonoBehaviour
         {
             foreach (AnimatorControllerParameter parameter in anim.parameters)
             {
+                if (parameter.name == "StunnedSpeed" && parameter.type == AnimatorControllerParameterType.Float)
+                    supportsStunnedSpeed = true;
+                if (parameter.name == "CombatIdle" && parameter.type == AnimatorControllerParameterType.Bool)
+                    supportsCombatIdle = true;
                 if (parameter.name == "AttackAction" && parameter.type == AnimatorControllerParameterType.Trigger) attack = true;
                 if (parameter.name == "CastAction" && parameter.type == AnimatorControllerParameterType.Trigger) cast = true;
                 if (parameter.name == "ActionSpeed" && parameter.type == AnimatorControllerParameterType.Float) speed = true;

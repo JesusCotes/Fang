@@ -13,16 +13,22 @@ MonoBehaviour:
   m_Name: MagusVisuals
   m_EditorClassIdentifier: Assembly-CSharp::BattleVisualProfile
   attack:
-    front: {fileID: 7400000, guid: d6fc837533b1d434a9701f13a0858818, type: 2}
-    back: {fileID: 7400000, guid: 1ede8f70bc5074e4f9ef1d69b45f37be, type: 2}
-    left: {fileID: 7400000, guid: 3c7eda9e4059f8c43aaf84831e24e0f4, type: 2}
-    right: {fileID: 7400000, guid: af2dd51f26b9c364a9d94bce5d3c6abd, type: 2}
+    front: {fileID: 7400000, guid: 0c4e1110727d27c4b8f8b96783155388, type: 2}
+    back: {fileID: 7400000, guid: 4f42499c005d7ad43815d6f3cffb17d7, type: 2}
+    left: {fileID: 7400000, guid: bff4f64acf0f3f44e956d7918862d6ee, type: 2}
+    right: {fileID: 7400000, guid: 393d2314cf5ec6b40b48518f1d752a83, type: 2}
   cast:
-    front: {fileID: 7400000, guid: 34d6fb709833bc24386723f577ed4994, type: 2}
-    back: {fileID: 7400000, guid: 41c2369af18c7434789cdd497bcab052, type: 2}
-    left: {fileID: 7400000, guid: ddbdd43d3381419479d3f21eec8f3e24, type: 2}
-    right: {fileID: 7400000, guid: f477b5f50ace37c4e8b3066c03bc5f7d, type: 2}
+    front: {fileID: 7400000, guid: 2a442ef2839226c4b991223bffdeddb7, type: 2}
+    back: {fileID: 7400000, guid: c37a64de4942dda49bfc6894cb546c57, type: 2}
+    left: {fileID: 7400000, guid: 40ab6c5a0fda13443b11b2a5e4d63828, type: 2}
+    right: {fileID: 7400000, guid: 843f9b76b269e1f45b9f9d46ec3a234f, type: 2}
   hurt:
+    front: {fileID: 7400000, guid: 73e7fe62da5cf6c4a86be568acd444fb, type: 2}
+    back: {fileID: 7400000, guid: 2aa5776d4c5301741889efcb0bf0790a, type: 2}
+    left: {fileID: 7400000, guid: f239671b1a087f149a69c61dcbfd80e8, type: 2}
+    right: {fileID: 7400000, guid: da3b42fb499ec274ba4a3c1fdd5b5d3a, type: 2}
+  splitHurtElectricFrames: 0
+  electricHurt:
     front: {fileID: 0}
     back: {fileID: 0}
     left: {fileID: 0}
@@ -33,7 +39,45 @@ MonoBehaviour:
     left: {fileID: 0}
     right: {fileID: 0}
   defeat:
-    front: {fileID: 0}
-    back: {fileID: 0}
-    left: {fileID: 0}
-    right: {fileID: 0}
+    front: {fileID: 7400000, guid: 75621be7214c9b94b9b0f9da793d093d, type: 2}
+    back: {fileID: 7400000, guid: 75621be7214c9b94b9b0f9da793d093d, type: 2}
+    left: {fileID: 7400000, guid: 75621be7214c9b94b9b0f9da793d093d, type: 2}
+    right: {fileID: 7400000, guid: 75621be7214c9b94b9b0f9da793d093d, type: 2}
+  teleportInsteadOfJump: 1
+  dimensionalTeleport: 0
+  teleportFrames:
+  - {fileID: 2004653373, guid: f99f09582a26cf047bf3488092aec838, type: 3}
+  - {fileID: -370086015, guid: f99f09582a26cf047bf3488092aec838, type: 3}
+  - {fileID: -370086015, guid: f99f09582a26cf047bf3488092aec838, type: 3}
+  - {fileID: -1053880459, guid: f99f09582a26cf047bf3488092aec838, type: 3}
+  - {fileID: 1393458057, guid: f99f09582a26cf047bf3488092aec838, type: 3}
+  - {fileID: 1393458057, guid: f99f09582a26cf047bf3488092aec838, type: 3}
+  teleportOffsets:
+  - -2
+  - -1
+  - -1
+  - 4.5
+  - 0
+  - 0
+  vanishSeconds: 0.44
+  invisibleSeconds: 0.12
+  appearSeconds: 0.44
+  teleportColor: {r: 0.73, g: 0.36, b: 1, a: 1}
+  teleportParticles: 46
+  teleportFlash: 0.35
+  enableIdleVariation: 1
+  idleVariationState: Prepare
+  minDelay: 3
+  maxDelay: 8
+  chancePercent: 70
+  minimumAtbPercent: 30
+  idleVariationSpeed: 1
+  enableStunnedAnimation: 1
+  stunnedState: Stunned
+  stunnedSpeed: 1
+  guardState: Guard
+  breakState: Break
+  enemyDeathMode: 1
+  deathHitDuration: 0.15
+  deathHoldDuration: 1.2
+  deathFadeDuration: 0.6

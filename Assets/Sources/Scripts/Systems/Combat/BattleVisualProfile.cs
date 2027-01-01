@@ -1,6 +1,14 @@
 using System;
 using UnityEngine;
 
+public enum EnemyDeathMode
+{
+    [InspectorName("Al terminar la acción")] Default,
+    [InspectorName("Caer y desvanecerse")] Fade,
+    [InspectorName("Hasta terminar el combate")] UntilVictory,
+    [InspectorName("Conservar en la escena")] UntilSceneUnload
+}
+
 [Serializable]
 public class BattleDirectionalClips
 {
@@ -26,6 +34,49 @@ public class BattleVisualProfile : ScriptableObject
     public BattleDirectionalClips electricHurt = new BattleDirectionalClips();
     public BattleDirectionalClips heal = new BattleDirectionalClips();
     public BattleDirectionalClips defeat = new BattleDirectionalClips();
+
+    [Header("Desplazamiento cuerpo a cuerpo")]
+    public bool teleportInsteadOfJump;
+    [Tooltip("Variante B: concentra el cuerpo y la luz en una línea vertical.")]
+    public bool dimensionalTeleport;
+    [Tooltip("Poses al cerrar la capa. Se reproducen al revés al aparecer. Vacío usa el sprite actual.")]
+    public Sprite[] teleportFrames;
+    [Tooltip("Ajuste horizontal en píxeles por pose antes del espejo.")]
+    public float[] teleportOffsets;
+    [Min(.05f)] public float vanishSeconds = .44f;
+    [Min(0)] public float invisibleSeconds = .12f;
+    [Min(.05f)] public float appearSeconds = .44f;
+    public Color teleportColor = new Color(.73f, .36f, 1f);
+    [Range(0, 96)] public int teleportParticles = 46;
+    [Range(0, 1)] public float teleportFlash = .35f;
+
+    [Header("Variación de espera en combate")]
+    public bool enableIdleVariation;
+    [Tooltip("Submáquina con estados Front, Back, Left y Right. Usa IdleVariationSpeed como multiplicador.")]
+    public string idleVariationState = "Prepare";
+    [Min(0)] public float minDelay = 3f;
+    [Min(0)] public float maxDelay = 8f;
+    [Tooltip("Una sola oportunidad por carga del ATB.")]
+    [Range(0, 100)] public int chancePercent = 70;
+    [Range(0, 100)] public int minimumAtbPercent = 30;
+    [Min(.1f)] public float idleVariationSpeed = 1f;
+
+    [Header("Aturdimiento")]
+    public bool enableStunnedAnimation;
+    [Tooltip("Submáquina direccional con clips en bucle sin salida automática.")]
+    public string stunnedState = "Stunned";
+    [Min(.1f)] public float stunnedSpeed = 1f;
+
+    [Header("Defensa y ruptura")]
+    [Tooltip("Nombre de la submáquina direccional. Vacío conserva el reposo habitual.")]
+    public string guardState;
+    public string breakState;
+
+    [Header("Muerte como enemigo")]
+    public EnemyDeathMode enemyDeathMode;
+    [Min(0)] public float deathHitDuration = .15f;
+    [Min(0)] public float deathHoldDuration = 1.2f;
+    [Min(0)] public float deathFadeDuration = .6f;
 
     public AnimationClip ActionClip(bool casting, Vector2 direction)
     {

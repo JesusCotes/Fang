@@ -13,10 +13,13 @@ MonoBehaviour:
   m_Name: RayoUmbrio
   m_EditorClassIdentifier: Assembly-CSharp::BattleAbility
   displayName: "Rayo umbr\xEDo"
+  visualProfile: {fileID: 11400000, guid: f95f866588c633d4caf515e238977087, type: 2}
   manaCost: 2
   effect: 0
+  element: 0
   hitReaction: 1
   target: 0
+  range: 0
   power: 4
   staminaDamage: 1
   durationTurns: 3

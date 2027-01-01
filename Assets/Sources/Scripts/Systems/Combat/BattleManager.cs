@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
@@ -64,6 +65,9 @@ public class BattleManager : Singleton<BattleManager>
 
     private readonly BattleTurnSequence sequence = new BattleTurnSequence();
     private readonly BattleTimeGauge timeGauge = new BattleTimeGauge();
+    private readonly List<BattleIdleVariation> idleVariations = new List<BattleIdleVariation>();
+    private readonly List<EnemyDeathVisual> deaths = new List<EnemyDeathVisual>();
+    private bool continueRequested;
     private readonly Dictionary<BaseCharacter, float> enemySpeeds = new Dictionary<BaseCharacter, float>();
     private sealed class PositionMove
     {
@@ -108,9 +112,13 @@ public class BattleManager : Singleton<BattleManager>
     public BaseCharacter CharacterFor(BattleParticipant participant) =>
         participant != null && actors.TryGetValue(participant, out var character) ? character : null;
 
+    [SerializeField] private BattleVisualPriorities visualPriorities = new BattleVisualPriorities();
+    private BattleAbilityEffects abilityEffects;
+
     protected override void Awake()
     {
         base.Awake();
+        abilityEffects = new BattleAbilityEffects(transform, visualPriorities);
         ApplyGlobalRules();
     }
 
@@ -156,6 +164,9 @@ public class BattleManager : Singleton<BattleManager>
     }
     private void OnDisable()
     {
+        abilityEffects?.Clear();
+        ClearDeaths(false);
+        ClearBattlePoses();
         terrain.End();
         ActionVisualActor = null;
         parryActive = parryOpen = false;
@@ -529,6 +540,10 @@ public class BattleManager : Singleton<BattleManager>
         terrainActors.AddRange(sequence.Allies);
         terrainActors.AddRange(sequence.Enemies);
         timeGauge.Initialize(sequence.Allies, sequence.Enemies, atbFillSeconds, atbReferenceSpeed);
+        idleVariations.Clear();
+        foreach (var pair in actors)
+            if (pair.Value != null && pair.Value.characterData?.battleVisuals?.enableIdleVariation == true)
+                idleVariations.Add(new BattleIdleVariation(pair.Key, pair.Value));
         menuPage = WorldBattleHud.Page.Actions;
         hud?.BuildTimeGauges(timeGauge.Participants);
         PresentTurn();
@@ -544,10 +559,26 @@ public class BattleManager : Singleton<BattleManager>
                 pair.Value.currentMana = pair.Key.CurrentMana;
                 if (revived)
                 {
+                    int index = deaths.FindIndex(d => d.Owner == pair.Value);
+                    if (index >= 0)
+                    {
+                        deaths[index].Release(false);
+                        deaths.RemoveAt(index);
+                        pair.Value.gameObject.SetActive(true);
+                    }
                     pair.Value.ResetDefeatAnimation();
                     timeGauge.ResetAfterRevive(pair.Key);
                 }
-                if (pair.Key.IsDefeated) pair.Value.PlayDefeatAnimation();
+                if (pair.Key.IsDefeated)
+                {
+                    var view = pair.Value;
+                    view.PlayDefeatAnimation();
+                    var profile = view.characterData.battleVisuals;
+                    if (profile && profile.enemyDeathMode != EnemyDeathMode.Default &&
+                        enemyParty.Contains(view) && !deaths.Exists(d => d.Owner == view) &&
+                        view.TryGetComponent<SpriteRenderer>(out var renderer))
+                        deaths.Add(new EnemyDeathVisual(view, renderer, profile));
+                }
             }
     }
 
@@ -630,6 +661,7 @@ public class BattleManager : Singleton<BattleManager>
             {
                 EnsureMotion();
                 motion.ShowImpact(affected, tick.Effect, tick.Amount, tick.Target.IsDefeated, Vector2.down, false, true);
+                abilityEffects.Tick(tick.Target, tick.Effect);
             }
         }
         sequence.ClearStatusTicks();
@@ -1328,6 +1360,7 @@ public class BattleManager : Singleton<BattleManager>
         }
         System.Action impact = () =>
         {
+            abilityEffects.StopCast(!sequence.LastActionMissed && !(canParry && parrySucceeded));
             if (canTimeHit)
             {
                 timedHitActive = timedHitOpen = false;
@@ -1378,6 +1411,7 @@ public class BattleManager : Singleton<BattleManager>
                 var participant = sequence.Targets[i];
                 if (!actors.TryGetValue(participant, out var affected) || affected == null) continue;
                 Vector2 facing = (Vector2)(attacker.transform.position - affected.transform.position);
+                abilityEffects.Impact(actionAbility ? actionAbility.visualProfile : null, participant, affected, sequence.CurrentEffect);
                 motion.ShowImpact(affected, sequence.CurrentEffect, amounts[i], participant.IsDefeated, facing,
                     !BattleStatusRules.IsStatus(sequence.CurrentEffect), false,
                     actionAbility != null ? actionAbility.hitReaction : BattleHitReaction.Standard);
@@ -1446,16 +1480,31 @@ public class BattleManager : Singleton<BattleManager>
                     (earnedCombo > 0 ? $" · +{earnedCombo} combo" : ""));
             }
         }) : null;
+        var visuals = actionAbility ? actionAbility.visualProfile : null;
+        if (visuals)
+        {
+            bool started = false;
+            timingProgress += fraction =>
+            {
+                if (!started)
+                {
+                    abilityEffects.Begin(visuals, attacker, sequence.Targets, actors);
+                    started = true;
+                }
+                abilityEffects.Advance(fraction);
+            };
+        }
         ActionVisualActor = attacker;
         try
         {
         yield return motion.Play(attacker, target, obstacles, actionAbility != null || actionItem != null, impact,
             canParry ? windup : .55f, timingProgress,
             actionAbility == null && actionItem == null || actionAbility != null && actionAbility.range == BattleActionRange.Melee,
-            actionAbility != null || actionItem != null ? (BattleEffect?)sequence.CurrentEffect : null, followUpReady, followUpImpact,
+            (actionAbility != null || actionItem != null) && !(visuals && (visuals.castPrefab || visuals.UsesLightning || visuals.UsesPoisonProjectile))
+                ? (BattleEffect?)sequence.CurrentEffect : null, followUpReady, followUpImpact,
             null, combo != null ? combo.initiatorClips : null);
         }
-        finally { ActionVisualActor = null; }
+        finally { abilityEffects.StopCast(); ActionVisualActor = null; }
         timedHitActive = timedHitOpen = false;
         hud?.SetTimedHitCue(false);
         if (!motion.LastApproachSucceeded)
@@ -1510,7 +1559,24 @@ public class BattleManager : Singleton<BattleManager>
 
     public void ContinueAfterVictory()
     {
-        if (state == BattleState.Won) RestoreExploration(true);
+        if (state != BattleState.Won) return;
+        if (deaths.Exists(d => d.Pending)) continueRequested = true;
+        else RestoreExploration(true);
+    }
+
+    private void LateUpdate()
+    {
+        abilityEffects?.Refresh();
+        foreach (var death in deaths) death.Tick(Time.deltaTime);
+        if (continueRequested && state == BattleState.Won && !deaths.Exists(d => d.Pending))
+            RestoreExploration(true);
+    }
+
+    private void ClearDeaths(bool victory)
+    {
+        continueRequested = false;
+        foreach (var death in deaths) death.Release(victory);
+        deaths.Clear();
     }
     public void ExitAfterDefeat()
     {
@@ -1529,8 +1595,17 @@ public class BattleManager : Singleton<BattleManager>
 
     public void LoadLastSave() => SaveService.LoadLast();
 
+    private void ClearBattlePoses()
+    {
+        foreach (var view in actors.Values)
+            if (view != null) view.SetBattlePose(null);
+    }
+
     private void RestoreExploration(bool victory, bool restoreCamera = true, bool preserveDefeat = false)
     {
+        abilityEffects.Clear();
+        ClearDeaths(victory);
+        ClearBattlePoses();
         terrain.End();
         terrainActors.Clear();
         ClearEnvironmentTargets();
@@ -1607,6 +1682,8 @@ public class BattleManager : Singleton<BattleManager>
         environmentObjects.Clear();
         usedEnvironment.Clear();
         entryItems = null;
+        foreach (var variation in idleVariations) variation.Stop();
+        idleVariations.Clear();
         timeGauge.Clear();
         player = enemy = null;
         commandActor = null;
@@ -1644,12 +1721,24 @@ public class BattleManager : Singleton<BattleManager>
             RestoreExploration(false);
             return;
         }
+        bool waitingForInput = waitWhileSelecting && state == BattleState.PlayerTurn && menuPage != WorldBattleHud.Page.Actions;
+        foreach (var pair in actors)
+            if (pair.Value != null)
+                pair.Value.SetBattlePose(state != BattleState.Won && state != BattleState.Lost &&
+                    !pair.Key.IsDefeated && pair.Value != ActionVisualActor ? pair.Key : null);
+        foreach (var variation in idleVariations)
+        {
+            bool busy = state == BattleState.Busy || state == BattleState.EnemyTurn;
+            bool involved = busy && (variation.Actor == sequence.CurrentActor || sequence.Targets.Contains(variation.Actor));
+            variation.Tick(timeGauge, !involved && (busy || state == BattleState.Charging || state == BattleState.PlayerTurn),
+                waitingForInput ? 0f : Time.deltaTime);
+        }
         if ((parryActive || timedHitActive) && Input.GetKeyDown(KeyCode.Space)) TryCombatTiming();
         if (state == BattleState.Charging || state == BattleState.PlayerTurn)
         {
             // En modo activo los menús mantienen el reloj en marcha. Las animaciones
             // serializan los impactos y detienen el reloj hasta terminar.
-            bool waiting = waitWhileSelecting && state == BattleState.PlayerTurn && menuPage != WorldBattleHud.Page.Actions;
+            bool waiting = waitingForInput;
             if (!waiting && Time.deltaTime > 0)
             {
                 terrain.Advance(Time.deltaTime, terrainActors, TerrainPosition);

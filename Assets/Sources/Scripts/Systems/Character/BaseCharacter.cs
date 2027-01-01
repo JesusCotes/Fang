@@ -186,6 +186,7 @@ public class BaseCharacter : MonoBehaviour
     public void UpdateAnimations(Vector2 velocity = default) => characterAnimator.UpdateAnimations(velocity);
 
     public void FaceBattleTarget(Vector2 direction) => characterAnimator.FaceBattleDirection(direction);
+    public void SetBattlePose(BattleParticipant actor) => characterAnimator?.SetBattlePose(actor);
 
     // Métodos sin argumentos disponibles para eventos de exploración.
     public void PlayAttackAnimation() => PlayActionAnimation(false, Vector2.zero);

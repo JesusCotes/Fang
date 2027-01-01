@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f887c93dca62f004198cbb6f2e2f1d74, type: 3}
+  m_Name: Veneno
+  m_EditorClassIdentifier: Assembly-CSharp::BattleAbilityVisualProfile
+  delivery: 1
+  launchAt: 0.45
+  castOffset: {x: 0.65, y: 1.1}
+  targetOffset: {x: 0, y: 1}
+  arcHeight: 1
+  beamHeight: 3.5
+  beamWidth: 0.12
+  primaryColor: {r: 0.47, g: 0.94, b: 0.33, a: 1}
+  secondaryColor: {r: 0.73, g: 0.32, b: 1, a: 1}
+  effectScale: 1
+  particleCount: 14
+  burstSeconds: 0.4
+  shadowLightning: 0
+  darkness: 0.34
+  branches: 4
+  dischargeSeconds: 0.16
+  poisonCloud: 1
+  mistOpacity: 0.25
+  poisonPulseSeconds: 0.42
+  mistFadeSeconds: 0.55
+  castPrefab: {fileID: 0}
+  deliveryPrefab: {fileID: 0}
+  impactPrefab: {fileID: 0}
+  persistentPrefab: {fileID: 0}
+  tickPrefab: {fileID: 0}
+  endPrefab: {fileID: 0}

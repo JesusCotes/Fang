@@ -82,7 +82,10 @@ public sealed class FangBattleGroupView
             bool active = manager.CommandingCharacter == row.Character && manager.state == BattleState.PlayerTurn;
             bool ready = !actor.IsDefeated && manager.TimeGauge.IsReady(actor);
             float progress = actor.IsDefeated ? 0 : manager.TimeGauge.Progress(actor);
-            string tag = actor.IsDefeated ? "DERROTADO" : active ? "ACTIVO" : ready ? "LISTO" : "CARGANDO";
+            bool slowed = !actor.IsDefeated && !actor.IsStunned && actor.HasStatus(BattleEffect.Slow);
+            row.SetSlowed(slowed);
+            string tag = actor.IsDefeated ? "DERROTADO" : active ? "ACTIVO" : ready ? "LISTO" :
+                slowed ? "LENTITUD" : "CARGANDO";
             if (row.Tag.text != tag) row.Tag.text = tag;
             int hp = Mathf.CeilToInt(actor.CurrentHealth), mp = Mathf.CeilToInt(actor.CurrentMana);
             if (hp != row.LastHp) { row.LastHp = hp; row.HpText.text = $"HP {hp}/{actor.Data.maxHealth:0}"; }

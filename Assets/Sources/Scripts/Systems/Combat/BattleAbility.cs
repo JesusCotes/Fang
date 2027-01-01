@@ -9,6 +9,8 @@ public enum BattleActionRange { Ranged, Melee }
 public class BattleAbility : ScriptableObject
 {
     public string displayName;
+    [Tooltip("Perfil opcional compartido. Sin perfil se conservan los efectos generales.")]
+    public BattleAbilityVisualProfile visualProfile;
     [Min(0)] public int manaCost;
     public BattleEffect effect;
     [Tooltip("Elemento aplicado al impactar con una habilidad de daño. None conserva el comportamiento normal.")]
