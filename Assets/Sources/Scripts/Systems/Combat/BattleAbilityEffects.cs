@@ -124,7 +124,9 @@ internal sealed class BattleAbilityEffects
             if (flights.Count == 0) side = Mathf.Sign(target.transform.position.x - source.transform.position.x);
             flights.Add(new Flight { target = target });
         }
-        origin = source.transform.position + new Vector3(side * profile.castOffset.x, profile.castOffset.y);
+        var visuals = source.characterData.battleVisuals;
+        Vector2 offset = profile.castOffset + (visuals ? visuals.castOriginOffset : Vector2.zero);
+        origin = source.transform.position + new Vector3(side * offset.x, offset.y);
         if (profile.castPrefab) cast = Spawn(profile.castPrefab, "Cast", origin, profile.effectScale);
         if (profile.UsesLightning)
         {

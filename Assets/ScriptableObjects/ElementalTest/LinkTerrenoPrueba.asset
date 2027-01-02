@@ -51,7 +51,7 @@ MonoBehaviour:
   battleJumpMinDistance: 5
   battleJumpSpeed: 10
   battleJumpHeight: 0.8
-  walkSpeed: 9
+  walkSpeed: 4.5
   runSpeed: 7
   characterRadius: 0.25
   detectionDistance: 0.7

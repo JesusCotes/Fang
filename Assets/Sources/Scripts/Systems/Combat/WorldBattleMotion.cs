@@ -33,7 +33,7 @@ public class WorldBattleMotion : MonoBehaviour
     public IEnumerator Play(BaseCharacter attacker, BaseCharacter target, LayerMask obstacles, bool casting, Action impact,
         float windupSeconds = .22f, Action<float> windupProgress = null, bool melee = true, BattleEffect? castEffect = null,
         Func<bool> followUpReady = null, Action followUpImpact = null, Vector2? aimPosition = null,
-        BattleDirectionalClips actionClips = null)
+        BattleDirectionalClips actionClips = null, float launchAt = -1f)
     {
         StopPresentation();
         LastApproachSucceeded = true;
@@ -52,7 +52,9 @@ public class WorldBattleMotion : MonoBehaviour
         if (melee && attacker != target && !BattleApproachPlanner.InReach(attacker, target))
         {
             List<Vector2> offsets;
-            if (BattleApproachPlanner.TryDirectJump(attacker, target, obstacles, out Vector2 landing))
+            var visuals = attacker.characterData.battleVisuals;
+            bool glide = visuals && visuals.glideDuringMelee;
+            if (BattleApproachPlanner.TryDirectJump(attacker, target, obstacles, out Vector2 landing, glide))
             {
                 offsets = new List<Vector2> { Vector2.zero, landing - home };
                 jump = true;
@@ -69,7 +71,7 @@ public class WorldBattleMotion : MonoBehaviour
             bool requiredJump = jump;
             float routeLength = 0f;
             for (int i = 1; i < points.Count; i++) routeLength += Vector2.Distance(points[i - 1], points[i]);
-            bool useJump = requiredJump || routeLength >= Mathf.Max(.1f, attacker.characterData.battleJumpMinDistance);
+            bool useJump = glide || requiredJump || routeLength >= Mathf.Max(.1f, attacker.characterData.battleJumpMinDistance);
             jump = useJump;
             yield return MoveRoute(points, obstacles, useJump, traveled);
             if (!routeCompleted || !BattleApproachPlanner.InReach(attacker, target, .3f))
@@ -91,9 +93,12 @@ public class WorldBattleMotion : MonoBehaviour
         if (castEffect.HasValue) ShowCast(attacker, castEffect.Value);
         float recovery = attacker == target ? .15f : traveled.Count > 1 ? .32f : .42f;
         BeginActionVisual(casting, facing, windupSeconds + recovery, actionClips?.ForDirection(facing));
-        yield return AnimateProgress(windupSeconds, 0f, .6f, windupProgress);
+        var castAnimator = launchAt >= 0f && usingActorAnimator ? attacker.GetComponent<CharacterAnimator>() : null;
+        float release = launchAt >= 0f ? attacker.characterData.battleVisuals.castReleasePoint : 0f;
+        float impactFrame = launchAt >= 0f ? Mathf.Lerp(release, 1f, .6f) : .6f;
+        yield return AnimateProgress(windupSeconds, 0f, impactFrame, windupProgress, castAnimator, launchAt, release);
         impact();
-        if (recovery > 0f) yield return AnimateProgress(recovery, .6f, 1f);
+        if (recovery > 0f) yield return AnimateProgress(recovery, impactFrame, 1f, null, castAnimator);
         if (usingActorAnimator) attacker.StopActionAnimation();
         usingActorAnimator = false;
         EndProxy();
@@ -109,7 +114,7 @@ public class WorldBattleMotion : MonoBehaviour
             usingActorAnimator = false;
             EndProxy();
         }
-        // Después de atacar, vuelve de un salto aunque se haya acercado caminando.
+        // El regreso usa el traslado aéreo del perfil incluso tras una aproximación a pie.
         if (traveled.Count > 1) yield return ReturnHome(traveled, obstacles, true, target);
         StopPresentation();
     }
@@ -204,10 +209,12 @@ public class WorldBattleMotion : MonoBehaviour
             if (collider.enabled && collider.GetComponentInParent<BaseCharacter>() == actor)
             { jumpColliders.Add(collider); collider.enabled = false; }
 
-        float duration = Mathf.Max(.18f, Vector2.Distance(start, landing) / Mathf.Max(.1f, actor.characterData.battleJumpSpeed));
         Vector2 facing = lookTarget != null ? PositionOf(lookTarget) - jumpStart : landing - start;
         var profile = actor.characterData.battleVisuals;
-        if (profile && profile.teleportInsteadOfJump)
+        bool glide = profile && profile.glideDuringMelee;
+        float speed = glide ? actor.characterData.battleApproachSpeed : actor.characterData.battleJumpSpeed;
+        float duration = Mathf.Max(.18f, Vector2.Distance(start, landing) / Mathf.Max(.1f, speed));
+        if (!glide && profile && profile.teleportInsteadOfJump)
         {
             actor.FaceBattleTarget(facing);
             BeginProxy();
@@ -228,8 +235,9 @@ public class WorldBattleMotion : MonoBehaviour
             StopRoutePresentation();
             yield break;
         }
-        usingJumpAnimator = actor.PlayJumpAnimation(facing, duration);
-        BeginProxy();
+        usingJumpAnimator = !glide && actor.PlayJumpAnimation(facing, duration);
+        // CharacterLevitation conserva la oscilación y la sombra en ambos trayectos.
+        if (!glide) BeginProxy();
         float elapsed = 0f;
         var wait = new WaitForFixedUpdate();
         while (actor != null && elapsed < duration)
@@ -238,7 +246,7 @@ public class WorldBattleMotion : MonoBehaviour
             if (actor == null) break;
             elapsed += Time.fixedDeltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
-            SetJumpPosition(Vector2.Lerp(start, landing, t));
+            SetJumpPosition(Vector2.Lerp(start, landing, glide ? Mathf.SmoothStep(0f, 1f, t) : t));
             if (lookTarget != null)
             {
                 Vector2 look = PositionOf(lookTarget) - PositionOf(actor);
@@ -246,6 +254,7 @@ public class WorldBattleMotion : MonoBehaviour
                 else if (look.sqrMagnitude > .001f) actor.UpdateAnimations(look.normalized * .5f);
             }
             else if (!usingJumpAnimator) actor.UpdateAnimations(facing.normalized * .5f);
+            if (glide) continue;
             jumpHeight = Mathf.Sin(t * Mathf.PI) * Mathf.Max(0f, actor.characterData.battleJumpHeight);
             SyncProxy();
         }
@@ -357,7 +366,8 @@ public class WorldBattleMotion : MonoBehaviour
         movingAgent = null;
     }
 
-    private IEnumerator AnimateProgress(float duration, float from, float to, Action<float> onProgress = null)
+    private IEnumerator AnimateProgress(float duration, float from, float to, Action<float> onProgress = null,
+        CharacterAnimator syncedAnimator = null, float launchAt = -1f, float release = 0f)
     {
         float elapsed = 0f;
         while (elapsed < duration)
@@ -366,6 +376,10 @@ public class WorldBattleMotion : MonoBehaviour
             float t = Mathf.Clamp01(elapsed / duration);
             onProgress?.Invoke(t);
             progress = Mathf.Lerp(from, to, t);
+            if (launchAt >= 0f)
+                progress = t < launchAt ? Mathf.Lerp(from, release, t / launchAt)
+                    : Mathf.Lerp(release, to, Mathf.InverseLerp(launchAt, 1f, t));
+            if (syncedAnimator) syncedAnimator.SampleAction(progress);
             SyncProxy();
             yield return null;
         }
@@ -432,7 +446,7 @@ public class WorldBattleMotion : MonoBehaviour
         proxy.color = source.color;
         proxy.flipX = source.flipX;
         proxy.flipY = source.flipY;
-        proxy.transform.position = source.transform.position + Vector3.up * jumpHeight;
+        proxy.transform.position = source.transform.position + CharacterLevitation.Offset(source) + Vector3.up * jumpHeight;
         fallback?.DrawAction(proxy, actionFacing, fallbackCast, progress, castGlow);
     }
 
@@ -521,6 +535,10 @@ internal static class BattleSpriteVisibility
     }
 
     private static readonly Dictionary<SpriteRenderer, Entry> hidden = new Dictionary<SpriteRenderer, Entry>();
+
+    public static bool OnlyLevitation(SpriteRenderer sprite) =>
+        hidden.TryGetValue(sprite, out var entry) && entry.Owners == 1 && !entry.OriginallyHidden &&
+        sprite.TryGetComponent<CharacterLevitation>(out var lift) && lift.HidingSource;
 
     public static void Hide(SpriteRenderer sprite)
     {

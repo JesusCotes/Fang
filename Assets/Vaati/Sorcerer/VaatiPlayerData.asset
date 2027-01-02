@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c0e4092fbdd914418840c8cfe3d33d0, type: 3}
+  m_Name: VaatiPlayerData
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterData
+  characterName: Vaati
+  characterType: 0
+  initialNPCRole: 0
+  maxHealth: 24
+  attackPower: 3
+  defense: 1
+  speed: 2
+  maxMana: 12
+  useStamina: 1
+  maxStamina: 3
+  brokenDamageMultiplier: 1.25
+  basicStaminaDamage: 1
+  guardStaminaRestore: 1
+  parryStaminaRestore: 1
+  abilities:
+  - {fileID: 11400000, guid: e7100e875df8c7843affec5692f7f91a, type: 2}
+  - {fileID: 11400000, guid: 40c80b50dda624a479a384dbe797863a, type: 2}
+  startingItems: []
+  battleVisuals: {fileID: 11400000, guid: 1239698dcf7e293429518007c94a3b22, type: 2}
+  visualFallbacks:
+    enabled: 1
+    lungeDistance: 0.34
+    squash: 0.12
+    castLift: 0.17
+    castTint: {r: 0.45, g: 0.9, b: 1, a: 0.52}
+    showGuard: 1
+    showBreak: 1
+    showStun: 1
+    guardColor: {r: 0.32, g: 0.94, b: 1, a: 1}
+    breakColor: {r: 1, g: 0.42, b: 0.18, a: 1}
+    stunColor: {r: 1, g: 0.88, b: 0.22, a: 1}
+    iconOffset: {x: 0.48, y: 0.05}
+    iconScale: 1
+    fadeOnDefeat: 1
+    fadeSeconds: 0.6
+  battleApproachSpeed: 5
+  battleJumpMinDistance: 100
+  battleJumpSpeed: 5
+  battleJumpHeight: 0.8
+  walkSpeed: 4
+  runSpeed: 6
+  walkAnimationSpeed: 1
+  runAnimationSpeed: 1.4
+  characterRadius: 0.1
+  detectionDistance: 0
+  raycastOffset: {x: 0, y: 0}
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 192
+  basicAttackChance: 0.3
+  minWaitTime: 5
+  maxWaitTime: 8
+  minPatrolDistance: 2
+  patrolRadius: 4
+  battlePrefab: {fileID: 0}

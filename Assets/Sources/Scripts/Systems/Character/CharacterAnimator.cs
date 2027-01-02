@@ -77,6 +77,13 @@ public class CharacterAnimator : MonoBehaviour
     // Orientación fijada por la acción en curso (Roll/Grab); la usan los estados con tag LockedFacing.
     public Vector2 ActionFacingDirection => actionFacingDirection;
 
+    // El árbol usa 0 / .5 / 1 independientemente de las unidades por segundo del mundo.
+    public void UpdateLocomotion(Vector2 velocity, bool running)
+    {
+        float axis = Mathf.Max(Mathf.Abs(velocity.x), Mathf.Abs(velocity.y));
+        UpdateAnimations(axis < .001f ? Vector2.zero : velocity * ((running ? 1f : .5f) / axis));
+    }
+
     public void UpdateAnimations(Vector2 velocity = default)
     {
         if (DefeatActive) return;
@@ -161,6 +168,15 @@ public class CharacterAnimator : MonoBehaviour
             return false;
         }
         return true;
+    }
+
+    // El efecto y la pose comparten el mismo reloj, incluso con FPS variables.
+    internal void SampleAction(float normalizedTime)
+    {
+        if (!actionActive || !Ready || !IsActionState()) return;
+        SetFloat("ActionSpeed", 0f);
+        anim.Play(actionStateHash, 0, Mathf.Clamp(normalizedTime, 0f, .999f));
+        anim.Update(0f);
     }
 
     public bool PlayJump(Vector2 direction, float duration)
@@ -402,6 +418,10 @@ public class CharacterAnimator : MonoBehaviour
         anim.SetFloat(FacingXHash, VisualDirection(facingDirection).x);
         anim.SetFloat(FacingYHash, VisualDirection(facingDirection).y);
         anim.SetFloat(SpeedHash, blendSpeed);
+        var data = character != null ? character.characterData : null;
+        if (data != null)
+            SetFloat("LocomotionRate", Mathf.Max(.05f,
+                blendSpeed > .6f ? data.runAnimationSpeed : data.walkAnimationSpeed));
         anim.SetFloat(ActionFacingXHash, VisualDirection(actionFacingDirection).x);
         anim.SetFloat(ActionFacingYHash, VisualDirection(actionFacingDirection).y);
     }

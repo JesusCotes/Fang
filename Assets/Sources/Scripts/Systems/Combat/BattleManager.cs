@@ -1502,12 +1502,17 @@ public class BattleManager : Singleton<BattleManager>
         ActionVisualActor = attacker;
         try
         {
+        var profile = attacker.characterData.battleVisuals;
+        bool chargedCast = actionAbility && !actionItem && combo == null &&
+            actionAbility.range != BattleActionRange.Melee && profile && profile.castReleasePoint > 0f;
+        float preparation = canParry ? windup : chargedCast ? profile.castWindupSeconds : .55f;
         yield return motion.Play(attacker, target, obstacles, actionAbility != null || actionItem != null, impact,
-            canParry ? windup : .55f, timingProgress,
+            preparation, timingProgress,
             actionAbility == null && actionItem == null || actionAbility != null && actionAbility.range == BattleActionRange.Melee,
             (actionAbility != null || actionItem != null) && !(visuals && (visuals.castPrefab || visuals.UsesLightning || visuals.UsesPoisonProjectile))
                 ? (BattleEffect?)sequence.CurrentEffect : null, followUpReady, followUpImpact,
-            null, combo != null ? combo.initiatorClips : null);
+            null, combo != null ? combo.initiatorClips : null,
+            chargedCast ? (visuals ? visuals.launchAt : .7f) : -1f);
         }
         finally { abilityEffects.StopCast(); ActionVisualActor = null; }
         timedHitActive = timedHitOpen = false;

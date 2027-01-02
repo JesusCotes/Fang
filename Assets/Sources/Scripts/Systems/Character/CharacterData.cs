@@ -42,6 +42,10 @@ public class CharacterData : ScriptableObject
     [Header("Movement Settings")]
     public float walkSpeed = 0.75f;
     public float runSpeed = 1.5f;
+    [Tooltip("Multiplicador de la animación al caminar. 1 conserva el ritmo del clip."), Min(.05f)]
+    public float walkAnimationSpeed = 1f;
+    [Tooltip("Multiplicador de la animación al correr. También funciona con un clip de marcha compartido."), Min(.05f)]
+    public float runAnimationSpeed = 1f;
     public float characterRadius = 0.25f; // Radio para detección de colisiones (OverlapCircle, CircleCast)
     public float detectionDistance = 0.2f; // Distancia para detección de obstáculos
     public Vector2 raycastOffset; // Offset para el origen de los raycasts

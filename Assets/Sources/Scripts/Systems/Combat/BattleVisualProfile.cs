@@ -13,12 +13,15 @@ public enum EnemyDeathMode
 public class BattleDirectionalClips
 {
     public AnimationClip front, back, left, right;
+    [Tooltip("Si falta esta dirección, usar la alternativa universal en vez de otro clip.")]
+    public bool requireExactDirection;
 
     public AnimationClip ForDirection(Vector2 direction)
     {
         AnimationClip clip = Mathf.Abs(direction.x) > Mathf.Abs(direction.y)
             ? (direction.x < 0 ? left : right) : (direction.y < 0 ? front : back);
-        return clip != null ? clip : front != null ? front : back != null ? back : left != null ? left : right;
+        if (requireExactDirection || clip != null) return clip;
+        return front != null ? front : back != null ? back : left != null ? left : right;
     }
 }
 
@@ -27,6 +30,12 @@ public class BattleVisualProfile : ScriptableObject
 {
     public BattleDirectionalClips attack = new BattleDirectionalClips();
     public BattleDirectionalClips cast = new BattleDirectionalClips();
+    [Tooltip("Inicio de Shoot en el clip Cast normalizado. Cero conserva el ritmo original.")]
+    [Range(0f, .95f)] public float castReleasePoint;
+    [Tooltip("Segundos hasta el impacto de hechizos sin ventana de parry.")]
+    [Min(.1f)] public float castWindupSeconds = 1.2f;
+    [Tooltip("Ajuste del origen de los hechizos en unidades de mundo. X apunta hacia el objetivo.")]
+    public Vector2 castOriginOffset;
     public BattleDirectionalClips hurt = new BattleDirectionalClips();
     [Tooltip("Actívalo si el primer fotograma de Hurt es el golpe y los siguientes son eléctricos.")]
     public bool splitHurtElectricFrames;
@@ -36,6 +45,8 @@ public class BattleVisualProfile : ScriptableObject
     public BattleDirectionalClips defeat = new BattleDirectionalClips();
 
     [Header("Desplazamiento cuerpo a cuerpo")]
+    [Tooltip("Deslizarse en línea recta al atacar y regresar, usando Battle Approach Speed. Tiene prioridad sobre la teletransportación.")]
+    public bool glideDuringMelee;
     public bool teleportInsteadOfJump;
     [Tooltip("Variante B: concentra el cuerpo y la luz en una línea vertical.")]
     public bool dimensionalTeleport;

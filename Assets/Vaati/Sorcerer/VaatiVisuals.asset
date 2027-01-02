@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e2a095866c06f34794939cc859d2415, type: 3}
+  m_Name: VaatiVisuals
+  m_EditorClassIdentifier: Assembly-CSharp::BattleVisualProfile
+  attack:
+    front: {fileID: 0}
+    back: {fileID: 7400000, guid: 66cf4bc599e05a9438dd261ae70d797e, type: 2}
+    left: {fileID: 0}
+    right: {fileID: 0}
+    requireExactDirection: 1
+  cast:
+    front: {fileID: 7400000, guid: c763f44504c667246b776ec78387cf37, type: 2}
+    back: {fileID: 7400000, guid: 06c3457313c9a184ca2cb206b433a6be, type: 2}
+    left: {fileID: 7400000, guid: c763f44504c667246b776ec78387cf37, type: 2}
+    right: {fileID: 7400000, guid: c763f44504c667246b776ec78387cf37, type: 2}
+    requireExactDirection: 0
+  castReleasePoint: 0.6
+  castWindupSeconds: 1.2
+  castOriginOffset: {x: 0.55, y: 0}
+  hurt:
+    front: {fileID: 0}
+    back: {fileID: 0}
+    left: {fileID: 0}
+    right: {fileID: 0}
+    requireExactDirection: 0
+  splitHurtElectricFrames: 0
+  electricHurt:
+    front: {fileID: 0}
+    back: {fileID: 0}
+    left: {fileID: 0}
+    right: {fileID: 0}
+    requireExactDirection: 0
+  heal:
+    front: {fileID: 0}
+    back: {fileID: 0}
+    left: {fileID: 0}
+    right: {fileID: 0}
+    requireExactDirection: 0
+  defeat:
+    front: {fileID: 0}
+    back: {fileID: 0}
+    left: {fileID: 0}
+    right: {fileID: 0}
+    requireExactDirection: 0
+  glideDuringMelee: 1
+  teleportInsteadOfJump: 0
+  dimensionalTeleport: 0
+  teleportFrames: []
+  teleportOffsets: []
+  vanishSeconds: 0.44
+  invisibleSeconds: 0.12
+  appearSeconds: 0.44
+  teleportColor: {r: 0.73, g: 0.36, b: 1, a: 1}
+  teleportParticles: 46
+  teleportFlash: 0.35
+  enableIdleVariation: 0
+  idleVariationState: Prepare
+  minDelay: 3
+  maxDelay: 8
+  chancePercent: 70
+  minimumAtbPercent: 30
+  idleVariationSpeed: 1
+  enableStunnedAnimation: 0
+  stunnedState: Stunned
+  stunnedSpeed: 1
+  guardState: 
+  breakState: 
+  enemyDeathMode: 0
+  deathHitDuration: 0.15
+  deathHoldDuration: 1.2
+  deathFadeDuration: 0.6

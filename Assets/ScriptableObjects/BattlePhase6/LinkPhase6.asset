@@ -35,7 +35,7 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: b250565115eb4e74aa21916cc2da0b6e, type: 2}
     count: 1
   battleVisuals: {fileID: 11400000, guid: b3ef956aa01a6e64f968b928020465bb, type: 2}
-  walkSpeed: 9
+  walkSpeed: 4.5
   runSpeed: 7
   characterRadius: 0.25
   detectionDistance: 0.7

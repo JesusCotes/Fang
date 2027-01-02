@@ -12,7 +12,6 @@ public class PlayerMovementController : MonoBehaviour
     private BaseCharacter baseCharacter;
     private Rigidbody2D rb;
     private CharacterAnimator characterAnimator;
-    private float speed;
     private Vector2 lastMovementDirection = Vector2.down; // Última dirección cardinal válida, usada al iniciar el Roll
 
     [Header("Roll")]
@@ -198,17 +197,8 @@ public class PlayerMovementController : MonoBehaviour
             return;
         }
 
-        if (Input.GetKey("z") || Input.GetButton("Fire1"))
-        {
-            speed = data.runSpeed;
-            characterAnimator.SetBool("Run", true);
-        }
-        else
-        {
-            input *= 0.5f; // Al caminar se reduce la magnitud del input (movimiento más suave que correr)
-            speed = data.walkSpeed;
-            characterAnimator.SetBool("Run", false);
-        }
+        bool running = Input.GetKey("z") || Input.GetButton("Fire1");
+        characterAnimator.SetBool("Run", running);
 
         // Detección de obstáculos: si hay algo en la dirección del movimiento, se cancela el input de este frame
         if (input.sqrMagnitude > 0.001f && HasObstacleAhead(input.normalized, data.detectionDistance, data.obstacleLayer, data.raycastOffset))
@@ -216,8 +206,13 @@ public class PlayerMovementController : MonoBehaviour
             input = Vector2.zero;
         }
 
-        characterAnimator.UpdateAnimations(input);
-        rb.linearVelocity = input * speed;
+        rb.linearVelocity = MovementVelocity(input, data, running);
+        characterAnimator.UpdateLocomotion(rb.linearVelocity, running);
+    }
+
+    public static Vector2 MovementVelocity(Vector2 input, CharacterData data, bool running)
+    {
+        return Vector2.ClampMagnitude(input, 1f) * Mathf.Max(0f, running ? data.runSpeed : data.walkSpeed);
     }
 
     // Congela la dirección del Roll y dispara el Animator; el input normal queda bloqueado hasta que termine.

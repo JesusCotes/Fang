@@ -126,7 +126,7 @@ public static class BattleApproachPlanner
     }
 
     // El salto elige un punto de aterrizaje cercano al objetivo sin seguir las esquinas de la ruta a pie.
-    public static bool TryDirectJump(BaseCharacter actor, BaseCharacter target, LayerMask obstacles, out Vector2 landing)
+    public static bool TryDirectJump(BaseCharacter actor, BaseCharacter target, LayerMask obstacles, out Vector2 landing, bool ignoreMinimumDistance = false)
     {
         landing = default;
         Vector2 origin = actor.CurrentType == CharacterType.Player && actor.rb != null
@@ -138,7 +138,7 @@ public static class BattleApproachPlanner
         if (radial.sqrMagnitude < .001f) return false;
         radial.Normalize();
         float separation = PartyNavigation.BodyRadius(actor) + PartyNavigation.BodyRadius(target) + .18f;
-        if (Vector2.Distance(center, targetCenter) - separation < actor.characterData.battleJumpMinDistance)
+        if (!ignoreMinimumDistance && Vector2.Distance(center, targetCenter) - separation < actor.characterData.battleJumpMinDistance)
             return false;
         var navCenter = new Vector3(center.x, center.y, actor.transform.position.z);
         bool hasNav = NavMesh.SamplePosition(navCenter, out NavMeshHit startHit, .75f, NavMesh.AllAreas)

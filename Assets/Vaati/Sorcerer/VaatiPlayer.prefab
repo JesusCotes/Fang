@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &574395135716370132
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 558209930461250149, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2876070465418877547, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      propertyPath: currentRole
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2876070465418877547, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      propertyPath: characterData
+      value: 
+      objectReference: {fileID: 11400000, guid: 7e9d1573138bd1d48b812348f0d20a8b,
+        type: 2}
+    - target: {fileID: 3005094778606889651, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3005094778606889651, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3005094778606889651, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3005094778606889651, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3005094778606889651, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3005094778606889651, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3005094778606889651, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3005094778606889651, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3005094778606889651, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3005094778606889651, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6554439015853971965, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7012546828335226688, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      propertyPath: m_Name
+      value: VaatiPlayer
+      objectReference: {fileID: 0}
+    - target: {fileID: 7012546828335226688, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7012546828335226688, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1119997254502184698}
+  m_SourcePrefab: {fileID: 100100000, guid: e25db2b9f77f1a248a5ed06f4f471aee, type: 3}
+--- !u!1 &7397509260665469332 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7012546828335226688, guid: e25db2b9f77f1a248a5ed06f4f471aee,
+    type: 3}
+  m_PrefabInstance: {fileID: 574395135716370132}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1119997254502184698
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7397509260665469332}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3357231a3e5c3c409d070ac1abc696d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractionDetector
+  range: 1.1
+  originOffset: {x: 0, y: 0.7}
+  interactableLayers:
+    serializedVersion: 2
+    m_Bits: 1048576
+  facingThreshold: 0.35
+  interactKey: 101
+  inputLockDuration: 0.2
+  highlightColor: {r: 1, g: 0.94, b: 0.6, a: 1}

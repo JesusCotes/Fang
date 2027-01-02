@@ -214,6 +214,7 @@ public class BattleImpactVisual : MonoBehaviour
                 ? Mathf.Repeat(reactionProgress * Mathf.Clamp(settings.electricRepetitions, 1, 8), 1f)
                 : reactionProgress;
             proxy.sprite = sampler != null ? sampler.Sample(firstHurtFrame ? 0f : sampleProgress, source.sprite) : source.sprite;
+            proxy.transform.position = source.transform.position + CharacterLevitation.Offset(source);
             if (damage && !defeated)
             {
                 // El retroceso visual es común a todos los personajes, tengan o no clips Hurt.
@@ -226,7 +227,7 @@ public class BattleImpactVisual : MonoBehaviour
                         Mathf.Clamp(settings.electricRepetitions, 1, 8));
                     offset += sideways * (settings.electricRecoilDistance * vibration * (1f - reactionProgress));
                 }
-                proxy.transform.position = source.transform.position + (Vector3)offset;
+                proxy.transform.position += (Vector3)offset;
             }
             proxy.flipX = source.flipX;
             if (sampler != null && sampler.TryGetMirror(out bool mirror))

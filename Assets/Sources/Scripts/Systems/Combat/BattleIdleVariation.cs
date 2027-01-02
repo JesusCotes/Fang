@@ -48,7 +48,8 @@ internal sealed class BattleIdleVariation
         if (charge < previousCharge) ResetCharge();
         previousCharge = charge;
         if (!available || !profile.enableIdleVariation || Actor.IsDefeated || Actor.IsStunned ||
-            Actor.IsBroken || Actor.IsGuarding || charge >= 1f || sprite.forceRenderingOff || !sprite.enabled ||
+            Actor.IsBroken || Actor.IsGuarding || charge >= 1f ||
+            (sprite.forceRenderingOff && !BattleSpriteVisibility.OnlyLevitation(sprite)) || !sprite.enabled ||
             facing.DefeatActive || (facing.Supports(Speed, AnimatorControllerParameterType.Float) && animator.GetFloat("Speed") > .01f))
         {
             Stop();

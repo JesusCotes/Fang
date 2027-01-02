@@ -164,11 +164,12 @@ public class BaseCharacter : MonoBehaviour
         if (CurrentType == CharacterType.Player)
             playerMovement.Tick(); // Input del teclado -> velocidad del Rigidbody2D
         else if (partyFollower != null && partyFollower.IsReplaying)
-            characterAnimator.UpdateAnimations(partyFollower.ReplayVelocity);
+            characterAnimator.UpdateLocomotion(partyFollower.ReplayVelocity,
+                partyFollower.ReplayVelocity.magnitude > (characterData.walkSpeed + characterData.runSpeed) * .5f);
         else if (partyFollower != null && partyFollower.IsWaitingForBox)
             characterAnimator.UpdateAnimations(partyFollower.BoxMotionVelocity);
         else if (agent.isActiveAndEnabled)
-            characterAnimator.UpdateAnimations(agent.velocity); // NPC: la animación sigue la velocidad calculada por el NavMeshAgent
+            characterAnimator.UpdateLocomotion(agent.velocity, agent.speed > characterData.walkSpeed); // NPC: la animación sigue la velocidad calculada por el NavMeshAgent
         else
             characterAnimator.UpdateAnimations(Vector2.zero);
     }
