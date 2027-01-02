@@ -64,6 +64,15 @@ public class BattleManager : Singleton<BattleManager>
     private bool timedHitActive, timedHitOpen, timedHitAttempted, timedHitSucceeded;
 
     private readonly BattleTurnSequence sequence = new BattleTurnSequence();
+    private readonly Dictionary<BaseCharacter, BattleForm> battleForms = new();
+
+    private void RestoreForms()
+    {
+        foreach (var form in battleForms.Values)
+            if (form) form.Revert();
+        battleForms.Clear();
+    }
+
     private readonly BattleTimeGauge timeGauge = new BattleTimeGauge();
     private readonly List<BattleIdleVariation> idleVariations = new List<BattleIdleVariation>();
     private readonly List<EnemyDeathVisual> deaths = new List<EnemyDeathVisual>();
@@ -164,6 +173,7 @@ public class BattleManager : Singleton<BattleManager>
     }
     private void OnDisable()
     {
+        RestoreForms();
         abilityEffects?.Clear();
         ClearDeaths(false);
         foreach (var death in finishingDeaths) death.Release(true);
@@ -268,6 +278,15 @@ public class BattleManager : Singleton<BattleManager>
     }
     private IEnumerator PositionThenStart()
     {
+        float delay = 0;
+        foreach (var member in entryVitals.Keys)
+        {
+            if (!member || !member.TryGetComponent<BattleForm>(out var form) || !form.isActiveAndEnabled) continue;
+            delay = Mathf.Max(delay, form.Begin(obstacleLayer));
+            if (form.Active) battleForms.Add(member, form);
+        }
+        if (delay > 0) yield return new WaitForSeconds(delay);
+        if (!player || !enemy || !hud) { routine = null; RestoreExploration(false); yield break; }
         positioningResult = "Sin ruta válida";
         bool agentMoving = enemy.agent != null && enemy.agent.isActiveAndEnabled && enemy.agent.isOnNavMesh;
         LayerMask obstacles = obstacleLayer | player.characterData.obstacleLayer | enemy.characterData.obstacleLayer;
@@ -539,6 +558,8 @@ public class BattleManager : Singleton<BattleManager>
         }
         if (!sequence.StartTimedBattle(p, allies, opponents, enablePartyStamina)) { RestoreExploration(false); return; }
         terrainActors.Clear();
+        foreach (var pair in actors)
+            if (battleForms.TryGetValue(pair.Value, out var form)) form.Bind(pair.Key);
         terrainActors.AddRange(sequence.Allies);
         terrainActors.AddRange(sequence.Enemies);
         timeGauge.Initialize(sequence.Allies, sequence.Enemies, atbFillSeconds, atbReferenceSpeed);
@@ -574,6 +595,7 @@ public class BattleManager : Singleton<BattleManager>
                 if (pair.Key.IsDefeated)
                 {
                     var view = pair.Value;
+                    if (battleForms.TryGetValue(view, out var form)) form.Revert();
                     bool animated = view.PlayDefeatAnimation();
                     if (!enemyParty.Contains(view) || deaths.Exists(d => d.Owner == view)) continue;
                     var profile = view.characterData.battleVisuals;
@@ -607,11 +629,13 @@ public class BattleManager : Singleton<BattleManager>
         if (state == BattleState.Won || state == BattleState.Lost)
         {
             selectingTarget = false;
+            RestoreForms();
             Show(state == BattleState.Won ? WorldBattleHud.Page.Won : WorldBattleHud.Page.Lost,
                 state == BattleState.Won ? "VICTORIA" : "DERROTA");
             return;
         }
         if (state != BattleState.Charging) return;
+        if (TryEnemyTransformation()) return;
         enemy = actors[sequence.Enemy];
         // Conservar el personaje elegido si una acción enemiga interrumpe el menú.
         var readyAlly = CanChooseCommandActor(commandActor) ? commandActor : timeGauge.NextReady(sequence.IsAlly);
@@ -709,7 +733,7 @@ public class BattleManager : Singleton<BattleManager>
         }
         state = BattleState.Busy;
         Show(WorldBattleHud.Page.Waiting, $"{attacker.characterData.characterName} prepara su acción");
-        routine = StartCoroutine(ResolveAction(attacker, actors[victim], false, ability, null));
+        routine = StartCoroutine(ResolveAction(attacker, ability && ability.target == BattleTargetMode.Self ? attacker : actors[victim], false, ability, null));
     }
 
     private static BattleAbility ChooseEnemyAbility(BattleParticipant actor, BattleParticipant target)
@@ -718,8 +742,9 @@ public class BattleManager : Singleton<BattleManager>
             Random.value < actor.Data.basicAttackChance) return null;
         var candidates = new List<BattleAbility>();
         foreach (var ability in actor.Data.abilities)
-            if (ability != null && !(ability is BattleComboAbility) && ability.target != BattleTargetMode.Self && ability.manaCost <= actor.CurrentMana &&
-                (ability.effect == BattleEffect.Damage ||
+            if (ability != null && !(ability is BattleComboAbility) && ability.manaCost <= actor.CurrentMana &&
+                (ability.target == BattleTargetMode.Self ? ability.effect == BattleEffect.Guard && !actor.IsGuarding :
+                 ability.effect == BattleEffect.Damage ||
                  (BattleStatusRules.IsStatus(ability.effect) && !target.HasStatus(ability.effect))))
                 candidates.Add(ability);
         return candidates.Count > 0 ? candidates[Random.Range(0, candidates.Count)] : null;
@@ -757,6 +782,8 @@ public class BattleManager : Singleton<BattleManager>
         !ally.IsDefeated && !ally.IsStunned && !ally.IsBroken && timeGauge.IsReady(ally) && ally.CurrentMana >= combo.partnerManaCost;
 
     public bool CanSelectAbility(BattleAbility ability) => ability != null && commandActor != null &&
+        (ability.effect != BattleEffect.Transform || (ability.target == BattleTargetMode.Self &&
+            CommandCharacter && CommandCharacter.TryGetComponent<BattleForm>(out var form) && form.CanTransform)) &&
         ability.manaCost <= PlayerMana && (!(ability is BattleComboAbility combo) ||
         comboMeter.CanSpend(combo.comboCost) && IsComboPartnerReady(FindComboPartner(combo), combo));
 
@@ -1313,9 +1340,43 @@ public class BattleManager : Singleton<BattleManager>
         PresentTurn();
     }
 
+    private bool TryEnemyTransformation()
+    {
+        foreach (var owner in sequence.Enemies)
+        {
+            // La entrada permanece hasta el final del encuentro incluso si la forma expira.
+            if (!actors.TryGetValue(owner, out var view) || !view || battleForms.ContainsKey(view) ||
+                !view.TryGetComponent<BattleForm>(out var form) || !form.ShouldTransform(owner)) continue;
+            state = BattleState.Busy;
+            routine = StartCoroutine(TransformActor(view, owner, form, false));
+            return true;
+        }
+        return false;
+    }
+
+    private IEnumerator TransformActor(BaseCharacter view, BattleParticipant owner, BattleForm form, bool manual)
+    {
+        ActionVisualActor = view;
+        Show(WorldBattleHud.Page.Waiting, $"{owner.Data.characterName} se transforma");
+        view.StopActionAnimation();
+        if (manual) sequence.ApplyCommand();
+        float seconds = form.Begin(obstacleLayer, owner);
+        if (form.Active) battleForms[view] = form;
+        yield return new WaitForSeconds(seconds);
+        ActionVisualActor = null;
+        if (manual) sequence.FinishAttack();
+        routine = null;
+        PresentTurn();
+    }
+
     private IEnumerator ResolveAction(BaseCharacter attacker, BaseCharacter target, bool playerAttacks,
         BattleAbility actionAbility, BattleItem actionItem, BattleParticipant comboPartner = null)
     {
+        if (actionAbility && actionAbility.effect == BattleEffect.Transform)
+        {
+            yield return TransformActor(attacker, sequence.CurrentActor, attacker.GetComponent<BattleForm>(), true);
+            yield break;
+        }
         if (!playerAttacks) yield return new WaitForSeconds(.3f);
         var combo = actionAbility as BattleComboAbility;
         if (combo != null && (attacker == null || target == null || CharacterFor(comboPartner) == null))
@@ -1415,6 +1476,11 @@ public class BattleManager : Singleton<BattleManager>
             {
                 var participant = sequence.Targets[i];
                 if (!actors.TryGetValue(participant, out var affected) || affected == null) continue;
+                if (sequence.CurrentEffect == BattleEffect.Guard)
+                {
+                    motion.ShowNotice(affected, "Defensa");
+                    continue;
+                }
                 Vector2 facing = (Vector2)(attacker.transform.position - affected.transform.position);
                 abilityEffects.Impact(actionAbility ? actionAbility.visualProfile : null, participant, affected, sequence.CurrentEffect);
                 motion.ShowImpact(affected, sequence.CurrentEffect, amounts[i], participant.IsDefeated, facing,
@@ -1622,6 +1688,7 @@ public class BattleManager : Singleton<BattleManager>
 
     private void RestoreExploration(bool victory, bool restoreCamera = true, bool preserveDefeat = false)
     {
+        RestoreForms();
         abilityEffects.Clear();
         ClearDeaths(victory);
         ClearBattlePoses();
@@ -1744,7 +1811,7 @@ public class BattleManager : Singleton<BattleManager>
         foreach (var pair in actors)
             if (pair.Value != null)
                 pair.Value.SetBattlePose(state != BattleState.Won && state != BattleState.Lost &&
-                    !pair.Key.IsDefeated && pair.Value != ActionVisualActor ? pair.Key : null);
+                    !pair.Key.IsDefeated ? pair.Key : null, pair.Value == ActionVisualActor);
         foreach (var variation in idleVariations)
         {
             bool busy = state == BattleState.Busy || state == BattleState.EnemyTurn;
@@ -1757,9 +1824,13 @@ public class BattleManager : Singleton<BattleManager>
         {
             // En modo activo los menús mantienen el reloj en marcha. Las animaciones
             // serializan los impactos y detienen el reloj hasta terminar.
+            if (TryEnemyTransformation()) return;
             bool waiting = waitingForInput;
             if (!waiting && Time.deltaTime > 0)
             {
+                foreach (var pair in battleForms)
+                    if (pair.Value && pair.Value.Advance(Time.deltaTime) && pair.Key == CommandingCharacter)
+                        BackToActions();
                 terrain.Advance(Time.deltaTime, terrainActors, TerrainPosition);
                 if (terrain.DamageTicks.Count > 0)
                 {

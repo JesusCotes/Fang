@@ -958,6 +958,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VaatiRoleLab
   role: 1
+  startingForm: 0
   link: {fileID: 6696160628050192392}
   blueImp: {fileID: 3677505162144799393}
   vaatiEnemy: {fileID: 2007015502}

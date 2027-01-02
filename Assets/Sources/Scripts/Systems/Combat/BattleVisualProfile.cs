@@ -28,6 +28,9 @@ public class BattleDirectionalClips
 [CreateAssetMenu(fileName = "BattleVisualProfile", menuName = "RPG/Combat/Visual Profile")]
 public class BattleVisualProfile : ScriptableObject
 {
+    [Tooltip("Mantener esta forma de frente sin alterar la dirección lógica ni el espejo del personaje base.")]
+    public bool fixedFront;
+
     public BattleDirectionalClips attack = new BattleDirectionalClips();
     public BattleDirectionalClips cast = new BattleDirectionalClips();
     [Tooltip("Inicio de Shoot en el clip Cast normalizado. Cero conserva el ritmo original.")]

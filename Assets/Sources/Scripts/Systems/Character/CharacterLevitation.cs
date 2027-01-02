@@ -17,6 +17,7 @@ public sealed class CharacterLevitation : MonoBehaviour
     [SerializeField] private Color shadowTint = new Color(.08f, .035f, .14f, .42f);
 
     private BaseCharacter actor;
+    private BattleForm form;
     private SpriteRenderer source, body, shadow;
     private Sprite ellipse;
     private Texture2D texture;
@@ -31,6 +32,7 @@ public sealed class CharacterLevitation : MonoBehaviour
     private void Awake()
     {
         actor = GetComponent<BaseCharacter>();
+        form = GetComponent<BattleForm>();
         source = GetComponent<SpriteRenderer>();
     }
 
@@ -53,10 +55,14 @@ public sealed class CharacterLevitation : MonoBehaviour
             hiding = true;
         }
 
-        phase = (phase + Time.deltaTime / Mathf.Max(.05f, periodSeconds)) % 1f;
+        bool transformed = form && form.Active;
+        float height = transformed ? form.heightPixels : heightPixels;
+        float amplitude = transformed ? form.oscillationPixels : oscillationPixels;
+        float period = transformed ? form.periodSeconds : periodSeconds;
+        phase = (phase + Time.deltaTime / Mathf.Max(.05f, period)) % 1f;
         float blend = Mathf.SmoothStep(0, 1, progress);
         float unit = Mathf.Abs(transform.lossyScale.y) / source.sprite.pixelsPerUnit;
-        Height = unit * blend * (heightPixels + Mathf.Min(heightPixels, oscillationPixels) * Mathf.Sin(phase * 2 * Mathf.PI));
+        Height = unit * blend * (height + Mathf.Min(height, amplitude) * Mathf.Sin(phase * 2 * Mathf.PI));
         body.transform.position = transform.position + Vector3.up * Height;
         body.sprite = source.sprite;
         body.flipX = source.flipX;
@@ -72,7 +78,7 @@ public sealed class CharacterLevitation : MonoBehaviour
         if (!shadow) return;
         shadow.enabled = groundShadow && body.enabled;
         shadow.transform.localPosition = (Vector3)shadowOffsetPixels / source.sprite.pixelsPerUnit;
-        shadow.transform.localScale = Vector3.one * (16f / source.sprite.pixelsPerUnit);
+        shadow.transform.localScale = Vector3.one * (16f / source.sprite.pixelsPerUnit) * (transformed ? form.shadowScale : 1f);
         shadow.sortingLayerID = source.sortingLayerID;
         shadow.sortingOrder = source.sortingOrder - 1;
         Color tint = shadowTint;

@@ -181,7 +181,9 @@ public static class WorldBattlePositioning
         Vector3[] pc = path.corners, ec = enemyPath.corners;
         if (!ValidEnds(pc, player.transform.position, plan.PlayerPosition) ||
             !ValidEnds(ec, enemy.transform.position, plan.EnemyPosition) ||
-            !ClearRoute(pc, player, enemy, obstacles) || !ClearRoute(ec, enemy, player, obstacles)) return false;
+            !ClearRoute(pc, player, enemy, obstacles) ||
+            !ClearRoute(ec, enemy, player, obstacles,
+                useBakedContour: enemy.TryGetComponent<BattleForm>(out var form) && form.Active)) return false;
         if (Length(pc) > Mathf.Max(2f, Vector2.Distance(player.transform.position, plan.PlayerPosition) * 2f + 1f) ||
             Length(ec) > Mathf.Max(2f, Vector2.Distance(enemy.transform.position, plan.EnemyPosition) * 2f + 1f)) return false;
         plan.PlayerPath = path;
@@ -410,6 +412,8 @@ public static class WorldBattlePositioning
     private static Bounds VisualBoundsAt(BaseCharacter actor, Vector3 position)
     {
         var sprite = actor.GetComponentInChildren<SpriteRenderer>();
+        if (sprite && actor.TryGetComponent<BattleForm>(out var form) &&
+            form.TryGetFormationBounds(position, sprite, out var visible)) return visible;
         Bounds bounds = sprite != null ? sprite.bounds : new Bounds(actor.transform.position, Vector3.one);
         bounds.center += position - actor.transform.position;
         return bounds;
@@ -574,7 +578,7 @@ public static class WorldBattlePositioning
     }
 
     private static bool ClearRoute(Vector3[] corners, BaseCharacter actor, BaseCharacter other, LayerMask mask,
-        IReadOnlyList<BaseCharacter> movingParty = null)
+        IReadOnlyList<BaseCharacter> movingParty = null, bool useBakedContour = false)
     {
         Collider2D body = null;
         foreach (Collider2D collider in actor.GetComponentsInChildren<Collider2D>())
@@ -588,10 +592,19 @@ public static class WorldBattlePositioning
             if (delta.sqrMagnitude < 0.0001f) continue;
             foreach (RaycastHit2D hit in Physics2D.CircleCastAll((Vector2)corners[i - 1] + offset, radius,
                          delta.normalized, delta.magnitude, mask))
+            {
+                // La ruta completa del agente ya respeta el contorno horneado, incluso
+                // cuando varios segmentos rozan una esquina. Exigir espacio al aterrizar.
+                if (useBakedContour && PartyNavigation.IsBakedMapContour(hit.collider))
+                {
+                    Vector2 end = (Vector2)corners[corners.Length - 1] + offset;
+                    if (Vector2.Distance(end, hit.collider.ClosestPoint(end)) >= radius) continue;
+                }
                 if (!hit.collider.isTrigger && !hit.transform.IsChildOf(actor.transform) && !hit.transform.IsChildOf(other.transform) &&
                     !ContainsActor(movingParty, hit.collider.GetComponentInParent<BaseCharacter>()) &&
                     !PartyNavigation.LeavingOverlap(hit, (Vector2)corners[i - 1] + offset, delta.normalized))
                     return false;
+            }
         }
         return true;
     }

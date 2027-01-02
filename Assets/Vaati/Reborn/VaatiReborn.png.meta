@@ -1,0 +1,3415 @@
+fileFormatVersion: 2
+guid: eeafccb2b71b7c04fa95729aaa7ca43a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1695775088074773972
+    second: VaatiReborn_0
+  - first:
+      213: 2232053631761649172
+    second: VaatiReborn_1
+  - first:
+      213: -4864318084152776773
+    second: VaatiReborn_2
+  - first:
+      213: -1149278194102153994
+    second: VaatiReborn_3
+  - first:
+      213: -6008963354085059899
+    second: VaatiReborn_4
+  - first:
+      213: 7845302195383782899
+    second: VaatiReborn_5
+  - first:
+      213: -2705909908993035951
+    second: VaatiReborn_6
+  - first:
+      213: -8041892536958407479
+    second: VaatiReborn_7
+  - first:
+      213: -933697618162057112
+    second: VaatiReborn_8
+  - first:
+      213: -3517722262997917540
+    second: VaatiReborn_9
+  - first:
+      213: 137147752349565540
+    second: VaatiReborn_10
+  - first:
+      213: -2358964881792639270
+    second: VaatiReborn_11
+  - first:
+      213: 8149594106956468952
+    second: VaatiReborn_12
+  - first:
+      213: 806193598628563944
+    second: VaatiReborn_13
+  - first:
+      213: 7893365365470181603
+    second: VaatiReborn_14
+  - first:
+      213: 6567022097176429979
+    second: VaatiReborn_15
+  - first:
+      213: -7490804666415315672
+    second: VaatiReborn_16
+  - first:
+      213: 3328956474659446555
+    second: VaatiReborn_17
+  - first:
+      213: -7734325473216180141
+    second: VaatiReborn_18
+  - first:
+      213: -3542004066480882325
+    second: VaatiReborn_19
+  - first:
+      213: -7525860537917673182
+    second: VaatiReborn_20
+  - first:
+      213: -6116233055748415048
+    second: VaatiReborn_21
+  - first:
+      213: -5317255791067863595
+    second: VaatiReborn_22
+  - first:
+      213: -5907243298180883681
+    second: VaatiReborn_23
+  - first:
+      213: -1449950146302770447
+    second: VaatiReborn_24
+  - first:
+      213: 694261773050786371
+    second: VaatiReborn_25
+  - first:
+      213: 7526914925553295891
+    second: VaatiReborn_26
+  - first:
+      213: 6836356207350615471
+    second: VaatiReborn_27
+  - first:
+      213: -133642389875375535
+    second: VaatiReborn_28
+  - first:
+      213: 2835962925006628788
+    second: VaatiReborn_29
+  - first:
+      213: -1873692231089998618
+    second: VaatiReborn_30
+  - first:
+      213: 7535262582520324357
+    second: VaatiReborn_31
+  - first:
+      213: -275842035200170783
+    second: VaatiReborn_32
+  - first:
+      213: -8858664417590148043
+    second: VaatiReborn_33
+  - first:
+      213: 6687343178312766860
+    second: VaatiReborn_34
+  - first:
+      213: 6260544564425731650
+    second: VaatiReborn_35
+  - first:
+      213: -7824535837113474830
+    second: VaatiReborn_36
+  - first:
+      213: 597156800718838476
+    second: VaatiReborn_37
+  - first:
+      213: 8496315743452366654
+    second: VaatiReborn_38
+  - first:
+      213: 2769331198945117825
+    second: VaatiReborn_39
+  - first:
+      213: 6261142591686010860
+    second: VaatiReborn_40
+  - first:
+      213: -2916039349715063644
+    second: VaatiReborn_41
+  - first:
+      213: 1755414866470064929
+    second: VaatiReborn_42
+  - first:
+      213: 1262175152591724362
+    second: VaatiReborn_43
+  - first:
+      213: -3049993510865828376
+    second: VaatiReborn_44
+  - first:
+      213: -3061638091404017800
+    second: VaatiReborn_45
+  - first:
+      213: -1323993810582124136
+    second: VaatiReborn_46
+  - first:
+      213: 2979737333913864095
+    second: VaatiReborn_47
+  - first:
+      213: -9100452060034463782
+    second: VaatiReborn_48
+  - first:
+      213: -8933931143804241720
+    second: VaatiReborn_49
+  - first:
+      213: 4807268328617579222
+    second: VaatiReborn_50
+  - first:
+      213: 5371787665703813510
+    second: VaatiReborn_51
+  - first:
+      213: -2538930817447002041
+    second: VaatiReborn_52
+  - first:
+      213: 2152369440553530567
+    second: VaatiReborn_53
+  - first:
+      213: -3220669991004101558
+    second: VaatiReborn_54
+  - first:
+      213: -6568356860551212988
+    second: VaatiReborn_55
+  - first:
+      213: 8776423939321767966
+    second: VaatiReborn_56
+  - first:
+      213: -2774263452689062253
+    second: VaatiReborn_57
+  - first:
+      213: 4365058490501558570
+    second: VaatiReborn_58
+  - first:
+      213: 4175476458937684485
+    second: VaatiReborn_59
+  - first:
+      213: -8300626060218581841
+    second: VaatiReborn_60
+  - first:
+      213: 6834509275536277816
+    second: VaatiReborn_61
+  - first:
+      213: 1666982642128388204
+    second: VaatiReborn_62
+  - first:
+      213: 1186723984895404761
+    second: VaatiReborn_63
+  - first:
+      213: -1584427742641560281
+    second: VaatiReborn_64
+  - first:
+      213: 7039300071473563940
+    second: VaatiReborn_65
+  - first:
+      213: 6017334763190539966
+    second: VaatiReborn_66
+  - first:
+      213: 2574044925370164157
+    second: VaatiReborn_67
+  - first:
+      213: -8884630655967643125
+    second: VaatiReborn_68
+  - first:
+      213: 2842435507833523574
+    second: VaatiReborn_69
+  - first:
+      213: 3838950241419220575
+    second: VaatiReborn_70
+  - first:
+      213: 2066814728633748493
+    second: VaatiReborn_71
+  - first:
+      213: 5126177422207640652
+    second: VaatiReborn_72
+  - first:
+      213: -8958314291453809816
+    second: VaatiReborn_73
+  - first:
+      213: -6802221982083671712
+    second: VaatiReborn_74
+  - first:
+      213: -1715296157567390226
+    second: VaatiReborn_75
+  - first:
+      213: 4269020521801696626
+    second: VaatiReborn_76
+  - first:
+      213: 3856337105731263474
+    second: VaatiReborn_77
+  - first:
+      213: -6587846386888030458
+    second: VaatiReborn_78
+  - first:
+      213: -7059495828380100715
+    second: VaatiReborn_79
+  - first:
+      213: 2140665109780542295
+    second: VaatiReborn_80
+  - first:
+      213: 2510296201432496110
+    second: VaatiReborn_81
+  - first:
+      213: -5262277782088484480
+    second: VaatiReborn_82
+  - first:
+      213: 2104655543658431060
+    second: VaatiReborn_83
+  - first:
+      213: -5174000101205590425
+    second: VaatiReborn_84
+  - first:
+      213: 6803480983005289201
+    second: VaatiReborn_85
+  - first:
+      213: 7318913733366223357
+    second: VaatiReborn_86
+  - first:
+      213: 509721604583337226
+    second: VaatiReborn_87
+  - first:
+      213: -3279440743578124719
+    second: VaatiReborn_88
+  - first:
+      213: 7107260750416518917
+    second: VaatiReborn_89
+  - first:
+      213: 8304400976940653632
+    second: VaatiReborn_90
+  - first:
+      213: 2515236347787216728
+    second: VaatiReborn_91
+  - first:
+      213: -8538363293452193375
+    second: VaatiReborn_92
+  - first:
+      213: -4541344065765877246
+    second: VaatiReborn_93
+  - first:
+      213: -1676056721476613148
+    second: VaatiReborn_94
+  - first:
+      213: 1028456295875733955
+    second: VaatiReborn_95
+  - first:
+      213: -6048221693119481076
+    second: VaatiReborn_96
+  - first:
+      213: 8916166151032940846
+    second: VaatiReborn_97
+  - first:
+      213: 3818000174737420865
+    second: VaatiReborn_98
+  - first:
+      213: -8668962368949552608
+    second: VaatiReborn_99
+  - first:
+      213: 5198464260820287504
+    second: VaatiReborn_100
+  - first:
+      213: 3626569687828729746
+    second: VaatiReborn_101
+  - first:
+      213: 8221198337292431961
+    second: VaatiReborn_102
+  - first:
+      213: -5181541639411022351
+    second: VaatiReborn_103
+  - first:
+      213: -2894278932079234352
+    second: VaatiReborn_104
+  - first:
+      213: 3596693944825472145
+    second: VaatiReborn_105
+  - first:
+      213: 2648163538948200532
+    second: VaatiReborn_106
+  - first:
+      213: 1079442262875444947
+    second: VaatiReborn_107
+  - first:
+      213: 6100781215058379389
+    second: VaatiReborn_108
+  - first:
+      213: 9037092184087256464
+    second: VaatiReborn_109
+  - first:
+      213: -8049426526084680399
+    second: VaatiReborn_110
+  - first:
+      213: 345502189247891470
+    second: VaatiReborn_111
+  - first:
+      213: 1631142112936014823
+    second: VaatiReborn_112
+  - first:
+      213: 5537548836512292058
+    second: VaatiReborn_113
+  - first:
+      213: -945496399376965695
+    second: VaatiReborn_114
+  - first:
+      213: -7674394568892145696
+    second: VaatiReborn_115
+  - first:
+      213: -7298029827906350642
+    second: VaatiReborn_116
+  - first:
+      213: 8746895257867686661
+    second: VaatiReborn_117
+  - first:
+      213: 4486947176306619655
+    second: VaatiReborn_118
+  - first:
+      213: 7610069881718890830
+    second: VaatiReborn_119
+  - first:
+      213: -6597406128677884149
+    second: VaatiReborn_120
+  - first:
+      213: 2305653229874717123
+    second: VaatiReborn_121
+  - first:
+      213: 4245192845772542717
+    second: VaatiReborn_122
+  - first:
+      213: 988320132647981893
+    second: VaatiReborn_123
+  - first:
+      213: -6462309072532223740
+    second: VaatiReborn_124
+  - first:
+      213: -7152013120129688416
+    second: VaatiReborn_125
+  - first:
+      213: 7321298755499636518
+    second: VaatiReborn_126
+  - first:
+      213: 6182215265179858782
+    second: VaatiReborn_127
+  - first:
+      213: 2699756871281540117
+    second: VaatiReborn_128
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_01
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1200
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fef011fc34ed2004abd2b26dff051bb1
+      internalID: -522756627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_02
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 1200
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e33e843c6415daa46be8505b9cac11a5
+      internalID: 1154775959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_03
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 1200
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f0833856b2cdff47bd4c8728c2fc0b9
+      internalID: 821502426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_04
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 1200
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8e801863f897f24596482ef929f9cc9
+      internalID: -1307767032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_05
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 1200
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f75f3559e5629a48ad3e6f4b54e25b8
+      internalID: -867616857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_06
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 1200
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17ccb8b4f527cd149989d65f2da49d9d
+      internalID: -1103976619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_07
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 1200
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c9a88e2333d68d49ac588abf4714081
+      internalID: -2018106782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_08
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 1200
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3d01b21f65ba434aab28270e9ca3651
+      internalID: 1429219418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_09
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1120
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99d8928153903734eb399a6cec2a9dfd
+      internalID: 1867247224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_10
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 1120
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f7fb84ea44d3774c9b1b1ff159d1e00
+      internalID: 1087862035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_11
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 1120
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 709d060c5c326b44b9ea2fe9b7eb3b06
+      internalID: 1966612098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_12
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 1120
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03580d5f741cd5e4ca7e628814e230e5
+      internalID: -813516678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_13
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 1120
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a987559d91fe6e94ab51460b2b3b41eb
+      internalID: 1751332035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_14
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 1120
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9128881c9907604a9a917b602761cb0
+      internalID: 1487089032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_15
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 1120
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d220c3bd6e6636146804cd351353462b
+      internalID: -1229188976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_16
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 1120
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6037b6bcea8733843b2a7f709498a1ef
+      internalID: 303222142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_17
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1040
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07752ba3cc7590d41892807d97f34822
+      internalID: 1370300560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_18
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 1040
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97bd2324b5a6d0245b21e18c4e8904c3
+      internalID: -602376365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_19
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 1040
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d85ff4cf9562bcb40bf48265b59593b4
+      internalID: -48657957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_20
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 1040
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90b149e83581f594daa594510aba0438
+      internalID: 658393799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_21
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 1040
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f32d7b151842d8945952500d945f7b19
+      internalID: -1641597862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_22
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 1040
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 334f29cc5533d83488a2f1441478fed3
+      internalID: -1054988565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_23
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 1040
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: baf045c3b19407d4b9efd278be065cfe
+      internalID: 260924504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_24
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 1040
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59ae4722595f68d448b6ecaacf5ba546
+      internalID: -1441049460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_25
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 960
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0345f3820481a854785070f971904628
+      internalID: -1581711076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_26
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 960
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 018511b803298d84c9a92f37767ffbb7
+      internalID: -30875989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_27
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 960
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15838a2fce101b3469f87eafa01895a8
+      internalID: 1752028197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_28
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 960
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0580204bc19e9994da300a4b7a7fbe55
+      internalID: -1116089254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_30
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 960
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc160a0ec273204409cc70b361066301
+      internalID: -1620486595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_31
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 960
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0b37dc5cd2b6f64ba25a9616647d941
+      internalID: 683312083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_32
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 960
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b5adc0158d9d4c41b46ab4116247f19
+      internalID: -656033631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_33
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 960
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ab750724def225458a6c36846773e03
+      internalID: -163640246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_34
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 880
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfedb42c190144d49a814ddb185dd6eb
+      internalID: -758838900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_35
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 880
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a804167568d63b4892b2c37a65d1a93
+      internalID: 1789784218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_36
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 880
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54b341e8d1861854e9b2ff57021db778
+      internalID: -1495704470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_37
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 880
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e073155a185d3c849b37708411987997
+      internalID: 461660507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_38
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 880
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72ca77c265dc96d42a28384c757ed1b9
+      internalID: 1223290552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_39
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 880
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 874a093d99bc5f748ad7e5d7ff10abcc
+      internalID: -1397120482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_40
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 880
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a162e36804a214498cd1805ae6f9d65
+      internalID: -219724313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_41
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 880
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 043fb60dea8b27c41908d5b87f2eec25
+      internalID: -1177124180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_42
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 800
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab97dfdb3ed632f4bb8593e69eb5f1cd
+      internalID: -958245433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_43
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 800
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a6b5ad44d6b0d048a9a02d1d3281a01
+      internalID: -1050054303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_44
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 800
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3fb840f3b12c9c44a91e3799220319e1
+      internalID: -1527648468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_45
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 800
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55bcee4edacc2944e80baf8523723291
+      internalID: 100994536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_46
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 800
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a198c30bd202f0c4f9d7f50e0cf41309
+      internalID: -619542340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_47
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 800
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b39205fd36d12ce4cb281d6d10b6d430
+      internalID: 1749511057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Transformation_48
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 800
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 170554e5c1c2806469db642c54ace49b
+      internalID: -64190790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Movement_01
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 800
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a8177667b3aa574a8354d8a39df0315
+      internalID: -1290884656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Movement_02
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 720
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84eeb6dbb55fc8c4bae42802a249d12e
+      internalID: 3045990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Movement_03
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 720
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9577d5c14b7d8be488900dc8d78fc969
+      internalID: -1232378740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Movement_04
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 720
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17b0ffcb98276ec4f8ddc75b69a77038
+      internalID: 492479929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Movement_05
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 720
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ad754254fccdaa4f84e018c9a1e1302
+      internalID: -1885863085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Movement_06
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 720
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22660e4e217e3b643bd388f3fba2817e
+      internalID: -55420480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Movement_07
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 720
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11fb5a50760a8bc48a28fe5db9706130
+      internalID: -232100855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Movement_08
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 720
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39e6f986d50e2b140a51b3b5854ab982
+      internalID: 52210754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Movement_09
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 720
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9baa2d99c9e97134aab251b388c5c1de
+      internalID: -81140277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Movement_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 640
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2b56de761dd5484dbb63af03085fe96
+      internalID: 574769808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Movement_11
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 640
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 825edbaa67ed71e40a574d996ba80fd0
+      internalID: 779656888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Movement_12
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 640
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 238d8c284f766e04abf9924676257d39
+      internalID: -49701557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_MagicCharge_Shoot_01
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 640
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d938c91e925a7914cb0888d78e51162d
+      internalID: 1175582804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_MagicCharge_Shoot_02
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 640
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12ba201c13851f44392e4d40253dd03a
+      internalID: -669962975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_MagicCharge_Shoot_03
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 640
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 132273904df95454cb140ca3b8456016
+      internalID: -177595618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_MagicCharge_Shoot_04
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 640
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af5af935400e83b46a29fcd7f1c1a5f1
+      internalID: 357010343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_MagicCharge_Shoot_05
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 640
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62777bc4eddcd5f45a79b8a2f8d3d0e2
+      internalID: 1806866142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_MagicCharge_Shoot_06
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 560
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40f2794af51b16d4a85a78b53a0ba902
+      internalID: -1558494206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Teleport_Closed_01
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 560
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe2ffdcb45e561e4cb208500b006070c
+      internalID: 1496726208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Teleport_Closed_02
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 560
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fa0c5f3114c7d54a8a678df802c40c8
+      internalID: 732955191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Teleport_Closed_03
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 560
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7bf077e155a25304c9326bfea7d28110
+      internalID: -2113892952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Teleport_Closed_04
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 560
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79b9d2eda99a9c444883169af1b3d7dd
+      internalID: -849117382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Teleport_Closed_05
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 560
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d35eb03885eb33f43a8b128b9eca8da9
+      internalID: 1979424255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Teleport_Closed_06
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 560
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f7b4ff88e8d7d648bef6560a5974f33
+      internalID: -294891947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Teleport_Closed_07
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 560
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc6d1fe51c1a7f643921e82fec9e79ef
+      internalID: 186312879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Teleport_Closed_08
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 480
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1bedc2b16af95ac4c9105c2cf8c94f31
+      internalID: 547765032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Teleport_Open_01
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 480
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca49016f9a3d205418508691c4e30304
+      internalID: 227211932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Teleport_Open_02
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 480
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 852c086c930dfb141a6b810b46196fce
+      internalID: -653586920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Teleport_Open_03
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 480
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 339aedd3f52a7344985ed95e6ea030ab
+      internalID: 1594745291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Teleport_Open_04
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 480
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 762ac9be672d6d94384b34e64e28624b
+      internalID: -579092858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Teleport_Open_05
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 480
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24b40e48200fae24ab7d920a7910e874
+      internalID: -1251675315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Teleport_Open_06
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 480
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4637316a60256e40960561f69ac2f01
+      internalID: -1393564137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Teleport_Open_07
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 480
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 042a2cd022f7e8947b7076ee573fcca4
+      internalID: -483695076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Break_Open_01
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 400
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99102f3dc4e195e4da80a286a1f98f5a
+      internalID: -76119454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Break_Open_02
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 400
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1615399885deb684fb2a8d13c2a651fe
+      internalID: -843209702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Break_Closed_01
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 400
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5eca465681aafb745b9b6a88c7e5b3da
+      internalID: 279932140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Break_Closed_02
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 400
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff5ade48ba4c7aa4ca5b895e5fe64abc
+      internalID: 559703985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Summon_01
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 400
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c445665d9f70ae4ea32de3c704dd294
+      internalID: -158964003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Summon_02
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 400
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76e7a6ce9ac15b949bc88a404d123d14
+      internalID: -527704733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Summon_03
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 400
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f94180c4c1c12fb40b02e1f51e644217
+      internalID: -2146064458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Summon_04
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 400
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7717ade5d25e29a4483b3027e0d5f03f
+      internalID: -857785876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Summon_05
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 320
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 157fe3037d171a34ab73b62bfdd7a184
+      internalID: -156522553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Summon_06
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 320
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c114e55f24d06b845ada40fe4fd06580
+      internalID: 2033353763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Summon_07
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 320
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eccb2629ed9c47243a03fa7d713c8145
+      internalID: -236692552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_EyeShield_A_01
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 320
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcb37c846365e8d4793122e2d052a7ca
+      internalID: -743835897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_EyeShield_A_02
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 320
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36a6904e6e577ee4bb427bce150f9e28
+      internalID: 1001644943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_EyeShield_A_03
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 320
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8e69838865519e4e83e17ffab8ecbbb
+      internalID: -1285039400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_EyeShield_A_04
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 320
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebda22cc66b0ca3449dbfaf0e5feb481
+      internalID: -1815024358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_EyeShield_A_05
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 320
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc86b1bb7ddf2ab4c9058db4d611fb67
+      internalID: 227260217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_EyeShield_B_01
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 240
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4285fafb2bdf51644b0a0a659ae0d16a
+      internalID: 1547581563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_EyeShield_B_02
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 240
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acb95d86266154c45be9307bc65cadea
+      internalID: 1132232957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_EyeShield_B_03
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 240
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0dba08b403dd9fb438efec74a51f8fb1
+      internalID: 567758749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_EyeShield_B_04
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 240
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2961af5ce7fce44097efb9505134122
+      internalID: -1950685203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_EyeShield_B_05
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 240
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c5152f8c370582499e7a20606882a0b
+      internalID: 1315375772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Fireball_01
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 240
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb44d7e4eb4d8d448a5dad44307dd444
+      internalID: -44418162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Fireball_02
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 240
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0765e0fa1176ca47b76c9b1db65a7aa
+      internalID: 1594462488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Fireball_03
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 240
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf4d731e0620aba40aeae3ef26b15599
+      internalID: -99004491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Fireball_04
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 160
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b410e03f367749140b72948f654fc92a
+      internalID: 814976586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Fire_Burst_01
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 160
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d14a8861f372ed459e3e15954e0f94d
+      internalID: -2007986662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Fire_Burst_02
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 160
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62f9e38b42f7ead448a836bd63846cda
+      internalID: 1447206968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Fire_Burst_03
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 160
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f1eaa10cbe22f74d9150020193126d0
+      internalID: -898750655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Fire_Burst_04
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 160
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 397befd0c28c51d4eb25aa875eb056c0
+      internalID: 1438802376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Fire_Burst_05
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 160
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db0db1989ed7f434c8f5dd5191fa4a3a
+      internalID: -351525483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Fire_Burst_06
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 160
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14b01d91d7e6fa14cbed7223c0570daf
+      internalID: 2087294416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Eye_Idle
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 160
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a7552ad9715a8f458253428f292e574
+      internalID: 1585488631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Eye_L_Summon_01
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 80
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c758d51680eb2f469777a139384abb4
+      internalID: -2137041003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Eye_L_Summon_02
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 80
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92b0f75171fa8a1418c915c0b9193734
+      internalID: 765123140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Eye_L_Summon_03
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 80
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff218084ae5618a4bb664d6e164b6ccf
+      internalID: -1940087673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Eye_L_Summon_04
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 80
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 828bc363144c3a347b732373701c25c3
+      internalID: -1594866531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Eye_L_Summon_05
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 80
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55e4194a44f20fa43a5a584d00d1057c
+      internalID: -1748408054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Eye_L_Summon_06
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 80
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 541f450cbe65ed74181189ac334dc676
+      internalID: 1107767988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Eye_L_Summon_07
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 80
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c4fbf2ac4ced50488a964a43fb24b7b
+      internalID: 1846668680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Eye_R_Summon_01
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 80
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1344d1cfd09d28940b70afb81d9526a9
+      internalID: 1386479185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Eye_R_Summon_02
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b77e1dd37412830448ee1fa4baedf877
+      internalID: -654239801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Eye_R_Summon_03
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 0
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d8f0213694fcf748b5126c0c3e8203a
+      internalID: 225227074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Eye_R_Summon_04
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 0
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64b42769a8c73854a892784a2128e732
+      internalID: -177697612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Eye_R_Summon_05
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 0
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5db091f31f9e7744ead0c7427301681f
+      internalID: 659221761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Eye_R_Summon_06
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 0
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddbdf7c314f9fdc4699b15dcd8f5472f
+      internalID: 878537531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VaatiReborn_Eye_R_Summon_07
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 0
+        width: 80
+        height: 80
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aae4291805b8ef440b376952b007805a
+      internalID: 1150132665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 24483a0f26ab90e4e9d2e92b132ba2a6
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      VaatiReborn_Break_Closed_01: 279932140
+      VaatiReborn_Break_Closed_02: 559703985
+      VaatiReborn_Break_Open_01: -76119454
+      VaatiReborn_Break_Open_02: -843209702
+      VaatiReborn_EyeShield_A_01: -743835897
+      VaatiReborn_EyeShield_A_02: 1001644943
+      VaatiReborn_EyeShield_A_03: -1285039400
+      VaatiReborn_EyeShield_A_04: -1815024358
+      VaatiReborn_EyeShield_A_05: 227260217
+      VaatiReborn_EyeShield_B_01: 1547581563
+      VaatiReborn_EyeShield_B_02: 1132232957
+      VaatiReborn_EyeShield_B_03: 567758749
+      VaatiReborn_EyeShield_B_04: -1950685203
+      VaatiReborn_EyeShield_B_05: 1315375772
+      VaatiReborn_Eye_Idle: 1585488631
+      VaatiReborn_Eye_L_Summon_01: -2137041003
+      VaatiReborn_Eye_L_Summon_02: 765123140
+      VaatiReborn_Eye_L_Summon_03: -1940087673
+      VaatiReborn_Eye_L_Summon_04: -1594866531
+      VaatiReborn_Eye_L_Summon_05: -1748408054
+      VaatiReborn_Eye_L_Summon_06: 1107767988
+      VaatiReborn_Eye_L_Summon_07: 1846668680
+      VaatiReborn_Eye_R_Summon_01: 1386479185
+      VaatiReborn_Eye_R_Summon_02: -654239801
+      VaatiReborn_Eye_R_Summon_03: 225227074
+      VaatiReborn_Eye_R_Summon_04: -177697612
+      VaatiReborn_Eye_R_Summon_05: 659221761
+      VaatiReborn_Eye_R_Summon_06: 878537531
+      VaatiReborn_Eye_R_Summon_07: 1150132665
+      VaatiReborn_Fire_Burst_01: -2007986662
+      VaatiReborn_Fire_Burst_02: 1447206968
+      VaatiReborn_Fire_Burst_03: -898750655
+      VaatiReborn_Fire_Burst_04: 1438802376
+      VaatiReborn_Fire_Burst_05: -351525483
+      VaatiReborn_Fire_Burst_06: 2087294416
+      VaatiReborn_Fireball_01: -44418162
+      VaatiReborn_Fireball_02: 1594462488
+      VaatiReborn_Fireball_03: -99004491
+      VaatiReborn_Fireball_04: 814976586
+      VaatiReborn_MagicCharge_Shoot_01: 1175582804
+      VaatiReborn_MagicCharge_Shoot_02: -669962975
+      VaatiReborn_MagicCharge_Shoot_03: -177595618
+      VaatiReborn_MagicCharge_Shoot_04: 357010343
+      VaatiReborn_MagicCharge_Shoot_05: 1806866142
+      VaatiReborn_MagicCharge_Shoot_06: -1558494206
+      VaatiReborn_Movement_01: -1290884656
+      VaatiReborn_Movement_02: 3045990
+      VaatiReborn_Movement_03: -1232378740
+      VaatiReborn_Movement_04: 492479929
+      VaatiReborn_Movement_05: -1885863085
+      VaatiReborn_Movement_06: -55420480
+      VaatiReborn_Movement_07: -232100855
+      VaatiReborn_Movement_08: 52210754
+      VaatiReborn_Movement_09: -81140277
+      VaatiReborn_Movement_10: 574769808
+      VaatiReborn_Movement_11: 779656888
+      VaatiReborn_Movement_12: -49701557
+      VaatiReborn_Summon_01: -158964003
+      VaatiReborn_Summon_02: -527704733
+      VaatiReborn_Summon_03: -2146064458
+      VaatiReborn_Summon_04: -857785876
+      VaatiReborn_Summon_05: -156522553
+      VaatiReborn_Summon_06: 2033353763
+      VaatiReborn_Summon_07: -236692552
+      VaatiReborn_Teleport_Closed_01: 1496726208
+      VaatiReborn_Teleport_Closed_02: 732955191
+      VaatiReborn_Teleport_Closed_03: -2113892952
+      VaatiReborn_Teleport_Closed_04: -849117382
+      VaatiReborn_Teleport_Closed_05: 1979424255
+      VaatiReborn_Teleport_Closed_06: -294891947
+      VaatiReborn_Teleport_Closed_07: 186312879
+      VaatiReborn_Teleport_Closed_08: 547765032
+      VaatiReborn_Teleport_Open_01: 227211932
+      VaatiReborn_Teleport_Open_02: -653586920
+      VaatiReborn_Teleport_Open_03: 1594745291
+      VaatiReborn_Teleport_Open_04: -579092858
+      VaatiReborn_Teleport_Open_05: -1251675315
+      VaatiReborn_Teleport_Open_06: -1393564137
+      VaatiReborn_Teleport_Open_07: -483695076
+      VaatiReborn_Transformation_01: -522756627
+      VaatiReborn_Transformation_02: 1154775959
+      VaatiReborn_Transformation_03: 821502426
+      VaatiReborn_Transformation_04: -1307767032
+      VaatiReborn_Transformation_05: -867616857
+      VaatiReborn_Transformation_06: -1103976619
+      VaatiReborn_Transformation_07: -2018106782
+      VaatiReborn_Transformation_08: 1429219418
+      VaatiReborn_Transformation_09: 1867247224
+      VaatiReborn_Transformation_10: 1087862035
+      VaatiReborn_Transformation_11: 1966612098
+      VaatiReborn_Transformation_12: -813516678
+      VaatiReborn_Transformation_13: 1751332035
+      VaatiReborn_Transformation_14: 1487089032
+      VaatiReborn_Transformation_15: -1229188976
+      VaatiReborn_Transformation_16: 303222142
+      VaatiReborn_Transformation_17: 1370300560
+      VaatiReborn_Transformation_18: -602376365
+      VaatiReborn_Transformation_19: -48657957
+      VaatiReborn_Transformation_20: 658393799
+      VaatiReborn_Transformation_21: -1641597862
+      VaatiReborn_Transformation_22: -1054988565
+      VaatiReborn_Transformation_23: 260924504
+      VaatiReborn_Transformation_24: -1441049460
+      VaatiReborn_Transformation_25: -1581711076
+      VaatiReborn_Transformation_26: -30875989
+      VaatiReborn_Transformation_27: 1752028197
+      VaatiReborn_Transformation_28: -1116089254
+      VaatiReborn_Transformation_30: -1620486595
+      VaatiReborn_Transformation_31: 683312083
+      VaatiReborn_Transformation_32: -656033631
+      VaatiReborn_Transformation_33: -163640246
+      VaatiReborn_Transformation_34: -758838900
+      VaatiReborn_Transformation_35: 1789784218
+      VaatiReborn_Transformation_36: -1495704470
+      VaatiReborn_Transformation_37: 461660507
+      VaatiReborn_Transformation_38: 1223290552
+      VaatiReborn_Transformation_39: -1397120482
+      VaatiReborn_Transformation_40: -219724313
+      VaatiReborn_Transformation_41: -1177124180
+      VaatiReborn_Transformation_42: -958245433
+      VaatiReborn_Transformation_43: -1050054303
+      VaatiReborn_Transformation_44: -1527648468
+      VaatiReborn_Transformation_45: 100994536
+      VaatiReborn_Transformation_46: -619542340
+      VaatiReborn_Transformation_47: 1749511057
+      VaatiReborn_Transformation_48: -64190790
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

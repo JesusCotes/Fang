@@ -564,6 +564,7 @@ GameObject:
   - component: {fileID: 6940724835999286449}
   - component: {fileID: 4059791966798914302}
   - component: {fileID: 5254148467148366865}
+  - component: {fileID: 8544998787510012782}
   m_Layer: 0
   m_Name: VaatiSorcerer
   m_TagString: Untagged
@@ -1177,3 +1178,31 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &8544998787510012782
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7012546828335226688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b762baf5757a47a4b8a0384815505861, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BattleForm
+  formData: {fileID: 11400000, guid: 2f392fae4d9c4c9c880ab4d3bb166e34, type: 2}
+  controller: {fileID: 9100000, guid: c476632e00abe294a868f9469c5b310f, type: 2}
+  transformation: {fileID: 7400000, guid: 2a24f8dd39cb47341a625c55715a047b, type: 2}
+  duration: 0
+  durationSeconds: 30
+  bodyRadius: 0.62
+  visiblePixels:
+    serializedVersion: 2
+    x: -22
+    y: 0
+    width: 44
+    height: 59
+  heightPixels: 8
+  oscillationPixels: 2
+  periodSeconds: 2
+  shadowScale: 1.6

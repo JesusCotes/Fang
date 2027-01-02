@@ -9,12 +9,18 @@ public class CharacterAnimator : MonoBehaviour
     private static readonly int FacingXHash = Animator.StringToHash("FacingX");
     private static readonly int FacingYHash = Animator.StringToHash("FacingY");
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
+    private static readonly int BreakActiveHash = Animator.StringToHash("BreakActive");
     private static readonly int ActionFacingXHash = Animator.StringToHash("ActionFacingX");
     private static readonly int ActionFacingYHash = Animator.StringToHash("ActionFacingY");
 
     public enum OrientationMode { Automatic, IndependentDirections, MirrorLeft, MirrorRight, Fixed }
     [Tooltip("Automatic conserva el espejo de los Blend Trees originales. MirrorLeft usa arte izquierdo para mirar a la derecha. Fixed mantiene la vista frontal.")]
     [SerializeField] private OrientationMode orientation = OrientationMode.Automatic;
+    private OrientationMode lastOrientation;
+    private bool refreshFacing;
+    private OrientationMode ActiveOrientation =>
+        character && character.characterData && character.characterData.battleVisuals &&
+        character.characterData.battleVisuals.fixedFront ? OrientationMode.Fixed : orientation;
     private readonly System.Collections.Generic.Dictionary<int, AnimatorControllerParameterType> parameters = new();
     private Animator anim;
     private RuntimeAnimatorController cachedController;
@@ -55,7 +61,14 @@ public class CharacterAnimator : MonoBehaviour
             anim.cullingMode = previousCulling;
             SetFloat("ActionSpeed", 1f);
         }
-        if (!supportsDirectionalBlendTrees && orientation == OrientationMode.Automatic) return;
+        var mode = ActiveOrientation;
+        if (refreshFacing || mode != lastOrientation)
+        {
+            refreshFacing = false;
+            lastOrientation = mode;
+            WriteBlendTreeParameters();
+        }
+        if (!supportsDirectionalBlendTrees && mode == OrientationMode.Automatic) return;
         if (supportsCombatIdle && character != null)
             SetBool("CombatIdle", character.characterState == CharacterState.Battle);
 
@@ -65,8 +78,8 @@ public class CharacterAnimator : MonoBehaviour
         Vector2 direction = anim.GetCurrentAnimatorStateInfo(0).IsTag(LockedFacingTag)
             ? actionFacingDirection : facingDirection;
         Vector3 scale = transform.localScale;
-        bool flip = orientation == OrientationMode.MirrorRight ? direction.x < 0f :
-            (orientation == OrientationMode.MirrorLeft || orientation == OrientationMode.Automatic) && direction.x > 0f;
+        bool flip = mode == OrientationMode.MirrorRight ? direction.x < 0f :
+            (mode == OrientationMode.MirrorLeft || mode == OrientationMode.Automatic) && direction.x > 0f;
         scale.x = flip ? -facingScaleX : facingScaleX;
         transform.localScale = scale;
     }
@@ -277,10 +290,23 @@ public class CharacterAnimator : MonoBehaviour
     }
 
     // El impacto usa un sprite temporal. La postura sigue el estado efectivo del combatiente.
-    public void SetBattlePose(BattleParticipant actor)
+    public void SetBattlePose(BattleParticipant actor, bool suppressPose = false)
     {
-        bool show = actor != null && !actor.IsDefeated && !DefeatActive && !actionActive &&
+        bool alive = actor != null && !actor.IsDefeated && !DefeatActive;
+        bool show = alive && !suppressPose && !actionActive &&
             (actor.IsBroken || actor.IsGuarding || actor.IsStunned);
+        // La ruptura es persistente. Un impacto, aturdimiento o acción no equivale a recuperar aguante.
+        if (Supports(BreakActiveHash, AnimatorControllerParameterType.Bool))
+        {
+            bool broken = alive && actor.IsBroken;
+            if (anim.GetBool(BreakActiveHash) != broken) anim.SetBool(BreakActiveHash, broken);
+            if (broken && !actor.IsStunned)
+            {
+                if (poseHash != 0) UpdatePoseState(null);
+                poseIcon?.Hide();
+                return;
+            }
+        }
         if (show || poseHash != 0) UpdatePoseState(show ? actor : null);
         var settings = character && character.characterData ? character.characterData.visualFallbacks : null;
         if (!show || poseHash != 0 || settings == null || !settings.enabled)
@@ -372,7 +398,7 @@ public class CharacterAnimator : MonoBehaviour
     }
 
     private Vector2 VisualDirection(Vector2 direction) =>
-        orientation == OrientationMode.Fixed && direction != Vector2.zero ? Vector2.down : direction;
+        ActiveOrientation == OrientationMode.Fixed && direction != Vector2.zero ? Vector2.down : direction;
 
     private static string Side(Vector2 direction) => direction == Vector2.left ? "Left" :
         direction == Vector2.right ? "Right" : direction == Vector2.up ? "Back" : "Front";
@@ -384,6 +410,7 @@ public class CharacterAnimator : MonoBehaviour
         if (parametersCached && cachedController == controller) return;
 
         cachedController = controller;
+        refreshFacing = true;
         supportsCombatIdle = false;
         supportsStunnedSpeed = false;
         parametersCached = true;

@@ -36,7 +36,7 @@ public static class PartyNavigation
         return Vector2.Dot(direction, outward) > .001f;
     }
 
-    private static bool IsBakedMapContour(Collider2D collider)
+    internal static bool IsBakedMapContour(Collider2D collider)
     {
         return collider is CompositeCollider2D &&
             collider.GetComponentInParent<Door>() == null &&

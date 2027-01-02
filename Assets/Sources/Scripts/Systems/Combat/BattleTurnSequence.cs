@@ -3,7 +3,16 @@ using UnityEngine;
 
 public sealed class BattleParticipant
 {
-    public CharacterData Data { get; }
+    public CharacterData Data { get; private set; }
+    internal void ChangeForm(CharacterData original)
+    {
+        CurrentHealth = BattleForm.Rescale(CurrentHealth, Data.maxHealth, original.maxHealth);
+        CurrentMana = BattleForm.Rescale(CurrentMana, Data.maxMana, original.maxMana);
+        float maximum = MaxStamina > 0 && original.useStamina ? original.maxStamina : 0f;
+        Stamina = BattleForm.Rescale(Stamina, MaxStamina, maximum);
+        MaxStamina = maximum;
+        Data = original;
+    }
     public float CurrentHealth { get; private set; }
     public float CurrentMana { get; private set; }
     public bool IsDefeated => CurrentHealth <= 0f;
@@ -446,6 +455,8 @@ public sealed class BattleTurnSequence
             float amount;
             switch (effect)
             {
+                case BattleEffect.Transform: amount = 0; break;
+                case BattleEffect.Guard: target.Guard(); amount = 0; break;
                 case BattleEffect.Heal: amount = target.Heal(power); break;
                 case BattleEffect.Revive: amount = target.Revive(power); break;
                 case BattleEffect.Mana: amount = target.RestoreMana(power); break;
