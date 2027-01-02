@@ -14,6 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BattleAbilityVisualProfile
   magicMaterial: {fileID: 2100000, guid: 534a61c22af946cc9fbbbe0ae60395d3, type: 2}
   eyeEffect: 1
+  adaptiveEyeArc: 1
+  fullArcDistance: 5
+  screenInset: 0.07
+  casterClearance: 1.15
   projectileFrames: []
   impactFrames: []
   delivery: 1

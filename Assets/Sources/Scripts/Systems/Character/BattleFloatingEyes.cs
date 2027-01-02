@@ -44,6 +44,8 @@ public sealed class BattleFloatingEyes : MonoBehaviour
     private Vector3 focus;
     internal bool Focusing => casting && spell.pattern == Pattern.Focus;
     internal Vector3 Focus => focus;
+    internal Vector3 BodyCenter => transform.TransformPoint(Vector3.up *
+        (heightPixels / (idle ? idle.pixelsPerUnit : 16f))) + Vector3.up * (lift ? lift.Height : 0);
     internal Vector3 Origin(int index, Vector3 fallback) =>
         casting && eyes[index] && eyes[index].enabled ? eyes[index].transform.position : fallback;
 

@@ -27,6 +27,7 @@ internal sealed class BattleAbilityEffects
         public SpriteRenderer[] segments;
         public ShadowLightning lightning;
         public Vector3 left, right;
+        public Vector3 leftArc, rightArc;
         public int launched;
         public int stride;
         public PoisonVisual poison;
@@ -247,6 +248,8 @@ internal sealed class BattleAbilityEffects
             }
         }
         float t = Mathf.InverseLerp(current.launchAt, 1, progress);
+        Camera camera = current.adaptiveEyeArc ? Camera.main : null;
+        float inset = EyeArc.Margin(current, camera);
         float charge = Mathf.SmoothStep(.15f, 1, progress / Mathf.Max(.01f, current.launchAt));
         Vector3 end = f.target.transform.position + (Vector3)current.targetOffset;
         for (int i = 0; i < 2; i++)
@@ -259,15 +262,20 @@ internal sealed class BattleAbilityEffects
             {
                 Vector3 eye = eyes ? eyes.Origin(i, origin) : origin;
                 if (i == 0) f.left = eye; else f.right = eye;
-                if (flying) f.launched |= bit;
+                if (flying)
+                {
+                    f.launched |= bit;
+                    Vector3 center = eyes ? eyes.BodyCenter : origin;
+                    Vector3 arc = EyeArc.Plan(current, eye, end, center, i, camera);
+                    if (i == 0) f.leftArc = arc; else f.rightArc = arc;
+                }
             }
             Vector3 start = i == 0 ? f.left : f.right;
             float travel = Mathf.Max(0, (t - delay) / .75f);
             float side = i == 0 ? -1 : 1;
-            Vector3 perpendicular = Vector3.Cross(Vector3.forward, end - start).normalized;
-            if (perpendicular.y < 0) perpendicular = -perpendicular;
-            Vector3 bend = fire ? Vector3.up * (current.beamHeight * (1 - i * .2f)) :
-                perpendicular * (side * current.arcHeight);
+            Vector3 bend = i == 0 ? f.leftArc : f.rightArc;
+            if (flying && current.adaptiveEyeArc)
+                bend = EyeArc.Fit(camera, start, end, bend, inset);
             for (int j = 0; j < f.stride; j++)
             {
                 var r = f.segments[i * f.stride + j];
@@ -309,7 +317,7 @@ internal sealed class BattleAbilityEffects
                     u = travel - age * period;
                     if (u < 0 || u > 1) { r.enabled = false; continue; }
                     Vector3 drift = new Vector3(Mathf.Cos(j * 2.4f), Mathf.Sin(j * 2.4f) + (fire ? 1.25f : 0));
-                    r.transform.position = Vector3.Lerp(start, end, u) + bend * (4 * u * (1 - u)) +
+                    r.transform.position = EyeArc.Point(start, end, bend, u) +
                         drift * (age * current.sparkSpread * current.effectScale);
                     r.sprite = EyeSpellArt.Dot;
                     r.transform.localScale = Vector3.one * (current.sparkSize * current.effectScale * (1 - age * .7f));
@@ -320,7 +328,7 @@ internal sealed class BattleAbilityEffects
                 }
                 if (u < 0) { r.enabled = false; continue; }
                 float tail = 1 - ratio;
-                r.transform.position = Vector3.Lerp(start, end, u) + bend * (4 * u * (1 - u));
+                r.transform.position = EyeArc.Point(start, end, bend, u);
                 float size = current.trailWidth * Mathf.Sqrt(tail);
                 Color tint = Color.Lerp(current.primaryColor, current.secondaryColor, tail * tail * .48f);
                 tint.a *= tail * current.trailOpacity;
@@ -540,6 +548,107 @@ internal sealed class BattleAbilityEffects
                 dots[i].transform.localScale = Vector3.one * (.1f * (1 - t));
             }
         }
+    }
+}
+
+internal static class EyeArc
+{
+    internal static float Margin(BattleAbilityVisualProfile profile, Camera camera)
+    {
+        if (!camera || !camera.orthographic) return profile.screenInset;
+        // Las brasas ascienden además de dispersarse. Reservar también el grosor del efecto.
+        bool fire = profile.eyeEffect == BattleAbilityVisualProfile.EyeEffect.EmberRain;
+        float reach = profile.trailSparks > 0 ?
+            profile.sparkSpread * (fire ? 2.25f : 1f) + profile.sparkSize * .5f : 0;
+        reach = Mathf.Max(.53f, Mathf.Max(reach, profile.trailWidth * .5f)) * profile.effectScale;
+        float span = 2 * camera.orthographicSize * Mathf.Min(1, camera.aspect);
+        return Mathf.Clamp(reach / span + .012f, profile.screenInset, .45f);
+    }
+
+    internal static Vector3 Point(Vector3 start, Vector3 end, Vector3 bend, float t) =>
+        Vector3.Lerp(start, end, t) + bend * (4 * t * (1 - t));
+
+    internal static Vector3 Plan(BattleAbilityVisualProfile profile, Vector3 start, Vector3 end,
+        Vector3 center, int index, Camera camera)
+    {
+        float side = index == 0 ? -1 : 1;
+        bool fire = profile.eyeEffect == BattleAbilityVisualProfile.EyeEffect.EmberRain;
+        Vector3 normal = Vector3.Cross(Vector3.forward, end - start).normalized;
+        if (normal.y < 0) normal = -normal;
+        float height = fire ? profile.beamHeight * (1 - index * .2f) : profile.arcHeight;
+        if (!profile.adaptiveEyeArc) return (fire ? Vector3.up : normal * side) * height;
+
+        float distance = Vector2.Distance(start, end);
+        float amount = Mathf.Clamp01(distance / Mathf.Max(.1f, profile.fullArcDistance));
+        float arc = height * amount;
+        Vector2 offset = start - center;
+        // Usar el lado real del ojo también al disparar hacia arriba o hacia abajo.
+        if (Vector2.Dot(normal, offset) < 0) normal = -normal;
+        Vector3 desired = fire ? Vector3.up * arc : normal * arc;
+        float inset = Margin(profile, camera);
+        Vector3 best = Fit(camera, start, end, desired, inset);
+        float radius = profile.casterClearance;
+        if (radius <= 0 || distance < .01f) return best;
+        float startGap = offset.magnitude;
+        float endGap = Vector2.Distance(end, center);
+        float score = Clearance(best);
+        if (score >= radius) return best;
+
+        // Buscar un desvío corto por el exterior. No mover el punto de impacto.
+        Vector3 outward = offset.normalized;
+        Vector3 lateral = Vector3.right * side;
+        float step = Mathf.Min(distance * .6f, radius * 1.5f);
+        for (int n = 1; n <= 3 && score < radius; n++)
+        {
+            float extra = step * n / 3;
+            Try(desired + (fire ? lateral : normal) * extra);
+            Try(desired + outward * extra);
+        }
+        return best;
+
+        float Clearance(Vector3 curve)
+        {
+            float result = radius;
+            for (int j = 1; j < 16; j++)
+            {
+                float t = j / 16f;
+                float gap = Vector2.Distance(Point(start, end, curve, t), center);
+                // Con destinos dentro del radio, permitir el contacto al final del vuelo.
+                float required = Mathf.Min(radius, Mathf.Min(Mathf.Lerp(startGap, radius, t * 4),
+                    Mathf.Lerp(endGap, radius, (1 - t) * 4)));
+                result = Mathf.Min(result, gap + radius - required);
+            }
+            return result;
+        }
+
+        void Try(Vector3 candidate)
+        {
+            Vector3 bounded = Fit(camera, start, end, candidate, inset);
+            float value = Clearance(bounded);
+            if (value <= score + .001f) return;
+            best = bounded;
+            score = value;
+        }
+    }
+
+    // Para una parábola, el límite exacto del desplazamiento central hacia un borde
+    // a distancias a y b de los extremos es (sqrt(a) + sqrt(b))² / 4.
+    private static float Limit(float a, float b)
+    {
+        float sum = Mathf.Sqrt(Mathf.Max(0, a)) + Mathf.Sqrt(Mathf.Max(0, b));
+        return .25f * sum * sum;
+    }
+
+    internal static Vector3 Fit(Camera camera, Vector3 start, Vector3 end, Vector3 bend, float inset)
+    {
+        if (!camera || !camera.orthographic) return bend;
+        Vector3 a = camera.WorldToViewportPoint(start);
+        Vector3 b = camera.WorldToViewportPoint(end);
+        Vector3 v = camera.WorldToViewportPoint(start + bend) - a;
+        float high = 1 - inset;
+        v.x = Mathf.Clamp(v.x, -Limit(a.x - inset, b.x - inset), Limit(high - a.x, high - b.x));
+        v.y = Mathf.Clamp(v.y, -Limit(a.y - inset, b.y - inset), Limit(high - a.y, high - b.y));
+        return camera.ViewportToWorldPoint(a + v) - start;
     }
 }
 

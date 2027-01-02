@@ -12,6 +12,16 @@ public sealed class BattleAbilityVisualProfile : ScriptableObject
     public Sprite[] impactFrames;
     public bool UsesEyes => eyeEffect != EyeEffect.None && !deliveryPrefab;
 
+    [Header("Trayectoria de Salva y Lluvia")]
+    [Tooltip("Ajusta el arco según la distancia y la cámara. Desactivado recupera el recorrido fijo.")]
+    public bool adaptiveEyeArc;
+    [Min(.1f), Tooltip("Distancia en unidades del mundo para alcanzar la curvatura máxima.")]
+    public float fullArcDistance = 7f;
+    [Range(0, .2f), Tooltip("Margen interior por borde como fracción de la pantalla.")]
+    public float screenInset = .075f;
+    [Min(0), Tooltip("Radio del cuerpo que los proyectiles intentan rodear, en unidades del mundo.")]
+    public float casterClearance = 1.15f;
+
     [Header("Estela de Salva y Lluvia")]
     [Range(0, 24)] public int trailSamples = 12;
     [Tooltip("Fracción del recorrido visible detrás del proyectil.")]
