@@ -44,6 +44,8 @@ public sealed class BattleForm : MonoBehaviour
     private CircleCollider2D body;
     private float baseRadius;
     private BattleParticipant participant;
+    internal BattleParticipant Owner => Time.time >= transformationEnd ? participant : null;
+    private float transformationEnd;
 
     internal bool CanTransform => isActiveAndEnabled && !Active && formData && controller;
 
@@ -86,7 +88,9 @@ public sealed class BattleForm : MonoBehaviour
         bool play = transformation && animator.isActiveAndEnabled && animator.HasState(0, state);
         if (play) animator.Play(state, 0, 0f);
         if (animator.isActiveAndEnabled) animator.Update(0f);
-        return play ? transformation.length : 0f;
+        float delay = play ? transformation.length : 0f;
+        transformationEnd = Time.time + delay;
+        return delay;
     }
 
     internal static float Rescale(float value, float from, float to) =>

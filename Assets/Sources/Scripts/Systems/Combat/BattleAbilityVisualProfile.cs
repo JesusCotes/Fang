@@ -4,6 +4,27 @@ using UnityEngine;
 public sealed class BattleAbilityVisualProfile : ScriptableObject
 {
     public enum Delivery { Direct, Projectile, VerticalBeam, HorizontalBeam }
+    public enum EyeEffect { None, TwinVolley, EmberRain, Aegis }
+
+    [Header("Magia de ojos flotantes")]
+    public EyeEffect eyeEffect;
+    public Sprite[] projectileFrames;
+    public Sprite[] impactFrames;
+    public bool UsesEyes => eyeEffect != EyeEffect.None && !deliveryPrefab;
+
+    [Header("Estela de Salva y Lluvia")]
+    [Range(0, 24)] public int trailSamples = 12;
+    [Tooltip("Fracción del recorrido visible detrás del proyectil.")]
+    [Range(.02f, .6f)] public float trailLength = .28f;
+    [Min(.01f)] public float trailWidth = .46f;
+    [Range(0, 1)] public float trailOpacity = .8f;
+    [Range(0, 16)] public int trailSparks = 6;
+    [Min(0)] public float sparkSpread = .35f;
+    [Min(.01f)] public float sparkSize = .12f;
+    [Min(0)] public float trailFadeSeconds = .18f;
+    [Header("Impacto de Salva y Lluvia")]
+    [Min(0)] public float burstRadius = 1.2f;
+    [Min(.01f)] public float burstSize = .2f;
 
     [Header("Trayectoria")]
     public Delivery delivery;
@@ -17,6 +38,8 @@ public sealed class BattleAbilityVisualProfile : ScriptableObject
     [Min(.01f)] public float beamWidth = .12f;
 
     [Header("Apariencia")]
+    [Tooltip("Material compartido para proyectiles y partículas generados. Vacío conserva el material predeterminado. Los prefabs y el rayo mantienen su material propio.")]
+    public Material magicMaterial;
     public Color primaryColor = new Color(.62f, .3f, 1);
     public Color secondaryColor = Color.white;
     [Min(.05f)] public float effectScale = 1;

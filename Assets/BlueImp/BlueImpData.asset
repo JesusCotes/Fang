@@ -15,10 +15,10 @@ MonoBehaviour:
   characterName: Blue Imp
   characterType: 1
   initialNPCRole: 1
-  maxHealth: 8
+  maxHealth: 50
   attackPower: 2
   defense: 0
-  speed: 1.6
+  speed: 0.2
   maxMana: 0
   useStamina: 1
   maxStamina: 3
@@ -29,12 +29,30 @@ MonoBehaviour:
   abilities: []
   startingItems: []
   battleVisuals: {fileID: 11400000, guid: b4a2ea2fe330f444f9874eda7b6d00f3, type: 2}
+  visualFallbacks:
+    enabled: 1
+    lungeDistance: 0.34
+    squash: 0.12
+    castLift: 0.17
+    castTint: {r: 0.45, g: 0.9, b: 1, a: 0.52}
+    showGuard: 1
+    showBreak: 1
+    showStun: 1
+    guardColor: {r: 0.32, g: 0.94, b: 1, a: 1}
+    breakColor: {r: 1, g: 0.42, b: 0.18, a: 1}
+    stunColor: {r: 1, g: 0.88, b: 0.22, a: 1}
+    iconOffset: {x: 0.48, y: 0.05}
+    iconScale: 1
+    fadeOnDefeat: 1
+    fadeSeconds: 0.6
   battleApproachSpeed: 5
   battleJumpMinDistance: 3
   battleJumpSpeed: 5
   battleJumpHeight: 0.8
   walkSpeed: 3
   runSpeed: 5
+  walkAnimationSpeed: 1
+  runAnimationSpeed: 1
   characterRadius: 0.1
   detectionDistance: 0
   raycastOffset: {x: 0, y: 0}

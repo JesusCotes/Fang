@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SalvaUmbria
   m_EditorClassIdentifier: Assembly-CSharp::BattleAbility
   displayName: Salva umbría
-  visualProfile: {fileID: 0}
+  visualProfile: {fileID: 11400000, guid: ac97e715c4794224b4a47b6e9abc9001, type: 2}
   manaCost: 3
   effect: 0
   element: 0

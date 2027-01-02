@@ -26,6 +26,9 @@ internal sealed class BattleAbilityEffects
         public Transform root;
         public SpriteRenderer[] segments;
         public ShadowLightning lightning;
+        public Vector3 left, right;
+        public int launched;
+        public int stride;
         public PoisonVisual poison;
     }
 
@@ -48,6 +51,7 @@ internal sealed class BattleAbilityEffects
     private readonly Transform parent;
     private Transform container, cast;
     private BaseCharacter caster;
+    private BattleFloatingEyes eyes;
     private BattleAbilityVisualProfile current;
     private Vector3 origin;
     private int noiseFrame;
@@ -96,12 +100,13 @@ internal sealed class BattleAbilityEffects
         return go.transform;
     }
 
-    private static SpriteRenderer Pixel(Transform root, BaseCharacter view)
+    internal static SpriteRenderer Pixel(Transform root, BaseCharacter view, Material material = null)
     {
         if (!pixel) pixel = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), Vector2.one * .5f, 1);
         var r = new GameObject("Pixel", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
         r.transform.SetParent(root, false);
         r.sprite = pixel;
+        if (material) r.sharedMaterial = material;
         if (view.TryGetComponent<SpriteRenderer>(out var source))
         {
             r.sortingLayerID = source.sortingLayerID;
@@ -127,6 +132,8 @@ internal sealed class BattleAbilityEffects
         var visuals = source.characterData.battleVisuals;
         Vector2 offset = profile.castOffset + (visuals ? visuals.castOriginOffset : Vector2.zero);
         origin = source.transform.position + new Vector3(side * offset.x, offset.y);
+        eyes = source.GetComponent<BattleFloatingEyes>();
+        if (profile.UsesLightning && eyes && eyes.Focusing) origin = eyes.Focus;
         if (profile.castPrefab) cast = Spawn(profile.castPrefab, "Cast", origin, profile.effectScale);
         if (profile.UsesLightning)
         {
@@ -154,6 +161,13 @@ internal sealed class BattleAbilityEffects
         if (!current || !caster) return;
         if (progress >= priorities.impactStartProgress)
             foreach (var flight in flights) FocusImpact(flight.target, 0);
+        if (current.UsesEyes)
+        {
+            if (current.eyeEffect != BattleAbilityVisualProfile.EyeEffect.Aegis)
+                foreach (var f in flights)
+                    if (f.target) DrawEyeSpell(f, progress);
+            return;
+        }
         if (current.UsesLightning)
         {
             foreach (var f in flights) if (f.lightning) f.lightning.Draw(progress);
@@ -186,7 +200,7 @@ internal sealed class BattleAbilityEffects
                 {
                     int count = beam ? 12 : 1;
                     flight.segments = new SpriteRenderer[count];
-                    for (int i = 0; i < count; i++) flight.segments[i] = Pixel(flight.root, flight.target);
+                    for (int i = 0; i < count; i++) flight.segments[i] = Pixel(flight.root, flight.target, current.magicMaterial);
                 }
             }
             flight.root.position = head;
@@ -217,23 +231,140 @@ internal sealed class BattleAbilityEffects
         }
     }
 
+    // Dos trayectorias por objetivo. Se fijan las posiciones de salida al soltar el hechizo.
+    private void DrawEyeSpell(Flight f, float progress)
+    {
+        bool fire = current.eyeEffect == BattleAbilityVisualProfile.EyeEffect.EmberRain;
+        if (!f.root)
+        {
+            f.root = Spawn(null, current.eyeEffect.ToString(), origin, 1);
+            f.stride = Mathf.Max(7, 1 + current.trailSamples + current.trailSparks);
+            f.segments = new SpriteRenderer[2 * f.stride];
+            for (int k = 0; k < f.segments.Length; k++)
+            {
+                var r = f.segments[k] = Pixel(f.root, f.target, current.magicMaterial);
+                r.sortingOrder += k % f.stride == 0 ? 2 : 1;
+            }
+        }
+        float t = Mathf.InverseLerp(current.launchAt, 1, progress);
+        float charge = Mathf.SmoothStep(.15f, 1, progress / Mathf.Max(.01f, current.launchAt));
+        Vector3 end = f.target.transform.position + (Vector3)current.targetOffset;
+        for (int i = 0; i < 2; i++)
+        {
+            // Cada ojo conserva su propio punto de salida. El segundo llega al impacto del ATB.
+            float delay = i * .25f;
+            bool flying = progress >= current.launchAt && t >= delay;
+            int bit = 1 << i;
+            if ((f.launched & bit) == 0)
+            {
+                Vector3 eye = eyes ? eyes.Origin(i, origin) : origin;
+                if (i == 0) f.left = eye; else f.right = eye;
+                if (flying) f.launched |= bit;
+            }
+            Vector3 start = i == 0 ? f.left : f.right;
+            float travel = Mathf.Max(0, (t - delay) / .75f);
+            float side = i == 0 ? -1 : 1;
+            Vector3 perpendicular = Vector3.Cross(Vector3.forward, end - start).normalized;
+            if (perpendicular.y < 0) perpendicular = -perpendicular;
+            Vector3 bend = fire ? Vector3.up * (current.beamHeight * (1 - i * .2f)) :
+                perpendicular * (side * current.arcHeight);
+            for (int j = 0; j < f.stride; j++)
+            {
+                var r = f.segments[i * f.stride + j];
+                if (!flying)
+                {
+                    r.enabled = f == flights[0] && j > 0 && j <= 6;
+                    float angle = side * progress * 10 + j * Mathf.PI / 3;
+                    r.transform.position = start + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * Mathf.Lerp(.85f, .42f, charge);
+                    r.transform.localScale = Vector3.one * (.11f * charge * current.effectScale);
+                    r.color = j % 2 == 0 ? current.primaryColor : current.secondaryColor;
+                    continue;
+                }
+                if (j >= 1 + current.trailSamples + current.trailSparks)
+                {
+                    r.enabled = false;
+                    continue;
+                }
+                r.enabled = true;
+                if (travel > 1 && j <= current.trailSamples)
+                {
+                    // Destello visual, sin un segundo evento de daño ni de parry.
+                    float fade = (t - .75f) * 4;
+                    float angle = j * 2.4f;
+                    r.transform.position = end + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) *
+                        (current.burstRadius * .75f * fade * current.effectScale);
+                    r.sprite = EyeSpellArt.Dot;
+                    r.transform.localScale = Vector3.one * (current.burstSize * (1 - fade) * current.effectScale);
+                    r.color = j % 3 == 0 ? current.secondaryColor : current.primaryColor;
+                    continue;
+                }
+                bool spark = j > current.trailSamples;
+                float ratio = j / (float)(current.trailSamples + 1);
+                float u = travel - ratio * current.trailLength;
+                if (spark)
+                {
+                    // Cada chispa nace en un punto fijo de la curva y se desprende de ella.
+                    float period = Mathf.Max(.15f, current.trailLength * 1.6f);
+                    float age = Mathf.Repeat(travel / period + j * .618034f, 1);
+                    u = travel - age * period;
+                    if (u < 0 || u > 1) { r.enabled = false; continue; }
+                    Vector3 drift = new Vector3(Mathf.Cos(j * 2.4f), Mathf.Sin(j * 2.4f) + (fire ? 1.25f : 0));
+                    r.transform.position = Vector3.Lerp(start, end, u) + bend * (4 * u * (1 - u)) +
+                        drift * (age * current.sparkSpread * current.effectScale);
+                    r.sprite = EyeSpellArt.Dot;
+                    r.transform.localScale = Vector3.one * (current.sparkSize * current.effectScale * (1 - age * .7f));
+                    Color sparkColor = Color.Lerp(current.secondaryColor, current.primaryColor, age);
+                    sparkColor.a *= 1 - age * age;
+                    r.color = sparkColor;
+                    continue;
+                }
+                if (u < 0) { r.enabled = false; continue; }
+                float tail = 1 - ratio;
+                r.transform.position = Vector3.Lerp(start, end, u) + bend * (4 * u * (1 - u));
+                float size = current.trailWidth * Mathf.Sqrt(tail);
+                Color tint = Color.Lerp(current.primaryColor, current.secondaryColor, tail * tail * .48f);
+                tint.a *= tail * current.trailOpacity;
+                r.sprite = EyeSpellArt.Dot;
+                if (j == 0)
+                {
+                    var frames = current.projectileFrames;
+                    if (frames != null && frames.Length > 0 && frames[Mathf.FloorToInt(u * 10) % frames.Length])
+                    {
+                        r.sprite = frames[Mathf.FloorToInt(u * 10) % frames.Length];
+                        size = 1;
+                    }
+                    else { r.sprite = EyeSpellArt.Orb; size = 1.05f; }
+                    tint = Color.white;
+                }
+                r.color = tint;
+                r.transform.localScale = Vector3.one * (size * current.effectScale);
+            }
+        }
+    }
+
     public void StopCast(bool landed = false)
     {
         if (cast) Object.Destroy(cast.gameObject);
         foreach (var f in flights)
         {
             if (landed && f.lightning) f.lightning.Discharge();
+            else if (landed && f.root && f.stride > 0 && current && current.trailFadeSeconds > 0)
+            {
+                f.segments[0].enabled = f.segments[f.stride].enabled = false;
+                f.root.gameObject.AddComponent<TrailFade>().Begin(f.segments, current.trailFadeSeconds);
+            }
             else if (f.root) Object.Destroy(f.root.gameObject);
         }
         flights.Clear();
         current = null;
         caster = null;
+        eyes = null;
         cast = null;
     }
 
     private void Burst(BattleAbilityVisualProfile profile, BaseCharacter target, GameObject prefab)
     {
-        if (!prefab && profile.particleCount <= 0) return;
+        if (!prefab && profile.particleCount <= 0 && !(profile.impactFrames?.Length > 0)) return;
         var root = Spawn(prefab, "Spell burst", target.transform.position + (Vector3)profile.targetOffset, profile.effectScale);
         if (!prefab) root.gameObject.AddComponent<SpellBurst>().Initialize(profile, target);
         Object.Destroy(root.gameObject, profile.burstSeconds);
@@ -329,18 +460,61 @@ internal sealed class BattleAbilityEffects
         container = null;
     }
 
+    internal sealed class TrailFade : MonoBehaviour
+    {
+        private SpriteRenderer[] dots;
+        private float remaining;
+
+        internal void Begin(SpriteRenderer[] renderers, float duration)
+        {
+            dots = renderers;
+            remaining = duration;
+        }
+
+        private void Update()
+        {
+            float amount = Mathf.Clamp01(Time.deltaTime / remaining);
+            remaining -= Time.deltaTime;
+            if (remaining <= 0) { Destroy(gameObject); return; }
+            foreach (var dot in dots)
+            {
+                if (!dot.enabled) continue;
+                Color color = dot.color;
+                color.a *= 1 - amount;
+                dot.color = color;
+                dot.transform.localScale *= 1 - amount;
+            }
+        }
+    }
+
     internal sealed class SpellBurst : MonoBehaviour
     {
+        private bool eyeSpell;
+        private float radius, size;
+        private bool embers;
+        private SpriteRenderer flash;
+        private Sprite[] frames;
         private SpriteRenderer[] dots;
         private float duration, elapsed;
 
         public void Initialize(BattleAbilityVisualProfile profile, BaseCharacter target)
         {
             duration = profile.burstSeconds;
+            eyeSpell = profile.UsesEyes;
+            radius = profile.burstRadius;
+            size = profile.burstSize;
+            embers = profile.eyeEffect == BattleAbilityVisualProfile.EyeEffect.EmberRain;
+            frames = profile.impactFrames;
+            if (frames != null && frames.Length > 0)
+            {
+                flash = Pixel(transform, target, profile.magicMaterial);
+                flash.sprite = frames[0];
+            }
             dots = new SpriteRenderer[profile.particleCount];
             for (int i = 0; i < dots.Length; i++)
             {
-                dots[i] = Pixel(transform, target);
+                dots[i] = Pixel(transform, target, profile.magicMaterial);
+                if (eyeSpell) dots[i].sprite = EyeSpellArt.Dot;
                 dots[i].color = i % 3 == 0 ? profile.secondaryColor : profile.primaryColor;
             }
         }
@@ -349,12 +523,52 @@ internal sealed class BattleAbilityEffects
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
+            if (flash) flash.sprite = frames[Mathf.Min(frames.Length - 1, (int)(t * frames.Length))];
             for (int i = 0; i < dots.Length; i++)
             {
                 float angle = i * 2.4f;
+                if (eyeSpell)
+                {
+                    float spread = 1 - Mathf.Pow(1 - t, 3);
+                    Vector3 radial = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle));
+                    dots[i].transform.localPosition = radial * (radius * spread * (.55f + .15f * (i % 4))) +
+                        (embers ? Vector3.up * (.55f * t * t) : Vector3.zero);
+                    dots[i].transform.localScale = Vector3.one * (size * (1 - t * t));
+                    continue;
+                }
                 dots[i].transform.localPosition = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * (t * (.6f + .2f * (i % 4)));
                 dots[i].transform.localScale = Vector3.one * (.1f * (1 - t));
             }
         }
+    }
+}
+
+// Texturas compartidas de un píxel por muestra. Los tamaños se aplican en el renderer.
+internal static class EyeSpellArt
+{
+    internal static readonly Sprite Dot = Make(10, r => r < .82f ? Color.white : Color.clear);
+    internal static readonly Sprite Halo = Make(24, r => new Color(1, 1, 1,
+        Mathf.Abs(r - .72f) < .05f ? .98f : .32f * Mathf.Clamp01(1 - Mathf.Abs(r - .72f) * 4)));
+    internal static readonly Sprite Bubble = Make(76, r => new Color(1, 1, 1,
+        Mathf.Abs(r - .94f) < .016f ? 1 : Mathf.Abs(r - .88f) < .013f ? .48f :
+        r < .94f ? .08f + .18f * Mathf.Pow(r, 6) : 0));
+    internal static readonly Sprite Orb = Make(17, r => r < .2f ? Color.white :
+        r < .5f ? new Color(.82f, .55f, 1) : r < .73f ? new Color(.51f, .2f, .85f) :
+        new Color(.64f, .32f, 1, .65f * Mathf.Clamp01((1 - r) * 4)), true);
+
+    private static Sprite Make(int size, System.Func<float, Color> color, bool spark = false)
+    {
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            float r = new Vector2(x + .5f - size * .5f, y + .5f - size * .5f).magnitude * 2 / size;
+            texture.SetPixel(x, y, spark && r < .5f && (x == size / 2 || y == size / 2) ? Color.white : color(r));
+        }
+        texture.Apply(false, true);
+        var sprite = Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * .5f, size, 0, SpriteMeshType.FullRect);
+        sprite.hideFlags = HideFlags.HideAndDontSave;
+        return sprite;
     }
 }

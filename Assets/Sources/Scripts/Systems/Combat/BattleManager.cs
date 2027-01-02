@@ -1424,8 +1424,10 @@ public class BattleManager : Singleton<BattleManager>
             parryOpen = parryAttempted = parrySucceeded = false;
             hud?.SetParryCue(1);
         }
+        var eyes = actionAbility ? attacker.GetComponent<BattleFloatingEyes>() : null;
         System.Action impact = () =>
         {
+            if (eyes) eyes.Impact();
             abilityEffects.StopCast(!sequence.LastActionMissed && !(canParry && parrySucceeded));
             if (canTimeHit)
             {
@@ -1557,6 +1559,7 @@ public class BattleManager : Singleton<BattleManager>
             bool started = false;
             timingProgress += fraction =>
             {
+                if (eyes) eyes.AdvanceCast(fraction);
                 if (!started)
                 {
                     abilityEffects.Begin(visuals, attacker, sequence.Targets, actors);
@@ -1568,6 +1571,7 @@ public class BattleManager : Singleton<BattleManager>
         ActionVisualActor = attacker;
         try
         {
+        if (eyes) eyes.BeginCast(actionAbility, target.transform);
         var profile = attacker.characterData.battleVisuals;
         bool chargedCast = actionAbility && !actionItem && combo == null &&
             actionAbility.range != BattleActionRange.Melee && profile && profile.castReleasePoint > 0f;
@@ -1575,12 +1579,17 @@ public class BattleManager : Singleton<BattleManager>
         yield return motion.Play(attacker, target, obstacles, actionAbility != null || actionItem != null, impact,
             preparation, timingProgress,
             actionAbility == null && actionItem == null || actionAbility != null && actionAbility.range == BattleActionRange.Melee,
-            (actionAbility != null || actionItem != null) && !(visuals && (visuals.castPrefab || visuals.UsesLightning || visuals.UsesPoisonProjectile))
+            (actionAbility != null || actionItem != null) && !(visuals && (visuals.castPrefab || visuals.UsesLightning || visuals.UsesPoisonProjectile || visuals.UsesEyes))
                 ? (BattleEffect?)sequence.CurrentEffect : null, followUpReady, followUpImpact,
             null, combo != null ? combo.initiatorClips : null,
             chargedCast ? (visuals ? visuals.launchAt : .7f) : -1f);
         }
-        finally { abilityEffects.StopCast(); ActionVisualActor = null; }
+        finally
+        {
+            if (eyes) eyes.EndCast();
+            abilityEffects.StopCast();
+            ActionVisualActor = null;
+        }
         timedHitActive = timedHitOpen = false;
         hud?.SetTimedHitCue(false);
         if (!motion.LastApproachSucceeded)

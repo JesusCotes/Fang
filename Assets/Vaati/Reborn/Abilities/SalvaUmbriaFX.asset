@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f887c93dca62f004198cbb6f2e2f1d74, type: 3}
+  m_Name: SalvaUmbriaFX
+  m_EditorClassIdentifier: Assembly-CSharp::BattleAbilityVisualProfile
+  magicMaterial: {fileID: 2100000, guid: 534a61c22af946cc9fbbbe0ae60395d3, type: 2}
+  eyeEffect: 1
+  projectileFrames: []
+  impactFrames: []
+  delivery: 1
+  launchAt: 0.46
+  castOffset: {x: 0.65, y: 1.1}
+  targetOffset: {x: 0, y: 1}
+  arcHeight: 0.85
+  beamHeight: 3.25
+  primaryColor: {r: 0.53, g: 0.15, b: 1, a: 1}
+  secondaryColor: {r: 1, g: 0.84, b: 1, a: 1}
+  effectScale: 1
+  particleCount: 18
+  burstSeconds: 0.42
+  trailSamples: 14
+  trailLength: 0.26
+  trailWidth: 0.52
+  trailOpacity: 0.74
+  trailSparks: 6
+  sparkSpread: 0.38
+  sparkSize: 0.13
+  trailFadeSeconds: 0.16
+  burstRadius: 1.28
+  burstSize: 0.18

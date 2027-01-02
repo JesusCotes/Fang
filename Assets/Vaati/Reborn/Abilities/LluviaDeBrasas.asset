@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LluviaDeBrasas
   m_EditorClassIdentifier: Assembly-CSharp::BattleAbility
   displayName: Lluvia de brasas
-  visualProfile: {fileID: 0}
+  visualProfile: {fileID: 11400000, guid: ac97e715c4794224b4a47b6e9abc9002, type: 2}
   manaCost: 4
   effect: 0
   element: 1

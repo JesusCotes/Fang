@@ -565,6 +565,7 @@ GameObject:
   - component: {fileID: 4059791966798914302}
   - component: {fileID: 5254148467148366865}
   - component: {fileID: 8544998787510012782}
+  - component: {fileID: 8544998787510012783}
   m_Layer: 0
   m_Name: VaatiSorcerer
   m_TagString: Untagged
@@ -1206,3 +1207,58 @@ MonoBehaviour:
   oscillationPixels: 2
   periodSeconds: 2
   shadowScale: 1.6
+--- !u!114 &8544998787510012783
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7012546828335226688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32b3d93ae6f44bf5ac4990570109fb2e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BattleFloatingEyes
+  magicMaterial: {fileID: 2100000, guid: 534a61c22af946cc9fbbbe0ae60395d3, type: 2}
+  idle: {fileID: 1585488631, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  summonLeft:
+  - {fileID: -2137041003, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  - {fileID: 765123140, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  - {fileID: -1940087673, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  - {fileID: -1594866531, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  - {fileID: -1748408054, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  - {fileID: 1107767988, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  - {fileID: 1846668680, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  summonRight:
+  - {fileID: 1386479185, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  - {fileID: -654239801, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  - {fileID: 225227074, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  - {fileID: -177697612, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  - {fileID: 659221761, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  - {fileID: 878537531, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  - {fileID: 1150132665, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  shield:
+  - {fileID: -743835897, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  - {fileID: 1001644943, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  - {fileID: -1285039400, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  - {fileID: -1815024358, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  - {fileID: 227260217, guid: eeafccb2b71b7c04fa95729aaa7ca43a, type: 3}
+  spells:
+  - ability: {fileID: 11400000, guid: e7100e875df8c7843affec5692f7f91a, type: 2}
+    pattern: 1
+    tint: {r: 0.72, g: 0.84, b: 1, a: 1}
+  - ability: {fileID: 11400000, guid: 2f392fae4d9c4c9c880ab4d3bb166e31, type: 2}
+    pattern: 2
+    tint: {r: 0.84, g: 0.52, b: 1, a: 1}
+  - ability: {fileID: 11400000, guid: 2f392fae4d9c4c9c880ab4d3bb166e32, type: 2}
+    pattern: 3
+    tint: {r: 1, g: 0.60, b: 0.27, a: 1}
+  - ability: {fileID: 11400000, guid: 2f392fae4d9c4c9c880ab4d3bb166e33, type: 2}
+    pattern: 4
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  radiusPixels: 28
+  heightPixels: 33
+  bobPixels: 2
+  floatPeriod: 2
+  orbitPeriod: 1.45
+  summonSeconds: 0.42
